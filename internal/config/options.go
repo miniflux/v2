@@ -254,6 +254,11 @@ func NewConfigOptions() *configOptions {
 				rawValue:        "0",
 				valueType:       boolType,
 			},
+			"FETCH_TWEET_EMBEDS": {
+				parsedBoolValue: false,
+				rawValue:        "0",
+				valueType:       boolType,
+			},
 			"FETCH_YOUTUBE_WATCH_TIME": {
 				parsedBoolValue: false,
 				rawValue:        "0",
@@ -769,6 +774,10 @@ func (c *configOptions) FetchNebulaWatchTime() bool {
 
 func (c *configOptions) FetchOdyseeWatchTime() bool {
 	return c.options["FETCH_ODYSEE_WATCH_TIME"].parsedBoolValue
+}
+
+func (c *configOptions) FetchTweetEmbeds() bool {
+	return c.options["FETCH_TWEET_EMBEDS"].parsedBoolValue
 }
 
 func (c *configOptions) FetchYouTubeWatchTime() bool {
