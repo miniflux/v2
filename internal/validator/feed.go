@@ -100,7 +100,7 @@ func ValidateFeedCreation(store *storage.Storage, userID int64, request *model.F
 	}
 
 	if request.RefreshIntervalMinutes != nil && *request.RefreshIntervalMinutes != 0 && !isValidRefreshInterval(*request.RefreshIntervalMinutes) {
-		return locale.NewLocalizedError("error.feed_invalid_refresh_interval", config.Opts.PollingFrequency().Minutes(), MaxFeedRefreshIntervalMinutes)
+		return locale.NewLocalizedError("error.feed_invalid_refresh_interval", int(config.Opts.PollingFrequency().Minutes()), MaxFeedRefreshIntervalMinutes)
 	}
 
 	return nil
@@ -203,7 +203,7 @@ func ValidateFeedModification(store *storage.Storage, userID, feedID int64, requ
 	}
 
 	if request.RefreshIntervalMinutes != nil && *request.RefreshIntervalMinutes > 0 && !isValidRefreshInterval(*request.RefreshIntervalMinutes) {
-		return locale.NewLocalizedError("error.feed_invalid_refresh_interval", config.Opts.PollingFrequency().Minutes(), MaxFeedRefreshIntervalMinutes)
+		return locale.NewLocalizedError("error.feed_invalid_refresh_interval", int(config.Opts.PollingFrequency().Minutes()), MaxFeedRefreshIntervalMinutes)
 	}
 
 	return nil
