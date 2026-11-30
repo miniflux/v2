@@ -1857,7 +1857,7 @@ func TestCreateFeedWithRefreshInterval(t *testing.T) {
 	// Create a feed with a custom refresh interval.
 	feedID, err := regularUserClient.CreateFeed(&miniflux.FeedCreationRequest{
 		FeedURL:                testConfig.testFeedURL,
-		RefreshIntervalMinutes: new(45),
+		RefreshIntervalMinutes: new(65),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -1867,12 +1867,12 @@ func TestCreateFeedWithRefreshInterval(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if feed.RefreshIntervalMinutes == nil || *feed.RefreshIntervalMinutes != 45 {
+	if feed.RefreshIntervalMinutes == nil || *feed.RefreshIntervalMinutes != 65 {
 		got := "<nil>"
 		if feed.RefreshIntervalMinutes != nil {
 			got = strconv.Itoa(*feed.RefreshIntervalMinutes)
 		}
-		t.Fatalf(`Expected refresh_interval_minutes=45 on creation, got %s`, got)
+		t.Fatalf(`Expected refresh_interval_minutes=65 on creation, got %s`, got)
 	}
 }
 
