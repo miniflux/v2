@@ -947,9 +947,9 @@ func TestVimeoIframeRewrite(t *testing.T) {
 			expected: `<iframe src="https://player.vimeo.com/video/123456?dnt=1" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
 		},
 		{
-			name:     "malformed query unchanged",
+			name:     "malformed query keeps dnt",
 			input:    `<iframe src="https://player.vimeo.com/video/123456?title=0;byline=0#chapter"></iframe>`,
-			expected: `<iframe src="https://player.vimeo.com/video/123456?title=0;byline=0#chapter" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
+			expected: `<iframe src="https://player.vimeo.com/video/123456?title=0;byline=0&amp;dnt=1#chapter" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
 		},
 	}
 
