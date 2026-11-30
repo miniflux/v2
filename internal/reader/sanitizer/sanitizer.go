@@ -427,10 +427,14 @@ func rewriteIframeURL(link string) string {
 	case "player.vimeo.com":
 		// See https://help.vimeo.com/hc/en-us/articles/12426260232977-About-Player-parameters
 		if strings.HasPrefix(u.Path, "/video/") {
-			if len(u.RawQuery) > 0 {
-				return link + "&dnt=1"
+			if _, err := url.ParseQuery(u.RawQuery); err != nil {
+				return link
 			}
-			return link + "?dnt=1"
+
+			query := u.Query()
+			query.Set("dnt", "1")
+			u.RawQuery = query.Encode()
+			return u.String()
 		}
 	}
 

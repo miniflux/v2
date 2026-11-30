@@ -905,23 +905,61 @@ func TestReplaceYoutubeURLWithCustomURL(t *testing.T) {
 	}
 }
 
-func TestVimeoIframeRewriteWithQueryString(t *testing.T) {
-	input := `<iframe src="https://player.vimeo.com/video/123456?title=0&amp;byline=0"></iframe>`
-	expected := `<iframe src="https://player.vimeo.com/video/123456?title=0&amp;byline=0&amp;dnt=1" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`
-	output := sanitizeHTMLWithDefaultOptions("http://example.org/", input)
-
-	if expected != output {
-		t.Errorf(`Wrong output: %q != %q`, expected, output)
+func TestVimeoIframeRewrite(t *testing.T) {
+	testCases := []struct {
+		name     string
+		input    string
+		expected string
+	}{
+		{
+			name:     "fragment",
+			input:    `<iframe src="https://player.vimeo.com/video/123456#chapter"></iframe>`,
+			expected: `<iframe src="https://player.vimeo.com/video/123456?dnt=1#chapter" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
+		},
+		{
+			name:     "query and fragment",
+			input:    `<iframe src="https://player.vimeo.com/video/123456?title=0&amp;byline=0#chapter"></iframe>`,
+			expected: `<iframe src="https://player.vimeo.com/video/123456?byline=0&amp;dnt=1&amp;title=0#chapter" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
+		},
+		{
+			name:     "replace disabled dnt",
+			input:    `<iframe src="https://player.vimeo.com/video/123456?dnt=0&amp;title=0#chapter"></iframe>`,
+			expected: `<iframe src="https://player.vimeo.com/video/123456?dnt=1&amp;title=0#chapter" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
+		},
+		{
+			name:     "keep enabled dnt",
+			input:    `<iframe src="https://player.vimeo.com/video/123456?dnt=1&amp;title=0"></iframe>`,
+			expected: `<iframe src="https://player.vimeo.com/video/123456?dnt=1&amp;title=0" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
+		},
+		{
+			name:     "remove duplicate dnt values",
+			input:    `<iframe src="https://player.vimeo.com/video/123456?dnt=1&amp;dnt=0&amp;title=0"></iframe>`,
+			expected: `<iframe src="https://player.vimeo.com/video/123456?dnt=1&amp;title=0" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
+		},
+		{
+			name:     "query without fragment",
+			input:    `<iframe src="https://player.vimeo.com/video/123456?title=0&amp;byline=0"></iframe>`,
+			expected: `<iframe src="https://player.vimeo.com/video/123456?byline=0&amp;dnt=1&amp;title=0" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
+		},
+		{
+			name:     "without query or fragment",
+			input:    `<iframe src="https://player.vimeo.com/video/123456"></iframe>`,
+			expected: `<iframe src="https://player.vimeo.com/video/123456?dnt=1" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
+		},
+		{
+			name:     "malformed query unchanged",
+			input:    `<iframe src="https://player.vimeo.com/video/123456?title=0;byline=0#chapter"></iframe>`,
+			expected: `<iframe src="https://player.vimeo.com/video/123456?title=0;byline=0#chapter" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`,
+		},
 	}
-}
 
-func TestVimeoIframeRewriteWithoutQueryString(t *testing.T) {
-	input := `<iframe src="https://player.vimeo.com/video/123456"></iframe>`
-	expected := `<iframe src="https://player.vimeo.com/video/123456?dnt=1" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`
-	output := sanitizeHTMLWithDefaultOptions("http://example.org/", input)
-
-	if expected != output {
-		t.Errorf(`Wrong output: %q != %q`, expected, output)
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			output := sanitizeHTMLWithDefaultOptions("http://example.org/", testCase.input)
+			if testCase.expected != output {
+				t.Errorf(`Wrong output: %q != %q`, testCase.expected, output)
+			}
+		})
 	}
 }
 
