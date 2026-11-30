@@ -10,6 +10,7 @@ import (
 	"io"
 	"math/rand/v2"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -1811,7 +1812,7 @@ func TestUpdateFeedRefreshInterval(t *testing.T) {
 	if updated.RefreshIntervalMinutes == nil || *updated.RefreshIntervalMinutes != 120 {
 		got := "<nil>"
 		if updated.RefreshIntervalMinutes != nil {
-			got = fmt.Sprintf("%d", *updated.RefreshIntervalMinutes)
+			got = strconv.Itoa(*updated.RefreshIntervalMinutes)
 		}
 		t.Fatalf(`Expected refresh_interval_minutes=120 after update, got %s`, got)
 	}
@@ -1869,7 +1870,7 @@ func TestCreateFeedWithRefreshInterval(t *testing.T) {
 	if feed.RefreshIntervalMinutes == nil || *feed.RefreshIntervalMinutes != 45 {
 		got := "<nil>"
 		if feed.RefreshIntervalMinutes != nil {
-			got = fmt.Sprintf("%d", *feed.RefreshIntervalMinutes)
+			got = strconv.Itoa(*feed.RefreshIntervalMinutes)
 		}
 		t.Fatalf(`Expected refresh_interval_minutes=45 on creation, got %s`, got)
 	}
