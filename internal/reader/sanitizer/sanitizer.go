@@ -427,15 +427,15 @@ func rewriteIframeURL(link string) string {
 	case "player.vimeo.com":
 		// See https://help.vimeo.com/hc/en-us/articles/12426260232977-About-Player-parameters
 		if strings.HasPrefix(u.Path, "/video/") {
-			query, err := url.ParseQuery(u.RawQuery)
-			if err != nil {
-				// Keep a query that cannot be parsed as it is, but still request DNT.
-				u.RawQuery += "&dnt=1"
-				return u.String()
+			// Edit the raw query so the other parameters keep their order and encoding.
+			var params []string
+			for param := range strings.SplitSeq(u.RawQuery, "&") {
+				key, _, _ := strings.Cut(param, "=")
+				if param != "" && key != "dnt" {
+					params = append(params, param)
+				}
 			}
-
-			query.Set("dnt", "1")
-			u.RawQuery = query.Encode()
+			u.RawQuery = strings.Join(append(params, "dnt=1"), "&")
 			return u.String()
 		}
 	}
