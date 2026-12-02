@@ -72,6 +72,26 @@ func (el EnclosureList) FindMediaPlayerEnclosure() *Enclosure {
 	return nil
 }
 
+// MediaPlayerSources returns the media player enclosure followed by the other enclosures of the same kind, to use as fallback sources.
+func (el EnclosureList) MediaPlayerSources() EnclosureList {
+	mediaPlayerEnclosure := el.FindMediaPlayerEnclosure()
+	if mediaPlayerEnclosure == nil {
+		return nil
+	}
+
+	sources := EnclosureList{mediaPlayerEnclosure}
+	for _, enclosure := range el {
+		if enclosure == mediaPlayerEnclosure || enclosure.URL == "" {
+			continue
+		}
+		if enclosure.IsAudio() == mediaPlayerEnclosure.IsAudio() && enclosure.IsVideo() == mediaPlayerEnclosure.IsVideo() {
+			sources = append(sources, enclosure)
+		}
+	}
+
+	return sources
+}
+
 func (el EnclosureList) ContainsAudioOrVideo() bool {
 	for _, enclosure := range el {
 		if enclosure.IsAudio() || enclosure.IsVideo() {
