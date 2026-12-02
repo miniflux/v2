@@ -251,10 +251,12 @@
                             {{ if $.user }}data-save-url="{{ routePath "/entry/enclosure/%d/save-progression" .ID }}"{{ end }}
                             data-enclosure-id="{{ .ID }}"
                             >
+                            {{ range $.entry.Enclosures.MediaPlayerSources }}
                             {{ if (and $.user (mustBeProxyfied "audio")) }}
                             <source src="{{ proxyURL .URL }}" type="{{ .Html5MimeType }}">
                             {{ else }}
                             <source src="{{ .URL | untrustedURL }}" type="{{ .Html5MimeType }}">
+                            {{ end }}
                             {{ end }}
                         </audio>
                         {{ template "enclosure_media_controls" . }}
@@ -268,10 +270,12 @@
                             {{ if $.user }}data-save-url="{{ routePath "/entry/enclosure/%d/save-progression" .ID }}"{{ end }}
                             data-enclosure-id="{{ .ID }}"
                             >
+                            {{ range $.entry.Enclosures.MediaPlayerSources }}
                             {{ if (and $.user (mustBeProxyfied "video")) }}
                             <source src="{{ proxyURL .URL }}" type="{{ .Html5MimeType }}">
                             {{ else }}
                             <source src="{{ .URL | untrustedURL }}" type="{{ .Html5MimeType }}">
+                            {{ end }}
                             {{ end }}
                         </video>
                         {{ template "enclosure_media_controls" . }}
