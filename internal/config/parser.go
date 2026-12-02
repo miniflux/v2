@@ -78,6 +78,10 @@ func (c *configOptions) Validate() error {
 		return errors.New("METRICS_USERNAME and METRICS_PASSWORD must both be provided")
 	}
 
+	if c.MetricsCollector() && !metricsSupported {
+		return errors.New("METRICS_COLLECTOR cannot be enabled: Prometheus support was disabled at build time with noprometheus")
+	}
+
 	if c.DatabaseMinConns() > c.DatabaseMaxConns() {
 		return errors.New("DATABASE_MIN_CONNS must be less than or equal to DATABASE_MAX_CONNS")
 	}
