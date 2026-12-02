@@ -101,4 +101,4 @@ jobs:
     - name: Upload packages to repository
       env:
         FURY_TOKEN: ${{ secrets.FURY_TOKEN }}
-      run: for f in *.deb; do curl -F package=@"$f" https://$FURY_TOKEN@push.fury.io/miniflux/; done
+      run: for f in *.deb; do curl --fail-with-body -F package=@"$f" https://$FURY_TOKEN@push.fury.io/miniflux/; done

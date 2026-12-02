@@ -11,10 +11,12 @@ jobs:
     uses: ./.github/workflows/build_binaries.yml # zizmor: ignore[self-repository]
   debian-packages:
     name: Debian Packages
-    uses: ./.github/workflows/debian_packages.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/debian_packages.yml # zizmor: ignore[self-repository,secrets-inherit]
+    secrets: inherit
   rpm-packages:
     name: RPM Packages
-    uses: ./.github/workflows/rpm_packages.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/rpm_packages.yml # zizmor: ignore[self-repository,secrets-inherit]
+    secrets: inherit
   draft-release:
     name: Draft Release
     if: github.repository_owner == 'miniflux'
