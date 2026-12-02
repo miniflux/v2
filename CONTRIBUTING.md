@@ -100,6 +100,13 @@ You can also use an existing PostgreSQL instance. Make sure to set the `DATABASE
 - **Specific platforms:** `make linux-amd64`, `make darwin-arm64`, etc.
 - **Docker image:** `make docker-image`
 
+Prometheus support is included by default. To exclude it and its dependencies
+from the binary, build with `go build -tags noprometheus` or
+`GOFLAGS="-tags=noprometheus" make miniflux`. In these builds, the metrics endpoint
+and collector are unavailable, and setting `METRICS_COLLECTOR=1` causes a
+configuration error. Both variants can be tested with `go test ./...` and
+`go test -tags noprometheus ./...`.
+
 ### Cross-Platform Support
 
 Miniflux supports multiple architectures. When making changes, ensure compatibility across:
