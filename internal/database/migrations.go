@@ -1591,6 +1591,33 @@ var migrations = [...]func(tx *sql.Tx) error{
 		return err
 	},
 	func(tx *sql.Tx) (err error) {
+		// Keep only the SHA-256 digest of each API key, so a copy of the
+		// database is not enough to call the API. Existing keys keep
+		// working because the server hashes the X-Auth-Token header the
+		// same way before looking it up.
+		_, err = tx.Exec(`
+			ALTER TABLE api_keys ADD COLUMN token_hash bytea;
+			UPDATE api_keys SET token_hash = sha256(convert_to(token, 'UTF8'));
+			ALTER TABLE api_keys ALTER COLUMN token_hash SET NOT NULL;
+			CREATE UNIQUE INDEX api_keys_token_hash_idx ON api_keys (token_hash);
+			ALTER TABLE api_keys DROP COLUMN token;
+		`)
+		return err
+	},
+	func(tx *sql.Tx) (err error) {
+		// Keep only the SHA-256 digest of the Fever API key, the
+		// md5(username:password) value that clients send with every
+		// request, so a copy of the database is not enough to call the
+		// Fever API. Existing Fever clients keep working.
+		_, err = tx.Exec(`
+			ALTER TABLE integrations ADD COLUMN fever_token_hash bytea;
+			UPDATE integrations SET fever_token_hash = sha256(convert_to(lower(fever_token), 'UTF8')) WHERE fever_token <> '';
+			ALTER TABLE integrations DROP COLUMN fever_token;
+			CREATE INDEX integrations_fever_token_hash_idx ON integrations (fever_token_hash);
+		`)
+		return err
+	},
+	func(tx *sql.Tx) (err error) {
 		_, err = tx.Exec(`
 			ALTER TABLE feeds ADD COLUMN client_certificate text not null default '';
 			ALTER TABLE feeds ADD COLUMN client_key text not null default '';

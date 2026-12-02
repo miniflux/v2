@@ -14,6 +14,7 @@ import (
 
 	"miniflux.app/v2/internal/config"
 	"miniflux.app/v2/internal/http/client"
+	"miniflux.app/v2/internal/urllib"
 	"miniflux.app/v2/internal/version"
 )
 
@@ -43,7 +44,7 @@ func DetectBridges(rssBridgeURL, rssBridgeToken, websiteURL string) ([]*Bridge, 
 	values.Add("url", websiteURL)
 	endpointURL.RawQuery = values.Encode()
 
-	slog.Debug("Detecting RSS bridges", slog.String("url", endpointURL.String()))
+	slog.Debug("Detecting RSS bridges", slog.String("url", urllib.RedactedURL(endpointURL.String())))
 
 	request, err := http.NewRequest(http.MethodGet, endpointURL.String(), nil)
 	if err != nil {
@@ -56,7 +57,7 @@ func DetectBridges(rssBridgeURL, rssBridgeToken, websiteURL string) ([]*Bridge, 
 
 	response, err := httpClient.Do(request)
 	if err != nil {
-		return nil, fmt.Errorf("rssbridge: unable to execute request: %w", err)
+		return nil, fmt.Errorf("rssbridge: unable to execute request: %w", urllib.RedactURLInError(err))
 	}
 	defer response.Body.Close()
 
@@ -90,11 +91,6 @@ func DetectBridges(rssBridgeURL, rssBridgeToken, websiteURL string) ([]*Bridge, 
 
 		if rssBridgeToken != "" {
 			bridge.URL = bridge.URL + "&token=" + rssBridgeToken
-
-			slog.Debug("Appended token to RSS bridge URL",
-				slog.String("name", bridge.BridgeMeta.Name),
-				slog.String("url", bridge.URL),
-			)
 		}
 	}
 

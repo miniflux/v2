@@ -22,7 +22,7 @@ jobs:
       with:
         persist-credentials: false
     - name: Set up Go
-      uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version: stable
     - name: Run unit tests with coverage and race conditions checking
@@ -35,9 +35,12 @@ jobs:
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        postgres: [11, 19]
     services:
       postgres:
-        image: postgres:11
+        image: postgres:${{ matrix.postgres }}
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -51,7 +54,7 @@ jobs:
       with:
         persist-credentials: false
     - name: Set up Go
-      uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version: stable
     - name: Install Postgres client

@@ -4,6 +4,7 @@
 package fetcher // import "miniflux.app/v2/internal/reader/fetcher"
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
@@ -11,6 +12,7 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/pem"
+	"log/slog"
 	"math/big"
 	"net"
 	"net/http"
@@ -344,6 +346,110 @@ func TestRequestBuilder_WithUsernameAndPassword(t *testing.T) {
 			}
 			defer resp.Body.Close()
 		})
+	}
+}
+
+func TestRequestBuilder_CredentialsNotLogged(t *testing.T) {
+	credentialHeaders := map[string]string{
+		"Authorization":       "Basic dGVzdDpwYXNzd29yZA==", // base64 of "test:password"
+		"Cookie":              "session=abc123",
+		"Proxy-Authorization": "Basic cHJveHk6c2VjcmV0", // base64 of "proxy:secret"
+		"X-Goog-Api-Key":      "AIzaSyTestKey",
+	}
+
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		for headerName, expectedValue := range credentialHeaders {
+			if request.Header.Get(headerName) != expectedValue {
+				t.Errorf("Expected %s to be %q, got %q", headerName, expectedValue, request.Header.Get(headerName))
+			}
+		}
+		writer.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	var logs bytes.Buffer
+	previousLogger := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
+	t.Cleanup(func() { slog.SetDefault(previousLogger) })
+
+	resp, err := NewRequestBuilder().
+		WithUsernameAndPassword("test", "password").
+		WithCookie(credentialHeaders["Cookie"], server.URL).
+		WithHeader("Proxy-Authorization", credentialHeaders["Proxy-Authorization"]).
+		WithHeader("X-Goog-Api-Key", credentialHeaders["X-Goog-Api-Key"]).
+		ExecuteRequest(server.URL)
+	if err != nil {
+		t.Fatalf("Expected no error, got %v", err)
+	}
+	defer resp.Body.Close()
+
+	if !strings.Contains(logs.String(), "Making outgoing request") {
+		t.Fatalf("Expected the outgoing request to be logged, got:\n%s", logs.String())
+	}
+	for headerName, credential := range credentialHeaders {
+		if strings.Contains(logs.String(), credential) {
+			t.Errorf("Logs contain the %s value %q:\n%s", headerName, credential, logs.String())
+		}
+	}
+	if redactedCount := strings.Count(logs.String(), "<redacted>"); redactedCount != len(credentialHeaders) {
+		t.Errorf("Expected %d redacted headers, got %d:\n%s", len(credentialHeaders), redactedCount, logs.String())
+	}
+}
+
+var urlSecrets = []string{"secret-password", "secret-token"}
+
+// secretURL returns serverURL with a password in its userinfo and a token in its query.
+func secretURL(serverURL string) string {
+	return strings.Replace(serverURL, "://", "://user:secret-password@", 1) + "/feed.xml?token=secret-token"
+}
+
+func TestRequestBuilder_URLCredentialsNotLogged(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		writer.Write([]byte("feed"))
+	}))
+	defer server.Close()
+
+	var logs bytes.Buffer
+	previousLogger := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
+	t.Cleanup(func() { slog.SetDefault(previousLogger) })
+
+	responseHandler := NewResponseHandler(NewRequestBuilder().ExecuteRequest(secretURL(server.URL)))
+	defer responseHandler.Close()
+
+	if _, localizedError := responseHandler.ReadBody(1024); localizedError != nil {
+		t.Fatalf("Expected no error, got %v", localizedError.Error())
+	}
+
+	for _, message := range []string{"Making outgoing request", "Request response"} {
+		if !strings.Contains(logs.String(), message) {
+			t.Fatalf("Expected %q in logs, got:\n%s", message, logs.String())
+		}
+	}
+	for _, secret := range urlSecrets {
+		if strings.Contains(logs.String(), secret) {
+			t.Errorf("Logs contain %q:\n%s", secret, logs.String())
+		}
+	}
+}
+
+func TestRequestBuilder_URLCredentialsNotInErrors(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	serverURL := server.URL
+	server.Close()
+
+	_, err := NewRequestBuilder().ExecuteRequest(secretURL(serverURL))
+	if err == nil {
+		t.Fatal("Expected an error when the server is unreachable")
+	}
+
+	if !strings.Contains(err.Error(), "/feed.xml?token=xxxxx") {
+		t.Errorf("Expected the error to contain the redacted URL, got %q", err)
+	}
+	for _, secret := range urlSecrets {
+		if strings.Contains(err.Error(), secret) {
+			t.Errorf("Error contains %q: %v", secret, err)
+		}
 	}
 }
 
@@ -843,6 +949,114 @@ func TestRequestBuilder_AllowPrivateEnvironmentProxyOnRedirect(t *testing.T) {
 		}
 	default:
 		t.Fatal("Expected the redirect to be sent through the HTTPS environment proxy")
+	}
+}
+
+func TestRequestBuilder_RefuseDirectRedirectToEnvironmentProxyAddress(t *testing.T) {
+	configureFetcherAllowPrivateNetworksOption(t, "0")
+
+	directRequests := make(chan string, 1)
+	var proxyServer *httptest.Server
+	proxyServer = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A proxied request carries an absolute URL, a direct request does not.
+		if r.URL.IsAbs() {
+			http.Redirect(w, r, proxyServer.URL+"/private", http.StatusFound)
+			return
+		}
+
+		select {
+		case directRequests <- r.URL.Path:
+		default:
+		}
+
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer proxyServer.Close()
+
+	t.Setenv("HTTP_PROXY", proxyServer.URL)
+
+	_, err := NewRequestBuilder().ExecuteRequest("http://feed.invalid/rss.xml")
+	if err == nil {
+		t.Fatal("Expected direct redirect to the environment proxy address to be rejected")
+	}
+
+	if !strings.Contains(err.Error(), "refusing to access private network host") {
+		t.Fatalf("Unexpected error for direct redirect to the environment proxy address: %v", err)
+	}
+
+	select {
+	case gotPath := <-directRequests:
+		t.Fatalf("Expected the environment proxy to receive no direct request, got %q", gotPath)
+	default:
+	}
+}
+
+func TestRequestBuilder_RefuseDirectRequestToEnvironmentProxyAddress(t *testing.T) {
+	configureFetcherAllowPrivateNetworksOption(t, "0")
+
+	proxyRequests := make(chan string, 1)
+	proxyServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case proxyRequests <- r.URL.String():
+		default:
+		}
+
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer proxyServer.Close()
+
+	t.Setenv("HTTP_PROXY", proxyServer.URL)
+
+	_, err := NewRequestBuilder().ExecuteRequest(proxyServer.URL + "/private")
+	if err == nil {
+		t.Fatal("Expected direct request to the environment proxy address to be rejected")
+	}
+
+	if !strings.Contains(err.Error(), "refusing to access private network host") {
+		t.Fatalf("Unexpected error for direct request to the environment proxy address: %v", err)
+	}
+
+	select {
+	case gotURL := <-proxyRequests:
+		t.Fatalf("Expected the environment proxy to receive no request, got %q", gotURL)
+	default:
+	}
+}
+
+func TestRequestBuilder_RefuseDirectRedirectFromEnvironmentProxyToPrivateNetwork(t *testing.T) {
+	configureFetcherAllowPrivateNetworksOption(t, "0")
+
+	privateRequests := make(chan string, 1)
+	privateServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case privateRequests <- r.URL.Path:
+		default:
+		}
+
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer privateServer.Close()
+
+	proxyServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, privateServer.URL+"/private", http.StatusFound)
+	}))
+	defer proxyServer.Close()
+
+	t.Setenv("HTTP_PROXY", proxyServer.URL)
+
+	_, err := NewRequestBuilder().ExecuteRequest("http://feed.invalid/rss.xml")
+	if err == nil {
+		t.Fatal("Expected direct redirect to a private network host to be rejected")
+	}
+
+	if !strings.Contains(err.Error(), "refusing to access private network host") {
+		t.Fatalf("Unexpected error for direct redirect to a private network host: %v", err)
+	}
+
+	select {
+	case gotPath := <-privateRequests:
+		t.Fatalf("Expected the private server to receive no request, got %q", gotPath)
+	default:
 	}
 }
 

@@ -901,14 +901,14 @@ func (c *Client) EntryContext(ctx context.Context, entryID int64) (*Entry, error
 	return entry, nil
 }
 
-// EntryIDs returns entry IDs for the current user, optionally filtered by starred status and/or read status.
+// EntryIDs returns entry IDs for the current user using the given filter.
 func (c *Client) EntryIDs(filter *EntryIDsFilter) (*EntryIDsResultSet, error) {
 	ctx, cancel := withDefaultTimeout()
 	defer cancel()
 	return c.EntryIDsContext(ctx, filter)
 }
 
-// EntryIDsContext returns entry IDs for the current user, optionally filtered by starred status and/or read status.
+// EntryIDsContext returns entry IDs for the current user using the given filter.
 func (c *Client) EntryIDsContext(ctx context.Context, filter *EntryIDsFilter) (*EntryIDsResultSet, error) {
 	body, err := c.request.Get(ctx, buildEntryIDsFilterQueryString("/v1/entries/ids", filter))
 	if err != nil {
@@ -939,8 +939,44 @@ func buildEntryIDsFilterQueryString(path string, filter *EntryIDsFilter) string 
 	if filter.Starred != nil {
 		params.Set("starred", strconv.FormatBool(*filter.Starred))
 	}
-	if filter.Status != "" {
+	if len(filter.Statuses) > 0 {
+		params["status"] = filter.Statuses
+	} else if filter.Status != "" {
 		params.Set("status", filter.Status)
+	}
+	if filter.Order != "" {
+		params.Set("order", filter.Order)
+	}
+	if filter.Direction != "" {
+		params.Set("direction", filter.Direction)
+	}
+	for _, param := range []struct {
+		name  string
+		value int64
+	}{
+		{"feed_id", filter.FeedID},
+		{"category_id", filter.CategoryID},
+		{"before", filter.Before},
+		{"after", filter.After},
+		{"published_before", filter.PublishedBefore},
+		{"published_after", filter.PublishedAfter},
+		{"changed_before", filter.ChangedBefore},
+		{"changed_after", filter.ChangedAfter},
+		{"before_entry_id", filter.BeforeEntryID},
+		{"after_entry_id", filter.AfterEntryID},
+	} {
+		if param.value != 0 {
+			params.Set(param.name, strconv.FormatInt(param.value, 10))
+		}
+	}
+	if filter.Search != "" {
+		params.Set("search", filter.Search)
+	}
+	for _, tag := range filter.Tags {
+		params.Add("tags", tag)
+	}
+	if filter.GloballyVisible != nil {
+		params.Set("globally_visible", strconv.FormatBool(*filter.GloballyVisible))
 	}
 
 	if len(params) == 0 {
@@ -1095,6 +1131,41 @@ func (c *Client) ToggleStarred(entryID int64) error {
 func (c *Client) ToggleStarredContext(ctx context.Context, entryID int64) error {
 	_, err := c.request.Put(ctx, fmt.Sprintf("/v1/entries/%d/star", entryID), nil)
 	return err
+}
+
+// ShareEntry returns the share code of an entry, creating one if needed.
+func (c *Client) ShareEntry(entryID int64) (string, error) {
+	ctx, cancel := withDefaultTimeout()
+	defer cancel()
+	return c.ShareEntryContext(ctx, entryID)
+}
+
+// ShareEntryContext returns the share code of an entry, creating one if needed.
+func (c *Client) ShareEntryContext(ctx context.Context, entryID int64) (string, error) {
+	body, err := c.request.Post(ctx, fmt.Sprintf("/v1/entries/%d/share", entryID), nil)
+	if err != nil {
+		return "", err
+	}
+	defer body.Close()
+
+	var response ShareCodeResponse
+	if err := json.NewDecoder(body).Decode(&response); err != nil {
+		return "", fmt.Errorf("miniflux: response error (%v)", err)
+	}
+
+	return response.ShareCode, nil
+}
+
+// UnshareEntry removes the share code of an entry.
+func (c *Client) UnshareEntry(entryID int64) error {
+	ctx, cancel := withDefaultTimeout()
+	defer cancel()
+	return c.UnshareEntryContext(ctx, entryID)
+}
+
+// UnshareEntryContext removes the share code of an entry.
+func (c *Client) UnshareEntryContext(ctx context.Context, entryID int64) error {
+	return c.request.Delete(ctx, fmt.Sprintf("/v1/entries/%d/share", entryID))
 }
 
 // SaveEntry sends an entry to a third-party service.

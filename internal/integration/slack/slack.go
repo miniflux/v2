@@ -28,13 +28,13 @@ func NewClient(webhookURL string) *Client {
 func (c *Client) SendSlackMsg(feed *model.Feed, entries model.Entries) error {
 	for _, entry := range entries {
 		slog.Debug("Sending Slack notification",
-			slog.String("webhookURL", c.webhookURL),
 			slog.String("title", feed.Title),
 			slog.String("entry_url", entry.URL),
 		)
 
 		response, err := client.NewRequestBuilder(c.webhookURL).
 			WithMethod(http.MethodPost).
+			WithSecretEndpoint().
 			WithJSON(&slackMessage{
 				Attachments: []slackAttachments{
 					{
@@ -74,7 +74,7 @@ func (c *Client) SendSlackMsg(feed *model.Feed, entries model.Entries) error {
 		response.Body.Close()
 
 		if response.StatusCode >= 400 {
-			return fmt.Errorf("slack: unable to send a notification: url=%s status=%d", c.webhookURL, response.StatusCode)
+			return fmt.Errorf("slack: unable to send a notification: status=%d", response.StatusCode)
 		}
 	}
 

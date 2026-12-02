@@ -35,14 +35,16 @@ func (h *handler) saveAPIKey(w http.ResponseWriter, r *http.Request) {
 		view.Set("countUnread", navMetadata.CountUnread)
 		view.Set("countErrorFeeds", navMetadata.CountErrorFeeds)
 		view.Set("errorMessage", validationErr.Translate(user.Language))
-		response.HTML(w, r, view.Render("create_api_key"))
+		view.HTML(w, r, "create_api_key")
 		return
 	}
 
-	if _, err = h.store.CreateAPIKey(user.ID, apiKeyCreationRequest.Description); err != nil {
+	apiKey, err := h.store.CreateAPIKey(user.ID, apiKeyCreationRequest.Description)
+	if err != nil {
 		response.HTMLServerError(w, r, err)
 		return
 	}
 
-	response.HTMLRedirect(w, r, h.routePath("/keys"))
+	// Render the token in this response rather than redirecting: only its hash is stored, so it cannot be shown later.
+	h.renderAPIKeysPage(w, r, user, apiKey)
 }
