@@ -209,7 +209,11 @@ func (h *handler) toggleStarredHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.store.ToggleStarred(request.UserID(r), entryID); err != nil {
+	err := h.store.ToggleStarred(request.UserID(r), entryID)
+	if errors.Is(err, storage.ErrEntryNotFound) {
+		response.JSONNotFound(w, r)
+		return
+	} else if err != nil {
 		response.JSONServerError(w, r, err)
 		return
 	}
