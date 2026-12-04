@@ -141,6 +141,7 @@
     "error.local_auth_disabled": "로컬 인증이 비활성화되어 있습니다. 비밀번호를 변경할 수 없습니다.",
     "error.network_operation": "네트워크 오류로 인해 Miniflux가 이 웹사이트에 도달할 수 없습니다: %v.",
     "error.network_timeout": "이 웹사이트의 응답이 너무 느려 시간 초과되었습니다: %v",
+    "error.opml_feeds_skipped": "일부 피드를 가져오지 못했습니다:",
     "error.password_min_length": "비밀번호는 6자 이상이어야 합니다.",
     "error.proxy_url_not_empty": "프록시 URL은 비워 둘 수 없습니다.",
     "error.settings_block_rule_fieldname_invalid": "차단 규칙이 유효하지 않습니다: 규칙 #%d에 유효한 필드 이름이 없습니다 (옵션: %s)",

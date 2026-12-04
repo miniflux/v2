@@ -58,7 +58,15 @@ type feedCreationResponse struct {
 }
 
 type importFeedsResponse struct {
-	Message string `json:"message"`
+	Message  string              `json:"message"`
+	Created  int                 `json:"created"`
+	Existing int                 `json:"existing"`
+	Skipped  []importSkippedFeed `json:"skipped"`
+}
+
+type importSkippedFeed struct {
+	FeedURL string `json:"feed_url"`
+	Error   string `json:"error"`
 }
 
 type versionResponse struct {

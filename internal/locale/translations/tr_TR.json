@@ -144,6 +144,7 @@
     "error.local_auth_disabled": "Yerel kimlik doğrulama devre dışı bırakıldı. Parolalar değiştirilemez.",
     "error.network_operation": "Miniflux bir ağ hatası nedeniyle bu websitesine erişemiyor: %v.",
     "error.network_timeout": "Bu websitesi çok yavaş ve istek zaman aşımına uğradı: %v",
+    "error.opml_feeds_skipped": "Bazı beslemeler içe aktarılamadı:",
     "error.password_min_length": "Parola en az 6 karakter içermeli.",
     "error.proxy_url_not_empty": "Proxy URL'si boş olamaz.",
     "error.settings_block_rule_fieldname_invalid": "Geçersiz Engelleme kuralı: #%d kuralında geçerli bir alan adı eksik (Seçenekler: %s)",

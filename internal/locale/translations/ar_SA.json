@@ -158,6 +158,7 @@
     "error.local_auth_disabled": "المصادقة المحلية معطلة. لا يمكن تغيير كلمات المرور.",
     "error.network_operation": "Miniflux غير قادر على الوصول إلى هذا الموقع بسبب خطأ في الشبكة: %v.",
     "error.network_timeout": "هذا الموقع بطيء جداً وانتهى وقت الطلب: %v",
+    "error.opml_feeds_skipped": "تعذّر استيراد بعض المصادر:",
     "error.password_min_length": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
     "error.proxy_url_not_empty": "رابط الوكيل لا يمكن أن يكون فارغاً.",
     "error.settings_block_rule_fieldname_invalid": "قاعدة الحظر غير صالحة: القاعدة رقم #%d تفتقد لاسم حقل صالح (الخيارات: %s)",

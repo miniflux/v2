@@ -144,6 +144,7 @@
     "error.local_auth_disabled": "स्थानीय प्रमाणीकरण अक्षम है। पासवर्ड बदले नहीं जा सकते।",
     "error.network_operation": "नेटवर्क त्रुटि के कारण मिनीफ्लक्स इस वेबसाइट तक नहीं पहुँच पा रहा: %v.",
     "error.network_timeout": "यह वेबसाइट बहुत धीमी है और अनुरोध का समय समाप्त हो गया: %v",
+    "error.opml_feeds_skipped": "कुछ फ़ीड आयात नहीं की जा सकीं:",
     "error.password_min_length": "पासवर्ड में कम से कम 6 अक्षर होने चाहिए।",
     "error.proxy_url_not_empty": "प्रॉक्सी यूआरएल खाली नहीं हो सकता।",
     "error.settings_block_rule_fieldname_invalid": "अमान्य ब्लॉक नियम: नियम #%d में मान्य फील्ड नाम नहीं है (विकल्प: %s)",

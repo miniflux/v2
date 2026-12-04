@@ -147,6 +147,7 @@
     "error.local_auth_disabled": "Autentificarea locală este dezactivată. Parolele nu pot fi modificate.",
     "error.network_operation": "Miniflux nu poate ajunge la acest site din cauza unei erori de rețea: %v.",
     "error.network_timeout": "Acest site web este prea lent și conexiunea nu s-a realizat: %v",
+    "error.opml_feeds_skipped": "Unele fluxuri nu au putut fi importate:",
     "error.password_min_length": "Parola trebuie să aibă cel puțin 6 caractere.",
     "error.proxy_url_not_empty": "URL-ul proxy nu poate fi gol.",
     "error.settings_block_rule_fieldname_invalid": "Regulă de bloc invalidă: regulii #%d îi lipsește un nume valid de câmp (Opțiuni: %s)",

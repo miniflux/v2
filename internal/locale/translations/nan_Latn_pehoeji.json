@@ -141,6 +141,7 @@
     "error.local_auth_disabled": "Pún-tē giām-chèng í-keng thêng-iōng, bô-hoat-tō͘ kái bi̍t-bé.",
     "error.network_operation": "Miniflux bô-hoat-tō͘ liân kàu chit ê bāng-chām, ū khó-lêng sī bāng-lō͘ būn-tôe: %v.",
     "error.network_timeout": "Chit ê bāng-chām ê hôe-èng siuⁿ bān, chhéng-kiû chhiau-kè sî-kan: %v.",
+    "error.opml_feeds_skipped": "Ū kóa siau-sit lâi-goân bô-hoat-tō͘ hōe-li̍p:",
     "error.password_min_length": "Chhiáⁿ chì-chió ài su-li̍p la̍k ê lī goân.",
     "error.proxy_url_not_empty": "Proxy URL bōe-sái sī khang--ê.",
     "error.settings_block_rule_fieldname_invalid": "Bô-hāu ê hong-só kui-chek: kui-chek #%d khiàm ū-hāu ê lân-ūi miâ (e-sai ê soán-hāng: %s)",

@@ -141,6 +141,7 @@
     "error.local_auth_disabled": "Autentikasi lokal dinonaktifkan. Kata sandi tidak dapat diubah.",
     "error.network_operation": "Miniflux tidak dapat menjangkau situs ini dikarenakan galat jaringan: %v.",
     "error.network_timeout": "Situs ini terlalu lambat dan permintaan ke situs terlalu lama: %v",
+    "error.opml_feeds_skipped": "Beberapa umpan tidak dapat diimpor:",
     "error.password_min_length": "Kata sandi harus memiliki setidaknya 6 karakter.",
     "error.proxy_url_not_empty": "URL proksi tidak boleh kosong.",
     "error.settings_block_rule_fieldname_invalid": "Aturan blokir tidak valid: aturan #%d tidak mempunyai nama bidang yang valid (Opsi: %s)",
