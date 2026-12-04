@@ -286,14 +286,6 @@ func isDateMatchingPattern(pattern string, entryDate time.Time) bool {
 	return parsedPattern.matches(entryDate)
 }
 
-func containsRegexPattern(pattern string, items []string) bool {
-	re := cachedRegex(pattern)
-	if re == nil {
-		return false
-	}
-	return slices.ContainsFunc(items, re.MatchString)
-}
-
 func parseDuration(duration string) (time.Duration, error) {
 	// Handle common duration formats like "30d", "7d", "1h", "1m", etc.
 	// Go's time.ParseDuration doesn't support days, so we handle them manually
