@@ -99,7 +99,7 @@ func TestAPIKeysEndpoint(t *testing.T) {
 	// Try to delete the API key again, it should return an error.
 	err = regularUserClient.DeleteAPIKey(apiKey.ID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Deleting a non-existent API key should raise a "not found" error, got %v`, err)
+		t.Fatalf(`Deleting a nonexistent API key should raise a "not found" error, got %v`, err)
 	}
 
 	// Try to create an API key with an empty description.

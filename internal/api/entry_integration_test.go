@@ -6,7 +6,6 @@ package api_test
 import (
 	"errors"
 	"fmt"
-	"math"
 	"net/http"
 	"strings"
 	"testing"
@@ -25,7 +24,10 @@ func TestGetAllFeedEntriesEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	results := listFeedEntries(t, regularUserClient, feedID, nil)
+	results, err := regularUserClient.FeedEntries(feedID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	if len(results.Entries) == 0 {
 		t.Fatalf(`Invalid number of entries, got %d`, len(results.Entries))
@@ -196,23 +198,21 @@ func TestGetGlobalEntriesEndpoint(t *testing.T) {
 		FeedURL:      fixture.FeedURL,
 		HideGlobally: true,
 	})
-
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	feedIDEntry, err := regularUserClient.Feed(feedID)
+	feed, err := regularUserClient.Feed(feedID)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if feedIDEntry.HideGlobally != true {
+	if !feed.HideGlobally {
 		t.Fatalf(`Expected feed to have globally_hidden set to true, was false.`)
 	}
 
-	/* Not filtering on GloballyVisible should return all entries */
+	// Not filtering on GloballyVisible should return all entries.
 	feedEntries, err := regularUserClient.Entries(&miniflux.Filter{FeedID: feedID})
-
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -221,9 +221,8 @@ func TestGetGlobalEntriesEndpoint(t *testing.T) {
 		t.Fatalf(`Expected entries but response contained none.`)
 	}
 
-	/* Feed is hidden globally, so this should be empty */
+	// The feed is hidden globally, so this should be empty.
 	globallyVisibleEntries, err := regularUserClient.Entries(&miniflux.Filter{GloballyVisible: true})
-
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -242,14 +241,14 @@ func TestGetEntryEndpoints(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, nil)
+	entries := servertest.FeedEntries(t, regularUserClient, feedID)
 
-	entry, err := regularUserClient.FeedEntry(feedID, result.Entries[0].ID)
+	entry, err := regularUserClient.FeedEntry(feedID, entries[0].ID)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if entry.ID != result.Entries[0].ID {
+	if entry.ID != entries[0].ID {
 		t.Fatalf(`Invalid entryID, got %d`, entry.ID)
 	}
 
@@ -261,21 +260,21 @@ func TestGetEntryEndpoints(t *testing.T) {
 		t.Fatalf(`Invalid feed URL, got %q`, entry.Feed.FeedURL)
 	}
 
-	entry, err = regularUserClient.Entry(result.Entries[0].ID)
+	entry, err = regularUserClient.Entry(entries[0].ID)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if entry.ID != result.Entries[0].ID {
+	if entry.ID != entries[0].ID {
 		t.Fatalf(`Invalid entryID, got %d`, entry.ID)
 	}
 
-	entry, err = regularUserClient.CategoryEntry(result.Entries[0].Feed.Category.ID, result.Entries[0].ID)
+	entry, err = regularUserClient.CategoryEntry(entries[0].Feed.Category.ID, entries[0].ID)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if entry.ID != result.Entries[0].ID {
+	if entry.ID != entries[0].ID {
 		t.Fatalf(`Invalid entryID, got %d`, entry.ID)
 	}
 }
@@ -289,13 +288,13 @@ func TestUpdateEntryStatusEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, nil)
+	entryID := servertest.FeedEntries(t, regularUserClient, feedID)[0].ID
 
-	if err := regularUserClient.UpdateEntries([]int64{result.Entries[0].ID}, miniflux.EntryStatusRead); err != nil {
+	if err := regularUserClient.UpdateEntries([]int64{entryID}, miniflux.EntryStatusRead); err != nil {
 		t.Fatal(err)
 	}
 
-	entry, err := regularUserClient.Entry(result.Entries[0].ID)
+	entry, err := regularUserClient.Entry(entryID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -314,9 +313,7 @@ func TestUpdateEntriesStarredEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, nil)
-
-	entryID := result.Entries[0].ID
+	entryID := servertest.FeedEntries(t, regularUserClient, feedID)[0].ID
 
 	// Star the entry without changing its status.
 	if err := regularUserClient.UpdateEntriesStarred([]int64{entryID}, true); err != nil {
@@ -358,8 +355,6 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 
 	regularUserClient, _ := newRegularUser(t)
 
-	boolPtr := func(value bool) *bool { return &value }
-
 	// A new user should have no entries at all.
 	result, err := regularUserClient.EntryIDs(nil)
 	if err != nil {
@@ -381,11 +376,7 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 	// Subscribe to a feed so there are entries.
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	allEntries := listFeedEntries(t, regularUserClient, feedID, nil)
-
-	if len(allEntries.Entries) != servertest.EntryCount {
-		t.Fatalf(`Expected %d entries in the feed, got %d`, servertest.EntryCount, len(allEntries.Entries))
-	}
+	entries := servertest.FeedEntries(t, regularUserClient, feedID)
 
 	// Without filters, all entries should be returned.
 	result, err = regularUserClient.EntryIDs(nil)
@@ -393,12 +384,12 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(result.EntryIDs) != allEntries.Total {
-		t.Fatalf(`Expected %d entry IDs, got %d`, allEntries.Total, len(result.EntryIDs))
+	if len(result.EntryIDs) != servertest.EntryCount {
+		t.Fatalf(`Expected %d entry IDs, got %d`, servertest.EntryCount, len(result.EntryIDs))
 	}
 
-	if result.Total != allEntries.Total {
-		t.Fatalf(`Expected total %d, got %d`, allEntries.Total, result.Total)
+	if result.Total != servertest.EntryCount {
+		t.Fatalf(`Expected total %d, got %d`, servertest.EntryCount, result.Total)
 	}
 
 	// Filter by status=unread: all entries should be unread initially.
@@ -407,12 +398,12 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(unreadResult.EntryIDs) != allEntries.Total {
-		t.Fatalf(`Expected %d unread entry IDs, got %d`, allEntries.Total, len(unreadResult.EntryIDs))
+	if len(unreadResult.EntryIDs) != servertest.EntryCount {
+		t.Fatalf(`Expected %d unread entry IDs, got %d`, servertest.EntryCount, len(unreadResult.EntryIDs))
 	}
 
 	// Mark one entry as read and verify status filter results update.
-	firstEntryID := allEntries.Entries[0].ID
+	firstEntryID := entries[0].ID
 	if err := regularUserClient.UpdateEntries([]int64{firstEntryID}, miniflux.EntryStatusRead); err != nil {
 		t.Fatal(err)
 	}
@@ -422,12 +413,12 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(unreadResult.EntryIDs) != allEntries.Total-1 {
-		t.Fatalf(`Expected %d unread entry IDs after marking one as read, got %d`, allEntries.Total-1, len(unreadResult.EntryIDs))
+	if len(unreadResult.EntryIDs) != servertest.EntryCount-1 {
+		t.Fatalf(`Expected %d unread entry IDs after marking one as read, got %d`, servertest.EntryCount-1, len(unreadResult.EntryIDs))
 	}
 
-	if unreadResult.Total != allEntries.Total-1 {
-		t.Fatalf(`Expected total %d after marking one as read, got %d`, allEntries.Total-1, unreadResult.Total)
+	if unreadResult.Total != servertest.EntryCount-1 {
+		t.Fatalf(`Expected total %d after marking one as read, got %d`, servertest.EntryCount-1, unreadResult.Total)
 	}
 
 	for _, id := range unreadResult.EntryIDs {
@@ -455,8 +446,8 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 		t.Fatalf(`Expected 1 entry ID with limit=1, got %d`, len(pagedResult.EntryIDs))
 	}
 
-	if pagedResult.Total != allEntries.Total-1 {
-		t.Fatalf(`Expected total %d with limit=1, got %d`, allEntries.Total-1, pagedResult.Total)
+	if pagedResult.Total != servertest.EntryCount-1 {
+		t.Fatalf(`Expected total %d with limit=1, got %d`, servertest.EntryCount-1, pagedResult.Total)
 	}
 
 	// offset=1 should skip the first entry.
@@ -474,7 +465,7 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 	}
 
 	// Filter by starred=true: initially no starred entries.
-	starredResult, err := regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: boolPtr(true)})
+	starredResult, err := regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: new(true)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -488,7 +479,7 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	starredResult, err = regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: boolPtr(true)})
+	starredResult, err = regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: new(true)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -506,7 +497,7 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 	}
 
 	// starred=false should exclude the starred entry.
-	notStarredResult, err := regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: boolPtr(false)})
+	notStarredResult, err := regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: new(false)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -518,7 +509,7 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 	}
 
 	// Pagination with offset past the single starred result should return 0 entries but total 1.
-	pagedStarred, err := regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: boolPtr(true), Offset: 1})
+	pagedStarred, err := regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: new(true), Offset: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -536,7 +527,7 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	starredResult, err = regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: boolPtr(true)})
+	starredResult, err = regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: new(true)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -565,14 +556,14 @@ func TestUpdateEntryEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, nil)
+	entryID := servertest.FeedEntries(t, regularUserClient, feedID)[0].ID
 
 	entryUpdateRequest := &miniflux.EntryModificationRequest{
 		Title:   new("New title"),
 		Content: new("New content"),
 	}
 
-	updatedEntry, err := regularUserClient.UpdateEntry(result.Entries[0].ID, entryUpdateRequest)
+	updatedEntry, err := regularUserClient.UpdateEntry(entryID, entryUpdateRequest)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -585,7 +576,7 @@ func TestUpdateEntryEndpoint(t *testing.T) {
 		t.Errorf(`Invalid content, got %q`, updatedEntry.Content)
 	}
 
-	entry, err := regularUserClient.Entry(result.Entries[0].ID)
+	entry, err := regularUserClient.Entry(entryID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -608,13 +599,13 @@ func TestToggleStarredEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, &miniflux.Filter{Limit: 1})
+	entryID := servertest.FeedEntries(t, regularUserClient, feedID)[0].ID
 
-	if err := regularUserClient.ToggleStarred(result.Entries[0].ID); err != nil {
+	if err := regularUserClient.ToggleStarred(entryID); err != nil {
 		t.Fatal(err)
 	}
 
-	entry, err := regularUserClient.Entry(result.Entries[0].ID)
+	entry, err := regularUserClient.Entry(entryID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -638,18 +629,17 @@ func TestToggleStarredEndpoint(t *testing.T) {
 		t.Fatalf(`The entry should no longer be starred`)
 	}
 
-	nonExistingEntryID := int64(math.MaxInt64)
-	if err := regularUserClient.ToggleStarred(nonExistingEntryID); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Expected Not Found when toggling the starred flag of a non existent entry: %v`, err)
+	if err := regularUserClient.ToggleStarred(nonexistentID); !errors.Is(err, miniflux.ErrNotFound) {
+		t.Fatalf(`Expected Not Found when toggling the starred flag of a nonexistent entry: %v`, err)
 	}
 
 	otherUserClient, _ := newRegularUser(t)
 
 	otherFeedID := fixture.Subscribe(t, otherUserClient)
 
-	result = listFeedEntries(t, otherUserClient, otherFeedID, &miniflux.Filter{Limit: 1})
+	otherUserEntryID := servertest.FeedEntries(t, otherUserClient, otherFeedID)[0].ID
 
-	if err := regularUserClient.ToggleStarred(result.Entries[0].ID); !errors.Is(err, miniflux.ErrNotFound) {
+	if err := regularUserClient.ToggleStarred(otherUserEntryID); !errors.Is(err, miniflux.ErrNotFound) {
 		t.Fatalf(`Expected Not Found when toggling the starred flag of another user's entry: %v`, err)
 	}
 }
@@ -663,9 +653,7 @@ func TestShareEntryEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, &miniflux.Filter{Limit: 1})
-
-	entryID := result.Entries[0].ID
+	entryID := servertest.FeedEntries(t, regularUserClient, feedID)[0].ID
 
 	entryBeforeShare, err := regularUserClient.Entry(entryID)
 	if err != nil {
@@ -718,21 +706,18 @@ func TestShareEntryEndpoint(t *testing.T) {
 		t.Fatalf(`Unsharing should update the entry change date, got %v before and %v after`, entryAfterShare.ChangedAt, entryAfterUnshare.ChangedAt)
 	}
 
-	nonExistingEntryID := int64(math.MaxInt64)
-	if _, err = regularUserClient.ShareEntry(nonExistingEntryID); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Expected Not Found when sharing non existent entry: %v`, err)
+	if _, err = regularUserClient.ShareEntry(nonexistentID); !errors.Is(err, miniflux.ErrNotFound) {
+		t.Fatalf(`Expected Not Found when sharing a nonexistent entry: %v`, err)
 	}
-	if err = regularUserClient.UnshareEntry(nonExistingEntryID); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Expected Not Found when unsharing non existent entry: %v`, err)
+	if err = regularUserClient.UnshareEntry(nonexistentID); !errors.Is(err, miniflux.ErrNotFound) {
+		t.Fatalf(`Expected Not Found when unsharing a nonexistent entry: %v`, err)
 	}
 
 	otherUserClient, _ := newRegularUser(t)
 
 	otherFeedID := fixture.Subscribe(t, otherUserClient)
 
-	result = listFeedEntries(t, otherUserClient, otherFeedID, &miniflux.Filter{Limit: 1})
-
-	otherUserEntryID := result.Entries[0].ID
+	otherUserEntryID := servertest.FeedEntries(t, otherUserClient, otherFeedID)[0].ID
 	if _, err = regularUserClient.ShareEntry(otherUserEntryID); !errors.Is(err, miniflux.ErrNotFound) {
 		t.Fatalf(`Expected Not Found when sharing other user's entry: %v`, err)
 	}
@@ -750,9 +735,9 @@ func TestSaveEntryEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, &miniflux.Filter{Limit: 1})
+	entryID := servertest.FeedEntries(t, regularUserClient, feedID)[0].ID
 
-	if err := regularUserClient.SaveEntry(result.Entries[0].ID); !errors.Is(err, miniflux.ErrBadRequest) {
+	if err := regularUserClient.SaveEntry(entryID); !errors.Is(err, miniflux.ErrBadRequest) {
 		t.Fatalf(`Saving an entry should raise a bad request error because no integration is configured, got %v`, err)
 	}
 }
@@ -766,9 +751,9 @@ func TestFetchContentEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, &miniflux.Filter{Limit: 1})
+	entryID := servertest.FeedEntries(t, regularUserClient, feedID)[0].ID
 
-	content, err := regularUserClient.FetchEntryOriginalContent(result.Entries[0].ID)
+	content, err := regularUserClient.FetchEntryOriginalContent(entryID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -787,7 +772,7 @@ func TestFlushHistoryEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, &miniflux.Filter{Limit: 3})
+	entries := servertest.FeedEntries(t, regularUserClient, feedID)
 
 	// The API replies before the history is flushed in the background.
 	waitForNoReadEntries := func() {
@@ -809,7 +794,7 @@ func TestFlushHistoryEndpoint(t *testing.T) {
 		}
 	}
 
-	if err := regularUserClient.UpdateEntries([]int64{result.Entries[0].ID, result.Entries[1].ID}, miniflux.EntryStatusRead); err != nil {
+	if err := regularUserClient.UpdateEntries([]int64{entries[0].ID, entries[1].ID}, miniflux.EntryStatusRead); err != nil {
 		t.Fatal(err)
 	}
 
@@ -819,7 +804,7 @@ func TestFlushHistoryEndpoint(t *testing.T) {
 	waitForNoReadEntries()
 
 	// The endpoint also accepts the DELETE method, which the client does not use.
-	if err := regularUserClient.UpdateEntries([]int64{result.Entries[2].ID}, miniflux.EntryStatusRead); err != nil {
+	if err := regularUserClient.UpdateEntries([]int64{entries[2].ID}, miniflux.EntryStatusRead); err != nil {
 		t.Fatal(err)
 	}
 
@@ -836,7 +821,6 @@ func TestImportFeedEntryEndpoint(t *testing.T) {
 
 	client, _ := newRegularUser(t)
 
-	// Create a feed
 	feedID := fixture.Subscribe(t, client)
 
 	payload := map[string]any{
@@ -849,7 +833,6 @@ func TestImportFeedEntryEndpoint(t *testing.T) {
 		"published_at": 0,
 	}
 
-	// First import
 	firstID, err := client.ImportFeedEntry(feedID, payload)
 	if err != nil {
 		t.Fatal(err)
@@ -859,7 +842,7 @@ func TestImportFeedEntryEndpoint(t *testing.T) {
 		t.Fatal("expected non-zero entry ID on first import")
 	}
 
-	// Second import (same payload)
+	// Importing the same external ID again returns the existing entry.
 	secondID, err := client.ImportFeedEntry(feedID, payload)
 	if err != nil {
 		t.Fatal(err)

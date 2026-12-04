@@ -5,6 +5,7 @@ package api_test
 
 import (
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"net/http"
 	"testing"
@@ -20,6 +21,10 @@ const (
 
 	// regularUserPassword is the password of the users created by newRegularUser.
 	regularUserPassword = "regular_test_user_password"
+
+	// nonexistentID is an ID that no category, entry, enclosure, feed or icon has.
+	// It fits the integer columns of PostgreSQL, so that lookups reach the "not found" path.
+	nonexistentID int64 = math.MaxInt32
 )
 
 func TestMain(m *testing.M) {
@@ -90,15 +95,4 @@ func requestStatus(t *testing.T, user *miniflux.User, method, path string) int {
 
 	status, _ := servertest.Send(t, request)
 	return status
-}
-
-// listFeedEntries returns the entries of the feed that match the filter.
-func listFeedEntries(t *testing.T, client *miniflux.Client, feedID int64, filter *miniflux.Filter) *miniflux.EntryResultSet {
-	t.Helper()
-
-	result, err := client.FeedEntries(feedID, filter)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return result
 }

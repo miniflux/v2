@@ -4,9 +4,9 @@
 package api_test
 
 import (
-	"bytes"
 	"errors"
 	"io"
+	"strings"
 	"testing"
 
 	miniflux "miniflux.app/v2/client"
@@ -44,11 +44,7 @@ func TestCannotCreateDuplicatedFeed(t *testing.T) {
 
 	regularUserClient, _ := newRegularUser(t)
 
-	feedID := fixture.Subscribe(t, regularUserClient)
-
-	if feedID == 0 {
-		t.Fatalf(`Invalid feedID, got "%v"`, feedID)
-	}
+	fixture.Subscribe(t, regularUserClient)
 
 	_, err := regularUserClient.CreateFeed(&miniflux.FeedCreationRequest{
 		FeedURL: fixture.FeedURL,
@@ -85,19 +81,19 @@ func TestFeedCreationWithoutCategoryReturnsBadRequest(t *testing.T) {
 	t.Run("OPML import", func(t *testing.T) {
 		data := `<?xml version="1.0" encoding="UTF-8"?>
 <opml version="2.0">
-    <body>
-        <outline title="Test" text="Test" xmlUrl="` + fixture.FeedURL + `"></outline>
-    </body>
+	<body>
+		<outline title="Test" text="Test" xmlUrl="` + fixture.FeedURL + `"></outline>
+	</body>
 </opml>`
 
-		err := regularUserClient.Import(io.NopCloser(bytes.NewReader([]byte(data))))
+		err := regularUserClient.Import(io.NopCloser(strings.NewReader(data)))
 		if !errors.Is(err, miniflux.ErrBadRequest) {
 			t.Fatalf(`Expected a bad request error, got %v`, err)
 		}
 	})
 }
 
-func TestCreateFeedWithInexistingCategory(t *testing.T) {
+func TestCreateFeedWithNonexistentCategory(t *testing.T) {
 	t.Parallel()
 
 	fixture := servertest.NewFeedFixture(t)
@@ -106,11 +102,10 @@ func TestCreateFeedWithInexistingCategory(t *testing.T) {
 
 	_, err := regularUserClient.CreateFeed(&miniflux.FeedCreationRequest{
 		FeedURL:    fixture.FeedURL,
-		CategoryID: 123456789,
+		CategoryID: nonexistentID,
 	})
-
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Creating a feed with an inexisting category should raise an error, got %v`, err)
+		t.Fatalf(`Creating a feed with a nonexistent category should raise an error, got %v`, err)
 	}
 }
 
@@ -272,11 +267,11 @@ func TestUpdateFeedWithInvalidCategory(t *testing.T) {
 	feedID := fixture.Subscribe(t, regularUserClient)
 
 	feedUpdateRequest := &miniflux.FeedModificationRequest{
-		CategoryID: new(int64(123456789)),
+		CategoryID: new(nonexistentID),
 	}
 
 	if _, err := regularUserClient.UpdateFeed(feedID, feedUpdateRequest); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Updating a feed with an inexisting category should raise an error, got %v`, err)
+		t.Fatalf(`Updating a feed with a nonexistent category should raise an error, got %v`, err)
 	}
 }
 
@@ -320,16 +315,16 @@ func TestFeedRuleValidation(t *testing.T) {
 		},
 	}
 
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
+	for _, test := range testCases {
+		t.Run(test.name, func(t *testing.T) {
 			// The URL must not be subscribed yet: a duplicate feed is rejected before its rules are checked.
-			tc.create.FeedURL = servertest.NewFeedFixture(t).FeedURL
-			if _, err := regularUserClient.CreateFeed(&tc.create); !errors.Is(err, miniflux.ErrBadRequest) {
-				t.Errorf(`Creating a feed should reject the %s, got %v`, tc.name, err)
+			test.create.FeedURL = servertest.NewFeedFixture(t).FeedURL
+			if _, err := regularUserClient.CreateFeed(&test.create); !errors.Is(err, miniflux.ErrBadRequest) {
+				t.Errorf(`Creating a feed should reject the %s, got %v`, test.name, err)
 			}
 
-			if _, err := regularUserClient.UpdateFeed(feedID, &tc.update); !errors.Is(err, miniflux.ErrBadRequest) {
-				t.Errorf(`Updating a feed should reject the %s, got %v`, tc.name, err)
+			if _, err := regularUserClient.UpdateFeed(feedID, &test.update); !errors.Is(err, miniflux.ErrBadRequest) {
+				t.Errorf(`Updating a feed should reject the %s, got %v`, test.name, err)
 			}
 		})
 	}
@@ -348,9 +343,7 @@ func TestMarkFeedAsReadEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	results := listFeedEntries(t, regularUserClient, feedID, nil)
-
-	for _, entry := range results.Entries {
+	for _, entry := range servertest.FeedEntries(t, regularUserClient, feedID) {
 		if entry.Status != miniflux.EntryStatusRead {
 			t.Errorf(`Status for entry %d was %q instead of %q`, entry.ID, entry.Status, miniflux.EntryStatusRead)
 		}

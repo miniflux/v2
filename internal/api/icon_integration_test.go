@@ -55,23 +55,23 @@ func TestGetFeedIcon(t *testing.T) {
 	}
 }
 
-func TestGetFeedIconWithInexistingFeedID(t *testing.T) {
+func TestGetFeedIconWithNonexistentFeedID(t *testing.T) {
 	t.Parallel()
 
 	client := newAdminClient(t)
-	_, err := client.FeedIcon(123456789)
+	_, err := client.FeedIcon(nonexistentID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Fetching the icon of an inexisting feed should raise an error, got %v`, err)
+		t.Fatalf(`Fetching the icon of a nonexistent feed should raise an error, got %v`, err)
 	}
 }
 
-func TestGetIconWithInexistingIconID(t *testing.T) {
+func TestGetIconWithNonexistentIconID(t *testing.T) {
 	t.Parallel()
 
 	client := newAdminClient(t)
-	_, err := client.Icon(123456789)
+	_, err := client.Icon(nonexistentID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Fetching an inexisting icon should return a "not found" error, got %v`, err)
+		t.Fatalf(`Fetching a nonexistent icon should return a "not found" error, got %v`, err)
 	}
 }
 
