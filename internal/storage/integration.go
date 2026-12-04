@@ -678,7 +678,6 @@ func (s *Storage) HasSaveEntry(userID int64) (result bool) {
 				linkding_enabled='t' OR
 				linktaco_enabled='t' OR
 				linkwarden_enabled='t' OR
-				apprise_enabled='t' OR
 				shiori_enabled='t' OR
 				readeck_enabled='t' OR
 				shaarli_enabled='t' OR
@@ -688,8 +687,6 @@ func (s *Storage) HasSaveEntry(userID int64) (result bool) {
 				raindrop_enabled='t' OR
 				betula_enabled='t' OR
 				cubox_enabled='t' OR
-				discord_enabled='t' OR
-				slack_enabled='t' OR
 				archiveorg_enabled='t'
 			)
 	`
