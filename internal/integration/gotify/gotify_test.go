@@ -22,7 +22,7 @@ func TestSendMessageSuccess(t *testing.T) {
 	var receivedContentType string
 	var receivedBody map[string]any
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			t.Errorf("expected POST method, got %s", r.Method)
 		}
@@ -46,7 +46,7 @@ func TestSendMessageSuccess(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte(`{"id":1,"appid":1,"message":"test message","title":"test title","priority":5}`))
 	}))
-	defer server.Close()
+	server.Start()
 
 	client := NewClient(server.URL, "test-token-123", 5)
 
@@ -97,7 +97,7 @@ func TestSendMessageWithoutPriorityOrExtras(t *testing.T) {
 
 	var receivedBody map[string]any
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
 			t.Fatalf("failed to read body: %v", err)
@@ -111,7 +111,7 @@ func TestSendMessageWithoutPriorityOrExtras(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte(`{"id":2,"message":"plain message"}`))
 	}))
-	defer server.Close()
+	server.Start()
 
 	client := NewClient(server.URL, "test-token", 0)
 	err := client.SendMessage("", "plain message", 0, nil)
@@ -137,7 +137,7 @@ func TestSendMessageEndpointFormats(t *testing.T) {
 	configureIntegrationAllowPrivateNetworksOption(t)
 
 	requestCount := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requestCount++
 		if r.URL.Path != "/message" {
 			t.Errorf("expected path /message, got %s", r.URL.Path)
@@ -145,7 +145,7 @@ func TestSendMessageEndpointFormats(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte(`{"id":1}`))
 	}))
-	defer server.Close()
+	server.Start()
 
 	testURLs := []string{
 		server.URL,
@@ -254,11 +254,11 @@ func TestSendMessageServerErrors(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(tt.statusCode)
 				w.Write([]byte(tt.response))
 			}))
-			defer server.Close()
+			server.Start()
 
 			client := NewClient(server.URL, "token", 0)
 			err := client.SendMessage("title", "msg", 0, nil)
@@ -277,7 +277,7 @@ func TestSendMessages(t *testing.T) {
 
 	var recordedRequests []map[string]any
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
 			t.Fatalf("failed to read body: %v", err)
@@ -292,7 +292,7 @@ func TestSendMessages(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte(`{"id":1}`))
 	}))
-	defer server.Close()
+	server.Start()
 
 	client := NewClient(server.URL, "token", 6)
 	feed := &model.Feed{Title: "Feed Title"}
@@ -488,12 +488,12 @@ func TestSendMessagesMissingConfigOrEmptyEntries(t *testing.T) {
 
 	t.Run("skip entries with empty title and empty url", func(t *testing.T) {
 		requestCount := 0
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			requestCount++
 			w.WriteHeader(http.StatusOK)
 			w.Write([]byte(`{"id":1}`))
 		}))
-		defer server.Close()
+		server.Start()
 
 		client := NewClient(server.URL, "token", 0)
 		feed := &model.Feed{Title: "Feed"}
@@ -523,10 +523,10 @@ func TestNewClientPriorityClamping(t *testing.T) {
 func TestSendMessageErrorDoesNotContainURLPassword(t *testing.T) {
 	configureIntegrationAllowPrivateNetworksOption(t)
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 	}))
-	defer server.Close()
+	server.Start()
 
 	baseURL := strings.Replace(server.URL, "http://", "http://user:secret-password@", 1)
 	err := NewClient(baseURL, "token", 0).SendMessage("title", "msg", 0, nil)

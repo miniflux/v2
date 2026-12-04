@@ -52,10 +52,10 @@ func TestSendSlackMsgErrorsDoNotContainWebhookURL(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				tt.handler(t, w)
 			}))
-			defer server.Close()
+			server.Start()
 
 			feed := &model.Feed{ID: 1, Title: "Feed", SiteURL: "https://example.org/"}
 			entries := model.Entries{&model.Entry{ID: 1, Title: "Entry", URL: "https://example.org/entry"}}
@@ -86,10 +86,10 @@ func TestSendSlackMsgDoesNotLogWebhookURL(t *testing.T) {
 
 	const secret = "api/webhooks/123/0123456789abcdef"
 
-	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		writer.WriteHeader(http.StatusOK)
 	}))
-	defer server.Close()
+	server.Start()
 
 	feed := &model.Feed{ID: 1, Title: "Feed", SiteURL: "https://example.org/"}
 	entries := model.Entries{&model.Entry{ID: 1, Title: "Entry", URL: "https://example.org/entry"}}

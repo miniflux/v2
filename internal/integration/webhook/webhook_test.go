@@ -54,10 +54,10 @@ func TestSendNewEntriesWebhookEventErrorsDoNotContainWebhookURL(t *testing.T) {
 
 	for _, scenario := range scenarios {
 		t.Run(scenario.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+			server := httptest.NewTestServer(t, http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 				scenario.handler(t, writer)
 			}))
-			defer server.Close()
+			server.Start()
 
 			feed := &model.Feed{ID: 1, Title: "Feed", Category: &model.Category{ID: 1, Title: "Category"}}
 			entries := model.Entries{&model.Entry{ID: 1, Title: "Entry", URL: "https://example.org/entry"}}

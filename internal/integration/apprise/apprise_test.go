@@ -26,7 +26,7 @@ func TestSendNotificationDoesNotLogServicesURL(t *testing.T) {
 
 	const servicesURL = "tgram://123456:bot-secret-token/chat-id, mailto://user:mail-secret@example.org"
 
-	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		var payload struct {
 			URLs string `json:"urls"`
 		}
@@ -38,7 +38,7 @@ func TestSendNotificationDoesNotLogServicesURL(t *testing.T) {
 		}
 		writer.WriteHeader(http.StatusOK)
 	}))
-	defer server.Close()
+	server.Start()
 
 	feed := &model.Feed{ID: 1, Title: "Feed"}
 	entries := model.Entries{&model.Entry{ID: 1, Title: "Entry", URL: "https://example.org/entry"}}

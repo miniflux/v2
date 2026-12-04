@@ -245,8 +245,8 @@ func TestCreateEntry(t *testing.T) {
 			// Create test server if we have a server response function
 			var serverURL string
 			if tt.serverResponse != nil {
-				server := httptest.NewServer(http.HandlerFunc(tt.serverResponse))
-				defer server.Close()
+				server := httptest.NewTestServer(t, http.HandlerFunc(tt.serverResponse))
+				server.Start()
 				serverURL = server.URL
 			}
 
@@ -351,8 +351,8 @@ func TestCreateEntryErrorsDoNotContainURLPassword(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			server := httptest.NewServer(tt.handler)
-			defer server.Close()
+			server := httptest.NewTestServer(t, tt.handler)
+			server.Start()
 
 			baseURL := strings.Replace(server.URL, "http://", "http://user:secret-password@", 1)
 			client := NewClient(baseURL, "clientId", "clientSecret", "username", "password", "", true)

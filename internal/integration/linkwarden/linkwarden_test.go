@@ -245,10 +245,10 @@ func TestCreateBookmark(t *testing.T) {
 			// Create test server only if we have a valid apiKey and don't have a custom baseURL for error testing
 			var server *httptest.Server
 			if tt.apiKey != "" && tt.baseURL != ":" && tt.baseURL != "http://localhost:1" {
-				server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				server = httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					tt.serverResponse(w, r, t, tt.collectionID)
 				}))
-				defer server.Close()
+				server.Start()
 			}
 
 			// Use test server URL if baseURL is empty and we have a server
