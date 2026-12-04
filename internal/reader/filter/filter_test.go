@@ -775,62 +775,6 @@ func TestIsDateMatchingPattern(t *testing.T) {
 	}
 }
 
-// Tests for containsRegexPattern function
-func TestContainsRegexPattern(t *testing.T) {
-	tests := []struct {
-		name     string
-		pattern  string
-		items    []string
-		expected bool
-	}{
-		{
-			name:     "match found",
-			pattern:  "go.*",
-			items:    []string{"golang", "python", "javascript"},
-			expected: true,
-		},
-		{
-			name:     "no match",
-			pattern:  "rust",
-			items:    []string{"golang", "python", "javascript"},
-			expected: false,
-		},
-		{
-			name:     "empty items",
-			pattern:  "test",
-			items:    []string{},
-			expected: false,
-		},
-		{
-			name:     "invalid regex",
-			pattern:  "[",
-			items:    []string{"test"},
-			expected: false,
-		},
-		{
-			name:     "case sensitive match",
-			pattern:  "Go",
-			items:    []string{"golang", "python"},
-			expected: false,
-		},
-		{
-			name:     "exact match",
-			pattern:  "^golang$",
-			items:    []string{"golang", "go"},
-			expected: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := containsRegexPattern(tt.pattern, tt.items)
-			if result != tt.expected {
-				t.Errorf("containsRegexPattern() = %v, expected %v", result, tt.expected)
-			}
-		})
-	}
-}
-
 // Tests for parseDuration function
 func TestParseDuration(t *testing.T) {
 	tests := []struct {
