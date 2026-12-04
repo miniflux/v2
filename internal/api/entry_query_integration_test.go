@@ -27,7 +27,7 @@ func newEntryQueryAPI(t *testing.T) (http.Handler, *sql.DB) {
 
 	databaseURL := os.Getenv("TEST_DATABASE_URL")
 	if databaseURL == "" {
-		t.Skip("Set TEST_DATABASE_URL to a PostgreSQL database to run the integration tests")
+		t.Skip(`Set TEST_DATABASE_URL to a PostgreSQL database to run the integration tests`)
 	}
 
 	previousOptions := config.Opts
@@ -120,7 +120,7 @@ func checkEntryQueryAPIs(t *testing.T, api http.Handler, query string, want []in
 
 	recorder := entryQueryAPIRequest(api, http.MethodGet, "/v1/entries?"+query, "")
 	if recorder.Code != http.StatusOK {
-		t.Fatalf("GetEntries returned %d: %s", recorder.Code, recorder.Body.String())
+		t.Fatalf(`Unexpected status code from the entries endpoint: got %d, want %d: %s`, recorder.Code, http.StatusOK, recorder.Body.String())
 	}
 	var entries entriesResponse
 	if err := json.Unmarshal(recorder.Body.Bytes(), &entries); err != nil {
@@ -133,20 +133,20 @@ func checkEntryQueryAPIs(t *testing.T, api http.Handler, query string, want []in
 
 	recorder = entryQueryAPIRequest(api, http.MethodGet, "/v1/entries/ids?"+query, "")
 	if recorder.Code != http.StatusOK {
-		t.Fatalf("GetEntryIDs returned %d: %s", recorder.Code, recorder.Body.String())
+		t.Fatalf(`Unexpected status code from the entry IDs endpoint: got %d, want %d: %s`, recorder.Code, http.StatusOK, recorder.Body.String())
 	}
 	var entryIDs entryIDsResponse
 	if err := json.Unmarshal(recorder.Body.Bytes(), &entryIDs); err != nil {
 		t.Fatal(err)
 	}
 	if entryIDs.EntryIDs == nil {
-		t.Fatal("Expected entry_ids to be a JSON array, not null")
+		t.Error(`Expected entry_ids to be a JSON array, got null`)
 	}
 	if !slices.Equal(ids, entryIDs.EntryIDs) || entries.Total != entryIDs.Total {
-		t.Fatalf("Queries differ: entries=%v total=%d, IDs=%v total=%d", ids, entries.Total, entryIDs.EntryIDs, entryIDs.Total)
+		t.Errorf(`Entry IDs differ from entries: got %v (total %d), want %v (total %d)`, entryIDs.EntryIDs, entryIDs.Total, ids, entries.Total)
 	}
 	if !slices.Equal(ids, want) || entries.Total != total {
-		t.Fatalf("Got IDs %v total=%d, want %v total=%d", ids, entries.Total, want, total)
+		t.Errorf(`Unexpected entries: got %v (total %d), want %v (total %d)`, ids, entries.Total, want, total)
 	}
 }
 
@@ -322,7 +322,7 @@ func TestEntryQueryAPIStablePagination(t *testing.T) {
 		t.Fatal(err)
 	}
 	if recorder.Code != http.StatusOK || len(entries.Entries) != 100 || entries.Total != count {
-		t.Fatalf("GetEntries lost its default page size: status=%d length=%d total=%d", recorder.Code, len(entries.Entries), entries.Total)
+		t.Errorf(`Unexpected default page of entries: got status %d, %d entries and total %d, want status %d, 100 entries and total %d`, recorder.Code, len(entries.Entries), entries.Total, http.StatusOK, count)
 	}
 	recorder = entryQueryAPIRequest(api, http.MethodGet, "/v1/entries/ids", "")
 	var ids entryIDsResponse
@@ -330,7 +330,7 @@ func TestEntryQueryAPIStablePagination(t *testing.T) {
 		t.Fatal(err)
 	}
 	if recorder.Code != http.StatusOK || len(ids.EntryIDs) != count || ids.Total != count {
-		t.Fatalf("GetEntryIDs unexpectedly inherited the entries page size: status=%d length=%d total=%d", recorder.Code, len(ids.EntryIDs), ids.Total)
+		t.Errorf(`Unexpected default entry IDs: got status %d, %d IDs and total %d, want status %d, %d IDs and total %d`, recorder.Code, len(ids.EntryIDs), ids.Total, http.StatusOK, count, count)
 	}
 
 	for _, order := range []string{"published_at", "title", "status"} {
@@ -361,7 +361,7 @@ func TestEntryQueryAPIRejectsInvalidParametersAfterAuthentication(t *testing.T) 
 	api, _ := newEntryQueryAPI(t)
 	// Prove these credentials reach the handler before testing its validation errors.
 	if recorder := entryQueryAPIRequest(api, http.MethodGet, "/v1/me", ""); recorder.Code != http.StatusOK {
-		t.Fatalf("Authentication failed: %d %s", recorder.Code, recorder.Body.String())
+		t.Fatalf(`Unexpected status code when authenticating: got %d, want %d: %s`, recorder.Code, http.StatusOK, recorder.Body.String())
 	}
 
 	queries := []string{
@@ -394,7 +394,7 @@ func TestEntryQueryAPIRejectsInvalidParametersAfterAuthentication(t *testing.T) 
 		t.Run(query, func(t *testing.T) {
 			recorder := entryQueryAPIRequest(api, http.MethodGet, "/v1/entries/ids?"+query, "")
 			if recorder.Code != http.StatusBadRequest {
-				t.Fatalf("Got status %d, want 400: %s", recorder.Code, recorder.Body.String())
+				t.Errorf(`Unexpected status code: got %d, want %d: %s`, recorder.Code, http.StatusBadRequest, recorder.Body.String())
 			}
 		})
 	}
@@ -403,7 +403,7 @@ func TestEntryQueryAPIRejectsInvalidParametersAfterAuthentication(t *testing.T) 
 		t.Run("entries/"+query, func(t *testing.T) {
 			recorder := entryQueryAPIRequest(api, http.MethodGet, "/v1/entries?"+query, "")
 			if recorder.Code != http.StatusBadRequest {
-				t.Fatalf("Got status %d, want 400: %s", recorder.Code, recorder.Body.String())
+				t.Errorf(`Unexpected status code: got %d, want %d: %s`, recorder.Code, http.StatusBadRequest, recorder.Body.String())
 			}
 		})
 	}
@@ -418,7 +418,7 @@ func TestEntryQueryAPIRejectsInvalidParametersAfterAuthentication(t *testing.T) 
 			t.Run(path+"?"+query, func(t *testing.T) {
 				recorder := entryQueryAPIRequest(api, http.MethodGet, path+"?"+query, "")
 				if recorder.Code != http.StatusBadRequest {
-					t.Fatalf("Got status %d, want 400: %s", recorder.Code, recorder.Body.String())
+					t.Errorf(`Unexpected status code: got %d, want %d: %s`, recorder.Code, http.StatusBadRequest, recorder.Body.String())
 				}
 			})
 		}
@@ -436,7 +436,7 @@ func TestEntryQueryAPIRejectsForeignScopes(t *testing.T) {
 			t.Run(endpoint+"/"+query, func(t *testing.T) {
 				recorder := entryQueryAPIRequest(api, http.MethodGet, endpoint+"?"+query, "")
 				if recorder.Code != http.StatusBadRequest {
-					t.Fatalf("Got status %d, want 400: %s", recorder.Code, recorder.Body.String())
+					t.Errorf(`Unexpected status code: got %d, want %d: %s`, recorder.Code, http.StatusBadRequest, recorder.Body.String())
 				}
 			})
 		}
@@ -450,7 +450,7 @@ func TestEntryQueryAPIRejectsForeignScopes(t *testing.T) {
 		t.Run(path, func(t *testing.T) {
 			recorder := entryQueryAPIRequest(api, http.MethodGet, path, "")
 			if recorder.Code != http.StatusBadRequest {
-				t.Fatalf("Got status %d, want 400: %s", recorder.Code, recorder.Body.String())
+				t.Errorf(`Unexpected status code: got %d, want %d: %s`, recorder.Code, http.StatusBadRequest, recorder.Body.String())
 			}
 		})
 	}
@@ -469,7 +469,7 @@ func TestEntryQueryAPIRejectsInvalidRouteScopedQueryIDs(t *testing.T) {
 		t.Run(path, func(t *testing.T) {
 			recorder := entryQueryAPIRequest(api, http.MethodGet, path, "")
 			if recorder.Code != http.StatusBadRequest {
-				t.Fatalf("Got status %d, want 400: %s", recorder.Code, recorder.Body.String())
+				t.Errorf(`Unexpected status code: got %d, want %d: %s`, recorder.Code, http.StatusBadRequest, recorder.Body.String())
 			}
 		})
 	}
@@ -492,14 +492,14 @@ func TestEntryQueryAPICompatibility(t *testing.T) {
 		t.Run(test.path, func(t *testing.T) {
 			recorder := entryQueryAPIRequest(api, http.MethodGet, test.path, "")
 			if recorder.Code != http.StatusOK {
-				t.Fatalf("Got status %d: %s", recorder.Code, recorder.Body.String())
+				t.Fatalf(`Unexpected status code: got %d, want %d: %s`, recorder.Code, http.StatusOK, recorder.Body.String())
 			}
 			var result entryIDsResponse
 			if err := json.Unmarshal(recorder.Body.Bytes(), &result); err != nil {
 				t.Fatal(err)
 			}
 			if !slices.Equal(result.EntryIDs, test.ids) || result.Total != len(test.ids) {
-				t.Fatalf("Got IDs %v total=%d, want %v total=%d", result.EntryIDs, result.Total, test.ids, len(test.ids))
+				t.Errorf(`Unexpected entry IDs: got %v (total %d), want %v (total %d)`, result.EntryIDs, result.Total, test.ids, len(test.ids))
 			}
 		})
 	}
@@ -530,7 +530,7 @@ func TestEntryQueryAPICompatibility(t *testing.T) {
 		t.Run(test.path, func(t *testing.T) {
 			recorder := entryQueryAPIRequest(api, http.MethodGet, test.path, "")
 			if recorder.Code != http.StatusOK {
-				t.Fatalf("Got status %d: %s", recorder.Code, recorder.Body.String())
+				t.Fatalf(`Unexpected status code: got %d, want %d: %s`, recorder.Code, http.StatusOK, recorder.Body.String())
 			}
 			var result entriesResponse
 			if err := json.Unmarshal(recorder.Body.Bytes(), &result); err != nil {
@@ -541,7 +541,7 @@ func TestEntryQueryAPICompatibility(t *testing.T) {
 				ids[index] = entry.ID
 			}
 			if !slices.Equal(ids, test.ids) || result.Total != len(test.ids) {
-				t.Fatalf("Got IDs %v total=%d, want %v total=%d", ids, result.Total, test.ids, len(test.ids))
+				t.Errorf(`Unexpected entries: got %v (total %d), want %v (total %d)`, ids, result.Total, test.ids, len(test.ids))
 			}
 		})
 	}
@@ -554,7 +554,7 @@ func TestEntryQueryAPIUnreadIDBatchesSurviveStatusUpdates(t *testing.T) {
 		t.Helper()
 		recorder := entryQueryAPIRequest(api, http.MethodGet, path, "")
 		if recorder.Code != http.StatusOK {
-			t.Fatalf("Got status %d: %s", recorder.Code, recorder.Body.String())
+			t.Fatalf(`Unexpected status code: got %d, want %d: %s`, recorder.Code, http.StatusOK, recorder.Body.String())
 		}
 		var page entryIDsResponse
 		if err := json.Unmarshal(recorder.Body.Bytes(), &page); err != nil {
@@ -565,7 +565,7 @@ func TestEntryQueryAPIUnreadIDBatchesSurviveStatusUpdates(t *testing.T) {
 
 	original := readPage(query)
 	if !slices.Equal(original.EntryIDs, []int64{8, 6, 4, 3, 1}) {
-		t.Fatalf("Unexpected target set: %v", original.EntryIDs)
+		t.Fatalf(`Unexpected unread entry IDs: got %v, want %v`, original.EntryIDs, []int64{8, 6, 4, 3, 1})
 	}
 	var got []int64
 	var before int64
@@ -576,14 +576,14 @@ func TestEntryQueryAPIUnreadIDBatchesSurviveStatusUpdates(t *testing.T) {
 		}
 		page := readPage(path)
 		if remaining := len(original.EntryIDs) - len(got); page.Total != remaining {
-			t.Fatalf("Got remaining total %d, want %d", page.Total, remaining)
+			t.Errorf(`Unexpected remaining total: got %d, want %d`, page.Total, remaining)
 		}
 		if len(page.EntryIDs) == 0 {
 			break
 		}
 		got = append(got, page.EntryIDs...)
 		if len(got) > len(original.EntryIDs) {
-			t.Fatal("Pagination repeated entries instead of making progress")
+			t.Fatal(`Expected pagination to make progress, got repeated entries`)
 		}
 		body, err := json.Marshal(map[string]any{"entry_ids": page.EntryIDs, "status": "read"})
 		if err != nil {
@@ -591,14 +591,14 @@ func TestEntryQueryAPIUnreadIDBatchesSurviveStatusUpdates(t *testing.T) {
 		}
 		recorder := entryQueryAPIRequest(api, http.MethodPut, "/v1/entries", string(body))
 		if recorder.Code != http.StatusNoContent {
-			t.Fatalf("Unable to mark batch read: %d %s", recorder.Code, recorder.Body.String())
+			t.Fatalf(`Unexpected status code when marking the batch as read: got %d, want %d: %s`, recorder.Code, http.StatusNoContent, recorder.Body.String())
 		}
 		before = page.EntryIDs[len(page.EntryIDs)-1]
 	}
 	if !slices.Equal(got, original.EntryIDs) {
-		t.Fatalf("Missed or repeated entries after status updates: got %v, want %v", got, original.EntryIDs)
+		t.Errorf(`Unexpected entry IDs after consuming all batches: got %v, want %v`, got, original.EntryIDs)
 	}
 	if unread := readPage(query); unread.Total != 0 || len(unread.EntryIDs) != 0 {
-		t.Fatalf("Unread entries remain after consuming all batches: %+v", unread)
+		t.Errorf(`Expected no unread entries after consuming all batches, got %+v`, unread)
 	}
 }

@@ -33,7 +33,7 @@ func TestCreateFeedEndpoint(t *testing.T) {
 	}
 
 	if feedID == 0 {
-		t.Errorf(`Invalid feedID, got "%v"`, feedID)
+		t.Errorf(`Unexpected feed ID: got %d, want nonzero`, feedID)
 	}
 }
 
@@ -50,7 +50,7 @@ func TestCannotCreateDuplicatedFeed(t *testing.T) {
 		FeedURL: fixture.FeedURL,
 	})
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Duplicated feeds should not be allowed, got %v`, err)
+		t.Errorf(`Creating a duplicate feed: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -74,7 +74,7 @@ func TestFeedCreationWithoutCategoryReturnsBadRequest(t *testing.T) {
 	t.Run("REST API", func(t *testing.T) {
 		_, err := regularUserClient.CreateFeed(&miniflux.FeedCreationRequest{FeedURL: fixture.FeedURL})
 		if !errors.Is(err, miniflux.ErrBadRequest) {
-			t.Fatalf(`Expected a bad request error, got %v`, err)
+			t.Errorf(`Creating a feed without a category: got error %v, want %v`, err, miniflux.ErrBadRequest)
 		}
 	})
 
@@ -88,7 +88,7 @@ func TestFeedCreationWithoutCategoryReturnsBadRequest(t *testing.T) {
 
 		err := regularUserClient.Import(io.NopCloser(strings.NewReader(data)))
 		if !errors.Is(err, miniflux.ErrBadRequest) {
-			t.Fatalf(`Expected a bad request error, got %v`, err)
+			t.Errorf(`Importing a feed without a category: got error %v, want %v`, err, miniflux.ErrBadRequest)
 		}
 	})
 }
@@ -105,7 +105,7 @@ func TestCreateFeedWithNonexistentCategory(t *testing.T) {
 		CategoryID: nonexistentID,
 	})
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Creating a feed with a nonexistent category should raise an error, got %v`, err)
+		t.Errorf(`Creating a feed with a nonexistent category: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -117,7 +117,7 @@ func TestCreateFeedWithEmptyFeedURL(t *testing.T) {
 		FeedURL: "",
 	})
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Creating a feed with an empty feed URL should raise an error, got %v`, err)
+		t.Errorf(`Creating a feed with an empty URL: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -129,7 +129,7 @@ func TestCreateFeedWithInvalidFeedURL(t *testing.T) {
 		FeedURL: "invalid_feed_url",
 	})
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Creating a feed with an invalid feed URL should raise an error, got %v`, err)
+		t.Errorf(`Creating a feed with an invalid URL: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -154,7 +154,7 @@ func TestCreateDisabledFeed(t *testing.T) {
 	}
 
 	if !feed.Disabled {
-		t.Fatalf(`The feed should be disabled`)
+		t.Errorf(`Unexpected disabled flag: got %t, want %t`, feed.Disabled, true)
 	}
 }
 
@@ -179,7 +179,7 @@ func TestCreateFeedWithDisabledHTTPCache(t *testing.T) {
 	}
 
 	if !feed.IgnoreHTTPCache {
-		t.Fatalf(`The feed should ignore the HTTP cache`)
+		t.Errorf(`Unexpected ignore HTTP cache flag: got %t, want %t`, feed.IgnoreHTTPCache, true)
 	}
 }
 
@@ -204,7 +204,7 @@ func TestCreateFeedWithScraperRule(t *testing.T) {
 	}
 
 	if feed.ScraperRules != "article" {
-		t.Fatalf(`The feed should have the scraper rules set to "article"`)
+		t.Errorf(`Unexpected scraper rules: got %q, want %q`, feed.ScraperRules, "article")
 	}
 }
 
@@ -227,7 +227,7 @@ func TestUpdateFeedEndpoint(t *testing.T) {
 	}
 
 	if updatedFeed.FeedURL != "https://example.org/feed.xml" {
-		t.Fatalf(`Invalid feed URL, got "%v"`, updatedFeed.FeedURL)
+		t.Errorf(`Unexpected feed URL: got %q, want %q`, updatedFeed.FeedURL, "https://example.org/feed.xml")
 	}
 }
 
@@ -253,7 +253,7 @@ func TestCannotHaveDuplicateFeedWhenUpdatingFeed(t *testing.T) {
 	}
 
 	if _, err := regularUserClient.UpdateFeed(feedID, feedUpdateRequest); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Duplicated feeds should not be allowed, got %v`, err)
+		t.Errorf(`Updating a feed to a duplicate URL: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -271,7 +271,7 @@ func TestUpdateFeedWithInvalidCategory(t *testing.T) {
 	}
 
 	if _, err := regularUserClient.UpdateFeed(feedID, feedUpdateRequest); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Updating a feed with a nonexistent category should raise an error, got %v`, err)
+		t.Errorf(`Updating a feed with a nonexistent category: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -320,11 +320,11 @@ func TestFeedRuleValidation(t *testing.T) {
 			// The URL must not be subscribed yet: a duplicate feed is rejected before its rules are checked.
 			test.create.FeedURL = servertest.NewFeedFixture(t).FeedURL
 			if _, err := regularUserClient.CreateFeed(&test.create); !errors.Is(err, miniflux.ErrBadRequest) {
-				t.Errorf(`Creating a feed should reject the %s, got %v`, test.name, err)
+				t.Errorf(`Creating a feed with the %s: got error %v, want %v`, test.name, err, miniflux.ErrBadRequest)
 			}
 
 			if _, err := regularUserClient.UpdateFeed(feedID, &test.update); !errors.Is(err, miniflux.ErrBadRequest) {
-				t.Errorf(`Updating a feed should reject the %s, got %v`, test.name, err)
+				t.Errorf(`Updating a feed with the %s: got error %v, want %v`, test.name, err, miniflux.ErrBadRequest)
 			}
 		})
 	}
@@ -345,7 +345,7 @@ func TestMarkFeedAsReadEndpoint(t *testing.T) {
 
 	for _, entry := range servertest.FeedEntries(t, regularUserClient, feedID) {
 		if entry.Status != miniflux.EntryStatusRead {
-			t.Errorf(`Status for entry %d was %q instead of %q`, entry.ID, entry.Status, miniflux.EntryStatusRead)
+			t.Errorf(`Unexpected status of entry %d: got %q, want %q`, entry.ID, entry.Status, miniflux.EntryStatusRead)
 		}
 	}
 }
@@ -365,11 +365,11 @@ func TestFetchCountersEndpoint(t *testing.T) {
 	}
 
 	if value, ok := counters.ReadCounters[feedID]; ok && value != 0 {
-		t.Errorf(`Invalid read counter, got %d`, value)
+		t.Errorf(`Unexpected read counter: got %d, want 0`, value)
 	}
 
 	if value, ok := counters.UnreadCounters[feedID]; !ok || value == 0 {
-		t.Errorf(`Invalid unread counter, got %d`, value)
+		t.Errorf(`Unexpected unread counter: got %d, want nonzero`, value)
 	}
 }
 
@@ -387,7 +387,7 @@ func TestDeleteFeedEndpoint(t *testing.T) {
 	}
 
 	if _, err := regularUserClient.Feed(feedID); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Fetching a deleted feed should raise a "not found" error, got %v`, err)
+		t.Errorf(`Fetching a deleted feed: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
 
@@ -434,19 +434,19 @@ func TestGetFeedEndpoint(t *testing.T) {
 	}
 
 	if feed.ID != feedID {
-		t.Fatalf(`Invalid feedID, got %d`, feed.ID)
+		t.Errorf(`Unexpected feed ID: got %d, want %d`, feed.ID, feedID)
 	}
 
 	if feed.FeedURL != fixture.FeedURL {
-		t.Fatalf(`Invalid feed URL, got %q`, feed.FeedURL)
+		t.Errorf(`Unexpected feed URL: got %q, want %q`, feed.FeedURL, fixture.FeedURL)
 	}
 
 	if feed.SiteURL != fixture.WebsiteURL {
-		t.Fatalf(`Invalid site URL, got %q`, feed.SiteURL)
+		t.Errorf(`Unexpected site URL: got %q, want %q`, feed.SiteURL, fixture.WebsiteURL)
 	}
 
 	if feed.Title != servertest.FeedTitle {
-		t.Fatalf(`Invalid title, got %q`, feed.Title)
+		t.Errorf(`Unexpected title: got %q, want %q`, feed.Title, servertest.FeedTitle)
 	}
 }
 
@@ -465,15 +465,15 @@ func TestGetFeedsEndpoint(t *testing.T) {
 	}
 
 	if len(feeds) != 1 {
-		t.Fatalf(`Invalid number of feeds, got %d`, len(feeds))
+		t.Fatalf(`Unexpected number of feeds: got %d, want 1`, len(feeds))
 	}
 
 	if feeds[0].ID != feedID {
-		t.Fatalf(`Invalid feedID, got %d`, feeds[0].ID)
+		t.Errorf(`Unexpected feed ID: got %d, want %d`, feeds[0].ID, feedID)
 	}
 
 	if feeds[0].FeedURL != fixture.FeedURL {
-		t.Fatalf(`Invalid feed URL, got %q`, feeds[0].FeedURL)
+		t.Errorf(`Unexpected feed URL: got %q, want %q`, feeds[0].FeedURL, fixture.FeedURL)
 	}
 }
 
@@ -503,14 +503,14 @@ func TestGetCategoryFeedsEndpoint(t *testing.T) {
 	}
 
 	if len(feeds) != 1 {
-		t.Fatalf(`Invalid number of feeds, got %d`, len(feeds))
+		t.Fatalf(`Unexpected number of feeds: got %d, want 1`, len(feeds))
 	}
 
 	if feeds[0].ID != feedID {
-		t.Fatalf(`Invalid feedID, got %d`, feeds[0].ID)
+		t.Errorf(`Unexpected feed ID: got %d, want %d`, feeds[0].ID, feedID)
 	}
 
 	if feeds[0].FeedURL != fixture.FeedURL {
-		t.Fatalf(`Invalid feed URL, got %q`, feeds[0].FeedURL)
+		t.Errorf(`Unexpected feed URL: got %q, want %q`, feeds[0].FeedURL, fixture.FeedURL)
 	}
 }

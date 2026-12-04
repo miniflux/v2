@@ -31,11 +31,11 @@ func TestExportEndpoint(t *testing.T) {
 	}
 
 	if len(exportedData) == 0 {
-		t.Fatalf(`Invalid exported data, got empty`)
+		t.Error(`Expected exported data, got none`)
 	}
 
 	if !strings.HasPrefix(string(exportedData), "<?xml") {
-		t.Fatalf(`Invalid OPML export, got %q`, string(exportedData))
+		t.Errorf(`Unexpected OPML export: got %q, want an XML document`, string(exportedData))
 	}
 }
 
@@ -65,15 +65,15 @@ func TestImportEndpoint(t *testing.T) {
 	}
 
 	if len(feeds) != 1 {
-		t.Fatalf(`Invalid number of feeds, got %d instead of 1`, len(feeds))
+		t.Fatalf(`Unexpected number of feeds: got %d, want 1`, len(feeds))
 	}
 
 	if feeds[0].FeedURL != fixture.FeedURL {
-		t.Fatalf(`Invalid feed URL, got %q instead of %q`, feeds[0].FeedURL, fixture.FeedURL)
+		t.Errorf(`Unexpected feed URL: got %q, want %q`, feeds[0].FeedURL, fixture.FeedURL)
 	}
 
 	if feeds[0].Category == nil || feeds[0].Category.Title != "Test Category" {
-		t.Fatalf(`The imported feed should be in "Test Category", got %+v`, feeds[0].Category)
+		t.Errorf(`Unexpected category of the imported feed: got %v, want %q`, feeds[0].Category, "Test Category")
 	}
 }
 
@@ -104,7 +104,7 @@ func TestImportEndpointSkipsInvalidFeeds(t *testing.T) {
 
 	status, body := servertest.Send(t, request)
 	if status != http.StatusCreated {
-		t.Fatalf(`Unexpected status code, got %d instead of %d: %s`, status, http.StatusCreated, body)
+		t.Fatalf(`Unexpected status code: got %d, want %d: %s`, status, http.StatusCreated, body)
 	}
 
 	var result struct {
@@ -120,16 +120,16 @@ func TestImportEndpointSkipsInvalidFeeds(t *testing.T) {
 	}
 
 	if result.Created != 1 || result.Existing != 1 {
-		t.Fatalf(`Unexpected counts, got created=%d existing=%d instead of created=1 existing=1`, result.Created, result.Existing)
+		t.Errorf(`Unexpected counts: got created=%d existing=%d, want created=1 existing=1`, result.Created, result.Existing)
 	}
 
 	if len(result.Skipped) != 2 {
-		t.Fatalf(`Unexpected number of skipped feeds, got %d instead of 2: %s`, len(result.Skipped), body)
+		t.Fatalf(`Unexpected number of skipped feeds: got %d, want 2: %s`, len(result.Skipped), body)
 	}
 
 	for index, expectedFeedURL := range []string{"feed://example.org/feed.xml", "https://example.org/invalid-rule.xml"} {
 		if result.Skipped[index].FeedURL != expectedFeedURL || result.Skipped[index].Error == "" {
-			t.Fatalf(`Unexpected skipped feed #%d, got %+v`, index, result.Skipped[index])
+			t.Errorf(`Unexpected skipped feed #%d: got %+v, want %q with an error`, index, result.Skipped[index], expectedFeedURL)
 		}
 	}
 
@@ -144,11 +144,11 @@ func TestImportEndpointSkipsInvalidFeeds(t *testing.T) {
 	}
 
 	if !slices.Contains(categoryTitles, "Valid Category") {
-		t.Fatalf(`The category of the imported feed is missing, got %v`, categoryTitles)
+		t.Errorf(`Expected the "Valid Category" category, got %v`, categoryTitles)
 	}
 
 	if slices.Contains(categoryTitles, "Invalid Category") {
-		t.Fatalf(`A category was created for skipped feeds only, got %v`, categoryTitles)
+		t.Errorf(`Expected no "Invalid Category" category, got %v`, categoryTitles)
 	}
 }
 
@@ -168,7 +168,7 @@ func TestImportEndpointRejectsInvalidDocuments(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			err := regularUserClient.Import(io.NopCloser(strings.NewReader(test.data)))
 			if !errors.Is(err, miniflux.ErrBadRequest) {
-				t.Fatalf(`Unexpected error for document %q, got %v instead of a bad request`, test.data, err)
+				t.Errorf(`Importing the document: got error %v, want %v`, err, miniflux.ErrBadRequest)
 			}
 		})
 	}

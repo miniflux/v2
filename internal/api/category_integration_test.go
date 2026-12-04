@@ -24,19 +24,19 @@ func TestCreateCategoryEndpoint(t *testing.T) {
 	}
 
 	if category.ID == 0 {
-		t.Errorf(`Invalid categoryID, got "%v"`, category.ID)
+		t.Errorf(`Unexpected category ID: got %d, want nonzero`, category.ID)
 	}
 
 	if category.UserID <= 0 {
-		t.Errorf(`Invalid userID, got "%v"`, category.UserID)
+		t.Errorf(`Unexpected user ID: got %d, want positive`, category.UserID)
 	}
 
 	if category.Title != categoryName {
-		t.Errorf(`Invalid title, got "%v" instead of "%v"`, category.Title, categoryName)
+		t.Errorf(`Unexpected title: got %q, want %q`, category.Title, categoryName)
 	}
 
 	if category.HideGlobally {
-		t.Errorf(`Invalid hide globally value, got "%v"`, category.HideGlobally)
+		t.Errorf(`Unexpected hide globally value: got %t, want %t`, category.HideGlobally, false)
 	}
 }
 
@@ -46,7 +46,7 @@ func TestCreateCategoryWithEmptyTitle(t *testing.T) {
 	client := newAdminClient(t)
 	_, err := client.CreateCategory("")
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Creating a category with an empty title should raise an error, got %v`, err)
+		t.Errorf(`Creating a category with an empty title: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -61,7 +61,7 @@ func TestCannotCreateDuplicatedCategory(t *testing.T) {
 	}
 
 	if _, err := regularUserClient.CreateCategory(categoryName); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Duplicated categories should not be allowed, got %v`, err)
+		t.Errorf(`Creating a duplicate category: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -75,7 +75,7 @@ func TestCreateCategoryWithOptions(t *testing.T) {
 		HideGlobally: true,
 	})
 	if err != nil {
-		t.Fatalf(`Creating a category with options should not raise an error: %v`, err)
+		t.Fatal(err)
 	}
 
 	categories, err := regularUserClient.Categories()
@@ -87,14 +87,14 @@ func TestCreateCategoryWithOptions(t *testing.T) {
 		return category.ID == newCategory.ID
 	})
 	if index == -1 {
-		t.Fatalf(`The new category %d is missing from the list of categories`, newCategory.ID)
+		t.Fatalf(`Expected category %d in the list of categories, got %v`, newCategory.ID, categories)
 	}
 
 	if categories[index].Title != newCategory.Title {
-		t.Errorf(`Invalid title, got %q instead of %q`, categories[index].Title, newCategory.Title)
+		t.Errorf(`Unexpected title: got %q, want %q`, categories[index].Title, newCategory.Title)
 	}
 	if !categories[index].HideGlobally {
-		t.Errorf(`Invalid hide globally value, got "%v"`, categories[index].HideGlobally)
+		t.Errorf(`Unexpected hide globally value: got %t, want %t`, categories[index].HideGlobally, true)
 	}
 }
 
@@ -115,19 +115,19 @@ func TestUpdateCategoryEndpoint(t *testing.T) {
 	}
 
 	if updatedCategory.ID != category.ID {
-		t.Errorf(`Invalid categoryID, got "%v"`, updatedCategory.ID)
+		t.Errorf(`Unexpected category ID: got %d, want %d`, updatedCategory.ID, category.ID)
 	}
 
 	if updatedCategory.UserID != regularTestUser.ID {
-		t.Errorf(`Invalid userID, got "%v"`, updatedCategory.UserID)
+		t.Errorf(`Unexpected user ID: got %d, want %d`, updatedCategory.UserID, regularTestUser.ID)
 	}
 
 	if updatedCategory.Title != "new title" {
-		t.Errorf(`Invalid title, got "%v" instead of "%v"`, updatedCategory.Title, "new title")
+		t.Errorf(`Unexpected title: got %q, want %q`, updatedCategory.Title, "new title")
 	}
 
 	if updatedCategory.HideGlobally {
-		t.Errorf(`Invalid hide globally value, got "%v"`, updatedCategory.HideGlobally)
+		t.Errorf(`Unexpected hide globally value: got %t, want %t`, updatedCategory.HideGlobally, false)
 	}
 }
 
@@ -140,7 +140,7 @@ func TestUpdateCategoryWithOptions(t *testing.T) {
 		Title: "My category",
 	})
 	if err != nil {
-		t.Fatalf(`Creating a category with options should not raise an error: %v`, err)
+		t.Fatal(err)
 	}
 
 	updatedCategory, err := regularUserClient.UpdateCategoryWithOptions(newCategory.ID, &miniflux.CategoryModificationRequest{
@@ -151,15 +151,15 @@ func TestUpdateCategoryWithOptions(t *testing.T) {
 	}
 
 	if updatedCategory.ID != newCategory.ID {
-		t.Errorf(`Invalid categoryID, got "%v"`, updatedCategory.ID)
+		t.Errorf(`Unexpected category ID: got %d, want %d`, updatedCategory.ID, newCategory.ID)
 	}
 
 	if updatedCategory.Title != "new title" {
-		t.Errorf(`Invalid title, got "%v" instead of "%v"`, updatedCategory.Title, "new title")
+		t.Errorf(`Unexpected title: got %q, want %q`, updatedCategory.Title, "new title")
 	}
 
 	if updatedCategory.HideGlobally {
-		t.Errorf(`Invalid hide globally value, got "%v"`, updatedCategory.HideGlobally)
+		t.Errorf(`Unexpected hide globally value: got %t, want %t`, updatedCategory.HideGlobally, false)
 	}
 
 	updatedCategory, err = regularUserClient.UpdateCategoryWithOptions(newCategory.ID, &miniflux.CategoryModificationRequest{
@@ -170,15 +170,15 @@ func TestUpdateCategoryWithOptions(t *testing.T) {
 	}
 
 	if updatedCategory.ID != newCategory.ID {
-		t.Errorf(`Invalid categoryID, got "%v"`, updatedCategory.ID)
+		t.Errorf(`Unexpected category ID: got %d, want %d`, updatedCategory.ID, newCategory.ID)
 	}
 
 	if updatedCategory.Title != "new title" {
-		t.Errorf(`Invalid title, got "%v" instead of "%v"`, updatedCategory.Title, "new title")
+		t.Errorf(`Unexpected title: got %q, want %q`, updatedCategory.Title, "new title")
 	}
 
 	if !updatedCategory.HideGlobally {
-		t.Errorf(`Invalid hide globally value, got "%v"`, updatedCategory.HideGlobally)
+		t.Errorf(`Unexpected hide globally value: got %t, want %t`, updatedCategory.HideGlobally, true)
 	}
 
 	updatedCategory, err = regularUserClient.UpdateCategoryWithOptions(newCategory.ID, &miniflux.CategoryModificationRequest{
@@ -189,15 +189,15 @@ func TestUpdateCategoryWithOptions(t *testing.T) {
 	}
 
 	if updatedCategory.ID != newCategory.ID {
-		t.Errorf(`Invalid categoryID, got %d`, updatedCategory.ID)
+		t.Errorf(`Unexpected category ID: got %d, want %d`, updatedCategory.ID, newCategory.ID)
 	}
 
 	if updatedCategory.Title != "new title" {
-		t.Errorf(`Invalid title, got %q instead of %q`, updatedCategory.Title, "new title")
+		t.Errorf(`Unexpected title: got %q, want %q`, updatedCategory.Title, "new title")
 	}
 
 	if updatedCategory.HideGlobally {
-		t.Errorf(`Invalid hide globally value, got "%v"`, updatedCategory.HideGlobally)
+		t.Errorf(`Unexpected hide globally value: got %t, want %t`, updatedCategory.HideGlobally, false)
 	}
 }
 
@@ -207,7 +207,7 @@ func TestUpdateNonexistentCategory(t *testing.T) {
 	client := newAdminClient(t)
 	_, err := client.UpdateCategory(nonexistentID, "new title")
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Updating a nonexistent category should raise an error, got %v`, err)
+		t.Errorf(`Updating a nonexistent category: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
 
@@ -233,7 +233,7 @@ func TestDeleteCategoryEndpoint(t *testing.T) {
 
 	for _, remainingCategory := range categories {
 		if remainingCategory.ID == category.ID {
-			t.Fatalf(`The category %d should be deleted`, category.ID)
+			t.Errorf(`Expected no category %d after deletion, got one`, category.ID)
 		}
 	}
 }
@@ -244,7 +244,7 @@ func TestCannotDeleteNonexistentCategory(t *testing.T) {
 	client := newAdminClient(t)
 	err := client.DeleteCategory(nonexistentID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Deleting a nonexistent category should raise an error, got %v`, err)
+		t.Errorf(`Deleting a nonexistent category: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
 
@@ -261,7 +261,7 @@ func TestCannotDeleteCategoryOfAnotherUser(t *testing.T) {
 
 	err = adminClient.DeleteCategory(category.ID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Admins should not be able to delete categories of other users, got %v`, err)
+		t.Errorf(`Deleting a category of another user as an admin: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
 
@@ -281,43 +281,43 @@ func TestGetCategoriesEndpoint(t *testing.T) {
 	}
 
 	if len(categories) != 2 {
-		t.Fatalf(`Invalid number of categories, got %d instead of %d`, len(categories), 2)
+		t.Fatalf(`Unexpected number of categories: got %d, want 2`, len(categories))
 	}
 
 	if categories[0].UserID != regularTestUser.ID {
-		t.Fatalf(`Invalid userID, got %d`, categories[0].UserID)
+		t.Errorf(`Unexpected user ID: got %d, want %d`, categories[0].UserID, regularTestUser.ID)
 	}
 
 	if categories[0].Title != "All" {
-		t.Fatalf(`Invalid title, got %q instead of %q`, categories[0].Title, "All")
+		t.Errorf(`Unexpected title: got %q, want %q`, categories[0].Title, "All")
 	}
 
 	if categories[0].FeedCount != nil {
-		t.Errorf(`Expected FeedCount to be nil, got %d`, *categories[0].FeedCount)
+		t.Errorf(`Unexpected feed count: got %d, want nil`, *categories[0].FeedCount)
 	}
 
 	if categories[0].TotalUnread != nil {
-		t.Errorf(`Expected TotalUnread to be nil, got %d`, *categories[0].TotalUnread)
+		t.Errorf(`Unexpected total unread: got %d, want nil`, *categories[0].TotalUnread)
 	}
 
 	if categories[1].ID != category.ID {
-		t.Fatalf(`Invalid categoryID, got %d`, categories[1].ID)
+		t.Errorf(`Unexpected category ID: got %d, want %d`, categories[1].ID, category.ID)
 	}
 
 	if categories[1].UserID != regularTestUser.ID {
-		t.Fatalf(`Invalid userID, got %d`, categories[1].UserID)
+		t.Errorf(`Unexpected user ID: got %d, want %d`, categories[1].UserID, regularTestUser.ID)
 	}
 
 	if categories[1].Title != "My category" {
-		t.Fatalf(`Invalid title, got %q instead of %q`, categories[1].Title, "My category")
+		t.Errorf(`Unexpected title: got %q, want %q`, categories[1].Title, "My category")
 	}
 
 	if categories[1].FeedCount != nil {
-		t.Errorf(`Expected FeedCount to be nil, got %d`, *categories[1].FeedCount)
+		t.Errorf(`Unexpected feed count: got %d, want nil`, *categories[1].FeedCount)
 	}
 
 	if categories[1].TotalUnread != nil {
-		t.Errorf(`Expected TotalUnread to be nil, got %d`, *categories[1].TotalUnread)
+		t.Errorf(`Unexpected total unread: got %d, want nil`, *categories[1].TotalUnread)
 	}
 
 	categories, err = regularUserClient.CategoriesWithCounters()
@@ -326,24 +326,24 @@ func TestGetCategoriesEndpoint(t *testing.T) {
 	}
 
 	if len(categories) != 2 {
-		t.Fatalf(`Invalid number of categories, got %d instead of %d`, len(categories), 2)
+		t.Fatalf(`Unexpected number of categories: got %d, want 2`, len(categories))
 	}
 
 	if categories[1].FeedCount == nil {
-		t.Fatalf(`Expected FeedCount to be not nil`)
+		t.Fatal(`Expected a feed count, got nil`)
 	}
 
 	if categories[1].TotalUnread == nil {
-		t.Fatalf(`Expected TotalUnread to be not nil`)
+		t.Fatal(`Expected a total unread, got nil`)
 	}
 
 	expectedCounterValue := 0
 	if *categories[1].FeedCount != expectedCounterValue {
-		t.Errorf(`Expected FeedCount to be %d, got %d`, expectedCounterValue, *categories[1].FeedCount)
+		t.Errorf(`Unexpected feed count: got %d, want %d`, *categories[1].FeedCount, expectedCounterValue)
 	}
 
 	if *categories[1].TotalUnread != expectedCounterValue {
-		t.Errorf(`Expected TotalUnread to be %d, got %d`, expectedCounterValue, *categories[1].TotalUnread)
+		t.Errorf(`Unexpected total unread: got %d, want %d`, *categories[1].TotalUnread, expectedCounterValue)
 	}
 }
 
@@ -372,7 +372,7 @@ func TestMarkCategoryAsReadEndpoint(t *testing.T) {
 
 	for _, entry := range servertest.FeedEntries(t, regularUserClient, feedID) {
 		if entry.Status != miniflux.EntryStatusRead {
-			t.Errorf(`Status for entry %d was %q instead of %q`, entry.ID, entry.Status, miniflux.EntryStatusRead)
+			t.Errorf(`Unexpected status of entry %d: got %q, want %q`, entry.ID, entry.Status, miniflux.EntryStatusRead)
 		}
 	}
 }
@@ -394,11 +394,11 @@ func TestRefreshCategoryEndpoint(t *testing.T) {
 	}
 
 	if err := regularUserClient.RefreshCategory(0); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Refreshing a category with an invalid ID should raise a bad request error, got %v`, err)
+		t.Errorf(`Refreshing category 0: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 
 	if err := regularUserClient.RefreshCategory(nonexistentID); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Refreshing a nonexistent category should raise a "not found" error, got %v`, err)
+		t.Errorf(`Refreshing a nonexistent category: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 
 	otherUserClient, _ := newRegularUser(t)
@@ -408,6 +408,6 @@ func TestRefreshCategoryEndpoint(t *testing.T) {
 	}
 
 	if err := regularUserClient.RefreshCategory(otherCategory.ID); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Refreshing a category of another user should raise a "not found" error, got %v`, err)
+		t.Errorf(`Refreshing a category of another user: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
