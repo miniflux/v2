@@ -110,7 +110,7 @@ func TestQuickAddFindsNoFeed(t *testing.T) {
 	user := newTestUser(t)
 
 	// The feed fixture cannot be used: the subscription finder would find its feed at a well-known URL.
-	website := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+	website := httptest.NewTestServer(t, http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if request.URL.Path != "/" {
 			http.NotFound(writer, request)
 			return
@@ -118,7 +118,7 @@ func TestQuickAddFindsNoFeed(t *testing.T) {
 		writer.Header().Set("Content-Type", "text/html; charset=utf-8")
 		fmt.Fprint(writer, `<!DOCTYPE html><html><head><title>No feed</title></head><body><p>Nothing to subscribe to.</p></body></html>`)
 	}))
-	t.Cleanup(website.Close)
+	website.Start()
 
 	var result quickAddResult
 	user.reader.postJSON(t, "/reader/api/0/subscription/quickadd", url.Values{"quickadd": {website.URL + "/"}}, &result)
