@@ -41,7 +41,7 @@ func createAdminUser(server *servertest.Server) error {
 }
 
 func randomUsername() string {
-	return fmt.Sprintf("regular_test_user_%10d", rand.Int())
+	return fmt.Sprintf("regular_test_user_%d", rand.Int())
 }
 
 func newAdminClient(t *testing.T) *miniflux.Client {

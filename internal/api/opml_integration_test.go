@@ -60,6 +60,23 @@ func TestImportEndpoint(t *testing.T) {
 	if err := regularUserClient.Import(io.NopCloser(bytesReader)); err != nil {
 		t.Fatal(err)
 	}
+
+	feeds, err := regularUserClient.Feeds()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(feeds) != 1 {
+		t.Fatalf(`Invalid number of feeds, got %d instead of 1`, len(feeds))
+	}
+
+	if feeds[0].FeedURL != fixture.FeedURL {
+		t.Fatalf(`Invalid feed URL, got %q instead of %q`, feeds[0].FeedURL, fixture.FeedURL)
+	}
+
+	if feeds[0].Category == nil || feeds[0].Category.Title != "Test Category" {
+		t.Fatalf(`The imported feed should be in "Test Category", got %+v`, feeds[0].Category)
+	}
 }
 
 func TestImportEndpointSkipsInvalidFeeds(t *testing.T) {
@@ -142,10 +159,19 @@ func TestImportEndpointRejectsInvalidDocuments(t *testing.T) {
 
 	regularUserClient, _ := newRegularUser(t)
 
-	for _, data := range []string{"", "not xml", `<rss version="2.0"><channel></channel></rss>`} {
-		err := regularUserClient.Import(io.NopCloser(strings.NewReader(data)))
-		if !errors.Is(err, miniflux.ErrBadRequest) {
-			t.Fatalf(`Unexpected error for document %q, got %v instead of a bad request`, data, err)
-		}
+	for _, test := range []struct {
+		name string
+		data string
+	}{
+		{"empty document", ""},
+		{"not XML", "not xml"},
+		{"RSS feed", `<rss version="2.0"><channel></channel></rss>`},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			err := regularUserClient.Import(io.NopCloser(strings.NewReader(test.data)))
+			if !errors.Is(err, miniflux.ErrBadRequest) {
+				t.Fatalf(`Unexpected error for document %q, got %v instead of a bad request`, test.data, err)
+			}
+		})
 	}
 }

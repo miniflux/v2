@@ -14,7 +14,6 @@ import (
 
 	miniflux "miniflux.app/v2/client"
 	"miniflux.app/v2/internal/http/server/servertest"
-	"miniflux.app/v2/internal/model"
 )
 
 func TestGetAllFeedEntriesEndpoint(t *testing.T) {
@@ -506,16 +505,6 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 		t.Fatalf(`Expected starred entry ID %d, got %d`, firstEntryID, starredResult.EntryIDs[0])
 	}
 
-	// The read starred entry should appear when filtering by starred=true (read status does not affect it).
-	starredResult, err = regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: boolPtr(true)})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if len(starredResult.EntryIDs) != 1 {
-		t.Fatalf(`Expected starred entry ID to persist after marking as read, got %d result(s)`, len(starredResult.EntryIDs))
-	}
-
 	// starred=false should exclude the starred entry.
 	notStarredResult, err := regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: boolPtr(false)})
 	if err != nil {
@@ -529,7 +518,7 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 	}
 
 	// Pagination with offset past the single starred result should return 0 entries but total 1.
-	pagedStarred, err := regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: boolPtr(true), Limit: 0, Offset: 1})
+	pagedStarred, err := regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Starred: boolPtr(true), Offset: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -560,10 +549,10 @@ func TestGetEntryIDsEndpoint(t *testing.T) {
 		t.Fatalf(`Expected total 0 after unstarring, got %d`, starredResult.Total)
 	}
 
-	// Invalid starred value should return 400.
+	// An invalid status value should return 400.
 	_, err = regularUserClient.EntryIDs(&miniflux.EntryIDsFilter{Status: "maybe"})
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Expected error for invalid status parameter, got nil, got %v`, err)
+		t.Fatalf(`Expected a bad request error for an invalid status parameter, got %v`, err)
 	}
 }
 
@@ -764,7 +753,7 @@ func TestSaveEntryEndpoint(t *testing.T) {
 	result := listFeedEntries(t, regularUserClient, feedID, &miniflux.Filter{Limit: 1})
 
 	if err := regularUserClient.SaveEntry(result.Entries[0].ID); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Saving an entry should raise a bad request error because no integration is configured`)
+		t.Fatalf(`Saving an entry should raise a bad request error because no integration is configured, got %v`, err)
 	}
 }
 
@@ -845,18 +834,17 @@ func TestImportFeedEntryEndpoint(t *testing.T) {
 
 	fixture := servertest.NewFeedFixture(t)
 
-	client := newAdminClient(t)
+	client, _ := newRegularUser(t)
 
 	// Create a feed
 	feedID := fixture.Subscribe(t, client)
-	defer client.DeleteFeed(feedID)
 
 	payload := map[string]any{
 		"title":        "Imported Entry",
 		"url":          "https://example.org/imported-entry",
 		"content":      "Hello world",
 		"external_id":  "integration-test-entry-1",
-		"status":       model.EntryStatusUnread,
+		"status":       miniflux.EntryStatusUnread,
 		"starred":      false,
 		"published_at": 0,
 	}
