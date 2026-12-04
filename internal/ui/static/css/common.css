@@ -651,6 +651,15 @@ fieldset .buttons {
     margin-bottom: 15px;
 }
 
+.alert ul {
+    margin-top: 10px;
+    margin-left: 20px;
+}
+
+.alert li {
+    margin-bottom: 4px;
+}
+
 .alert-success {
     color: var(--alert-success-color);
     background-color: var(--alert-success-background-color);
