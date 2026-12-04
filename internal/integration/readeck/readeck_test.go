@@ -212,8 +212,8 @@ func TestCreateBookmark(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			var serverURL string
 			if tt.serverResponse != nil {
-				srv := httptest.NewServer(http.HandlerFunc(tt.serverResponse))
-				defer srv.Close()
+				srv := httptest.NewTestServer(t, http.HandlerFunc(tt.serverResponse))
+				srv.Start()
 				serverURL = srv.URL
 			}
 			baseURL := tt.baseURL
@@ -266,10 +266,10 @@ func TestNewClient(t *testing.T) {
 func TestCreateBookmarkErrorDoesNotContainURLPassword(t *testing.T) {
 	configureIntegrationAllowPrivateNetworksOption(t)
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 	}))
-	defer server.Close()
+	server.Start()
 
 	baseURL := strings.Replace(server.URL, "http://", "http://user:secret-password@", 1)
 	err := NewClient(baseURL, "test-api-key", "", true).CreateBookmark("https://example.org/entry", "title", "content")

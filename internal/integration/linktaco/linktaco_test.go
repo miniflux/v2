@@ -243,8 +243,8 @@ func TestCreateBookmark(t *testing.T) {
 			// Create test server if we have a server response function
 			var serverURL string
 			if tt.serverResponse != nil {
-				server := httptest.NewServer(http.HandlerFunc(tt.serverResponse))
-				defer server.Close()
+				server := httptest.NewTestServer(t, http.HandlerFunc(tt.serverResponse))
+				server.Start()
 				serverURL = server.URL
 			}
 
@@ -330,7 +330,7 @@ func TestGraphQLMutation(t *testing.T) {
 	configureIntegrationAllowPrivateNetworksOption(t)
 
 	// Test that the GraphQL mutation is properly formatted
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		var req map[string]any
 		if err := json.Unmarshal(body, &req); err != nil {
@@ -383,7 +383,7 @@ func TestGraphQLMutation(t *testing.T) {
 			},
 		})
 	}))
-	defer server.Close()
+	server.Start()
 
 	client := &Client{
 		graphqlURL: server.URL,
@@ -401,7 +401,7 @@ func TestGraphQLMutation(t *testing.T) {
 
 func BenchmarkCreateBookmark(b *testing.B) {
 	// Create a mock server that always returns success
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(b, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode(map[string]any{
 			"data": map[string]any{
@@ -411,7 +411,7 @@ func BenchmarkCreateBookmark(b *testing.B) {
 			},
 		})
 	}))
-	defer server.Close()
+	server.Start()
 
 	client := &Client{
 		graphqlURL: server.URL,

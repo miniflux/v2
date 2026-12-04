@@ -49,10 +49,10 @@ func TestSaveLinkErrorsDoNotContainAPILink(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				tt.handler(t, w)
 			}))
-			defer server.Close()
+			server.Start()
 
 			err := NewClient(server.URL + "/c/api/save/" + secret).SaveLink("https://example.org/entry")
 			if err == nil {

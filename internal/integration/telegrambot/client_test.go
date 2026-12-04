@@ -13,7 +13,7 @@ import (
 func TestRequestErrorsDoNotContainBotToken(t *testing.T) {
 	const secret = "123456:ABC-DEF1234ghIkl"
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		connection, _, err := w.(http.Hijacker).Hijack()
 		if err != nil {
 			t.Errorf("unable to hijack connection: %v", err)
@@ -21,7 +21,7 @@ func TestRequestErrorsDoNotContainBotToken(t *testing.T) {
 		}
 		connection.Close()
 	}))
-	defer server.Close()
+	server.Start()
 
 	client := NewClient(secret, "-100123")
 	client.apiEndpoint = server.URL

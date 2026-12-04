@@ -71,13 +71,13 @@ func TestCreateBookmarkErrorsDoNotContainAuthToken(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if got := r.URL.Query().Get("auth_token"); got != authToken {
 					t.Errorf("auth_token = %q, want %q", got, authToken)
 				}
 				tt.handler(t, w, r)
 			}))
-			defer server.Close()
+			server.Start()
 
 			client := NewClient(authToken)
 			client.apiBaseURL = server.URL
