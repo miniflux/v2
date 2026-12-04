@@ -17,7 +17,7 @@ func checkDefaultUserSettings(t *testing.T, user *miniflux.User) {
 	t.Helper()
 
 	if user.Password != "" {
-		t.Errorf(`The password must not be returned, got %q`, user.Password)
+		t.Errorf(`Unexpected password: got %q, want ""`, user.Password)
 	}
 
 	settings := []struct {
@@ -61,7 +61,7 @@ func TestGetMeEndpoint(t *testing.T) {
 	}
 
 	if user.Username != adminUsername {
-		t.Fatalf(`Invalid username, got %q instead of %q`, user.Username, adminUsername)
+		t.Errorf(`Unexpected username: got %q, want %q`, user.Username, adminUsername)
 	}
 }
 
@@ -78,16 +78,16 @@ func TestGetUsersEndpointAsAdmin(t *testing.T) {
 		return user.Username == adminUsername
 	})
 	if index == -1 {
-		t.Fatal(`The admin user is missing from the list of users`)
+		t.Fatal(`Expected the admin user in the list of users, got none`)
 	}
 	adminUser := users[index]
 
 	if adminUser.ID == 0 {
-		t.Fatalf(`Invalid userID, got "%v"`, adminUser.ID)
+		t.Errorf(`Unexpected user ID: got %d, want nonzero`, adminUser.ID)
 	}
 
 	if !adminUser.IsAdmin {
-		t.Fatalf(`Invalid role, got "%v"`, adminUser.IsAdmin)
+		t.Errorf(`Unexpected admin flag: got %t, want %t`, adminUser.IsAdmin, true)
 	}
 
 	checkDefaultUserSettings(t, &adminUser)
@@ -99,7 +99,7 @@ func TestGetUsersEndpointAsRegularUser(t *testing.T) {
 	regularUserClient, _ := newRegularUser(t)
 	_, err := regularUserClient.Users()
 	if !errors.Is(err, miniflux.ErrForbidden) {
-		t.Fatalf(`Regular users should not have access to the users endpoint, got %v`, err)
+		t.Errorf(`Listing users as a regular user: got error %v, want %v`, err, miniflux.ErrForbidden)
 	}
 }
 
@@ -116,11 +116,11 @@ func TestCreateUserEndpointAsAdmin(t *testing.T) {
 	deleteUserOnCleanup(t, regularTestUser.ID)
 
 	if regularTestUser.Username != username {
-		t.Fatalf(`Invalid username, got "%v" instead of "%v"`, regularTestUser.Username, username)
+		t.Errorf(`Unexpected username: got %q, want %q`, regularTestUser.Username, username)
 	}
 
 	if regularTestUser.IsAdmin {
-		t.Fatalf(`Invalid role, got "%v"`, regularTestUser.IsAdmin)
+		t.Errorf(`Unexpected admin flag: got %t, want %t`, regularTestUser.IsAdmin, false)
 	}
 
 	checkDefaultUserSettings(t, regularTestUser)
@@ -132,7 +132,7 @@ func TestCreateUserEndpointAsRegularUser(t *testing.T) {
 	regularUserClient, _ := newRegularUser(t)
 	_, err := regularUserClient.CreateUser(randomUsername(), regularUserPassword, false)
 	if !errors.Is(err, miniflux.ErrForbidden) {
-		t.Fatalf(`Regular users should not have access to the create user endpoint, got %v`, err)
+		t.Errorf(`Creating a user as a regular user: got error %v, want %v`, err, miniflux.ErrForbidden)
 	}
 }
 
@@ -142,7 +142,7 @@ func TestCannotCreateDuplicateUser(t *testing.T) {
 	client := newAdminClient(t)
 	_, err := client.CreateUser(adminUsername, adminPassword, true)
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Duplicated users should not be allowed, got %v`, err)
+		t.Errorf(`Creating a duplicate user: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -160,7 +160,7 @@ func TestRemoveUserEndpointAsAdmin(t *testing.T) {
 	}
 
 	if _, err := client.UserByID(user.ID); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`The user should be removed once the delete request returns, got error: %v`, err)
+		t.Errorf(`Fetching a deleted user: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
 
@@ -170,7 +170,7 @@ func TestRemoveUserEndpointAsRegularUser(t *testing.T) {
 	regularUserClient, regularTestUser := newRegularUser(t)
 	err := regularUserClient.DeleteUser(regularTestUser.ID)
 	if !errors.Is(err, miniflux.ErrForbidden) {
-		t.Fatalf(`Regular users should not have access to the remove user endpoint, got %v`, err)
+		t.Errorf(`Deleting a user as a regular user: got error %v, want %v`, err, miniflux.ErrForbidden)
 	}
 }
 
@@ -189,7 +189,7 @@ func TestGetUserByIDEndpointAsAdmin(t *testing.T) {
 	}
 
 	if userByID.Password != "" {
-		t.Errorf(`The password field must be empty, got "%v"`, userByID.Password)
+		t.Errorf(`Unexpected password: got %q, want ""`, userByID.Password)
 	}
 
 	checkSameUser(t, userByID, user)
@@ -201,7 +201,7 @@ func TestGetUserByIDEndpointAsRegularUser(t *testing.T) {
 	regularUserClient, regularTestUser := newRegularUser(t)
 	_, err := regularUserClient.UserByID(regularTestUser.ID)
 	if !errors.Is(err, miniflux.ErrForbidden) {
-		t.Fatalf(`Regular users should not have access to the user by ID endpoint, got %v`, err)
+		t.Errorf(`Fetching a user by ID as a regular user: got error %v, want %v`, err, miniflux.ErrForbidden)
 	}
 }
 
@@ -220,7 +220,7 @@ func TestGetUserByUsernameEndpointAsAdmin(t *testing.T) {
 	}
 
 	if userByUsername.Password != "" {
-		t.Errorf(`The password field must be empty, got "%v"`, userByUsername.Password)
+		t.Errorf(`Unexpected password: got %q, want ""`, userByUsername.Password)
 	}
 
 	checkSameUser(t, userByUsername, user)
@@ -232,7 +232,7 @@ func TestGetUserByUsernameEndpointAsRegularUser(t *testing.T) {
 	regularUserClient, regularTestUser := newRegularUser(t)
 	_, err := regularUserClient.UserByUsername(regularTestUser.Username)
 	if !errors.Is(err, miniflux.ErrForbidden) {
-		t.Fatalf(`Regular users should not have access to the user by username endpoint, got %v`, err)
+		t.Errorf(`Fetching a user by username as a regular user: got error %v, want %v`, err, miniflux.ErrForbidden)
 	}
 }
 
@@ -251,7 +251,7 @@ func TestUpdateUserEndpointByChangingDefaultTheme(t *testing.T) {
 	}
 
 	if updatedUser.Theme != "dark_serif" {
-		t.Fatalf(`Invalid theme, got "%v"`, updatedUser.Theme)
+		t.Errorf(`Unexpected theme: got %q, want %q`, updatedUser.Theme, "dark_serif")
 	}
 }
 
@@ -270,7 +270,7 @@ func TestUpdateUserEndpointByChangingExternalFonts(t *testing.T) {
 	}
 
 	if updatedUser.ExternalFontHosts != "fonts.example.org" {
-		t.Fatalf(`Invalid external font hosts, got "%v"`, updatedUser.ExternalFontHosts)
+		t.Errorf(`Unexpected external font hosts: got %q, want %q`, updatedUser.ExternalFontHosts, "fonts.example.org")
 	}
 }
 
@@ -284,7 +284,7 @@ func TestUpdateUserEndpointByChangingExternalFontsWithInvalidValue(t *testing.T)
 	}
 
 	if _, err := regularUserClient.UpdateUser(regularTestUser.ID, userUpdateRequest); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Updating the user with an invalid external font host should raise an error, got %v`, err)
+		t.Errorf(`Updating the user with an invalid external font host: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -298,7 +298,7 @@ func TestUpdateUserEndpointByChangingKeepFilterEntryRules(t *testing.T) {
 	}
 
 	if _, err := regularUserClient.UpdateUser(regularTestUser.ID, invalidRequest); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Updating the user with an invalid date filter rule should raise an error, got %v`, err)
+		t.Errorf(`Updating the user with an invalid date filter rule: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 
 	validRequest := &miniflux.UserModificationRequest{
@@ -311,7 +311,7 @@ func TestUpdateUserEndpointByChangingKeepFilterEntryRules(t *testing.T) {
 	}
 
 	if updatedUser.KeepFilterEntryRules != "EntryDate=max-age:30d\n" {
-		t.Fatalf(`Invalid keep filter entry rules, got %q`, updatedUser.KeepFilterEntryRules)
+		t.Errorf(`Unexpected keep filter entry rules: got %q, want %q`, updatedUser.KeepFilterEntryRules, "EntryDate=max-age:30d\n")
 	}
 }
 
@@ -330,7 +330,7 @@ func TestUpdateUserEndpointByChangingCustomJS(t *testing.T) {
 	}
 
 	if updatedUser.CustomJS != "alert('Hello, World!');" {
-		t.Fatalf(`Invalid custom JS, got %q`, updatedUser.CustomJS)
+		t.Errorf(`Unexpected custom JS: got %q, want %q`, updatedUser.CustomJS, "alert('Hello, World!');")
 	}
 }
 
@@ -345,7 +345,7 @@ func TestUpdateUserEndpointByChangingDefaultThemeToInvalidValue(t *testing.T) {
 
 	_, err := regularUserClient.UpdateUser(regularTestUser.ID, userUpdateRequest)
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Updating the user with an invalid theme should raise an error, got %v`, err)
+		t.Errorf(`Updating the user with an invalid theme: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -366,7 +366,7 @@ func TestRegularUsersCannotUpdateOtherUsers(t *testing.T) {
 
 	_, err = regularUserClient.UpdateUser(adminUser.ID, userUpdateRequest)
 	if !errors.Is(err, miniflux.ErrForbidden) {
-		t.Fatalf(`Regular users should not be able to update other users, got %v`, err)
+		t.Errorf(`Updating another user as a regular user: got error %v, want %v`, err, miniflux.ErrForbidden)
 	}
 }
 
@@ -384,7 +384,7 @@ func TestMarkUserAsReadEndpoint(t *testing.T) {
 
 	for _, entry := range servertest.FeedEntries(t, regularUserClient, feedID) {
 		if entry.Status != miniflux.EntryStatusRead {
-			t.Errorf(`Status for entry %d was %q instead of %q`, entry.ID, entry.Status, miniflux.EntryStatusRead)
+			t.Errorf(`Unexpected status of entry %d: got %q, want %q`, entry.ID, entry.Status, miniflux.EntryStatusRead)
 		}
 	}
 }
@@ -401,7 +401,7 @@ func TestCannotMarkUserAsReadAsOtherUser(t *testing.T) {
 
 	regularUserClient, _ := newRegularUser(t)
 	if err := regularUserClient.MarkAllAsRead(adminUser.ID); !errors.Is(err, miniflux.ErrForbidden) {
-		t.Fatalf(`Non-admin users should not be able to mark another user as read, got %v`, err)
+		t.Errorf(`Marking another user as read as a regular user: got error %v, want %v`, err, miniflux.ErrForbidden)
 	}
 }
 
@@ -412,10 +412,10 @@ func TestFetchIntegrationsStatusEndpoint(t *testing.T) {
 
 	hasIntegrations, err := regularUserClient.IntegrationsStatus()
 	if err != nil {
-		t.Fatalf("Failed to fetch integrations status: %v", err)
+		t.Fatal(err)
 	}
 
 	if hasIntegrations {
-		t.Fatalf("New user should not have integrations configured")
+		t.Errorf(`Unexpected integrations status: got %t, want %t`, hasIntegrations, false)
 	}
 }

@@ -22,7 +22,7 @@ func TestUpdateEnclosureEndpoint(t *testing.T) {
 
 	entries := servertest.FeedEntries(t, regularUserClient, feedID)
 	if len(entries[1].Enclosures) == 0 {
-		t.Fatal(`The second fixture entry should have an enclosure`)
+		t.Fatal(`Expected an enclosure in the second fixture entry, got none`)
 	}
 	enclosure := entries[1].Enclosures[0]
 
@@ -39,7 +39,7 @@ func TestUpdateEnclosureEndpoint(t *testing.T) {
 	}
 
 	if updatedEnclosure.MediaProgression != 20 {
-		t.Fatalf(`Failed to update media_progression, expected %d but got %d`, 20, updatedEnclosure.MediaProgression)
+		t.Errorf(`Unexpected media progression: got %d, want %d`, updatedEnclosure.MediaProgression, 20)
 	}
 }
 
@@ -54,7 +54,7 @@ func TestGetEnclosureEndpoint(t *testing.T) {
 
 	entries := servertest.FeedEntries(t, regularUserClient, feedID)
 	if len(entries[1].Enclosures) == 0 {
-		t.Fatal(`The second fixture entry should have an enclosure`)
+		t.Fatal(`Expected an enclosure in the second fixture entry, got none`)
 	}
 	expectedEnclosure := entries[1].Enclosures[0]
 
@@ -64,10 +64,10 @@ func TestGetEnclosureEndpoint(t *testing.T) {
 	}
 
 	if enclosure.ID != expectedEnclosure.ID {
-		t.Fatalf(`Invalid enclosureID, got %d while expecting %d`, enclosure.ID, expectedEnclosure.ID)
+		t.Errorf(`Unexpected enclosure ID: got %d, want %d`, enclosure.ID, expectedEnclosure.ID)
 	}
 
 	if _, err = regularUserClient.Enclosure(nonexistentID); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Fetching a nonexistent enclosure should raise an error, got %v`, err)
+		t.Errorf(`Fetching a nonexistent enclosure: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
