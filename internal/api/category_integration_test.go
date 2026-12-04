@@ -201,13 +201,13 @@ func TestUpdateCategoryWithOptions(t *testing.T) {
 	}
 }
 
-func TestUpdateInexistingCategory(t *testing.T) {
+func TestUpdateNonexistentCategory(t *testing.T) {
 	t.Parallel()
 
 	client := newAdminClient(t)
-	_, err := client.UpdateCategory(123456789, "new title")
+	_, err := client.UpdateCategory(nonexistentID, "new title")
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Updating an inexisting category should raise an error, got %v`, err)
+		t.Fatalf(`Updating a nonexistent category should raise an error, got %v`, err)
 	}
 }
 
@@ -238,13 +238,13 @@ func TestDeleteCategoryEndpoint(t *testing.T) {
 	}
 }
 
-func TestCannotDeleteInexistingCategory(t *testing.T) {
+func TestCannotDeleteNonexistentCategory(t *testing.T) {
 	t.Parallel()
 
 	client := newAdminClient(t)
-	err := client.DeleteCategory(123456789)
+	err := client.DeleteCategory(nonexistentID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Deleting an inexisting category should raise an error, got %v`, err)
+		t.Fatalf(`Deleting a nonexistent category should raise an error, got %v`, err)
 	}
 }
 
@@ -370,9 +370,7 @@ func TestMarkCategoryAsReadEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	results := listFeedEntries(t, regularUserClient, feedID, nil)
-
-	for _, entry := range results.Entries {
+	for _, entry := range servertest.FeedEntries(t, regularUserClient, feedID) {
 		if entry.Status != miniflux.EntryStatusRead {
 			t.Errorf(`Status for entry %d was %q instead of %q`, entry.ID, entry.Status, miniflux.EntryStatusRead)
 		}
@@ -399,8 +397,8 @@ func TestRefreshCategoryEndpoint(t *testing.T) {
 		t.Fatalf(`Refreshing a category with an invalid ID should raise a bad request error, got %v`, err)
 	}
 
-	if err := regularUserClient.RefreshCategory(123456789); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Refreshing an inexisting category should raise a "not found" error, got %v`, err)
+	if err := regularUserClient.RefreshCategory(nonexistentID); !errors.Is(err, miniflux.ErrNotFound) {
+		t.Fatalf(`Refreshing a nonexistent category should raise a "not found" error, got %v`, err)
 	}
 
 	otherUserClient, _ := newRegularUser(t)

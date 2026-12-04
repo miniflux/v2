@@ -12,6 +12,45 @@ import (
 	"miniflux.app/v2/internal/http/server/servertest"
 )
 
+// checkDefaultUserSettings fails the test when a setting of the user is not the default of a new user.
+func checkDefaultUserSettings(t *testing.T, user *miniflux.User) {
+	t.Helper()
+
+	if user.Password != "" {
+		t.Errorf(`The password must not be returned, got %q`, user.Password)
+	}
+
+	settings := []struct {
+		name      string
+		got, want any
+	}{
+		{"language", user.Language, "en_US"},
+		{"theme", user.Theme, "light_serif"},
+		{"timezone", user.Timezone, "UTC"},
+		{"entries per page", user.EntriesPerPage, 100},
+		{"display mode", user.DisplayMode, "standalone"},
+		{"gesture navigation", user.GestureNav, "tap"},
+		{"default reading speed", user.DefaultReadingSpeed, 265},
+		{"CJK reading speed", user.CJKReadingSpeed, 500},
+	}
+	for _, setting := range settings {
+		if setting.got != setting.want {
+			t.Errorf(`Unexpected %s: got %v, want %v`, setting.name, setting.got, setting.want)
+		}
+	}
+}
+
+// checkSameUser fails the test when the users differ, ignoring the last login time that every API request updates.
+func checkSameUser(t *testing.T, got, want *miniflux.User) {
+	t.Helper()
+
+	gotUser, wantUser := *got, *want
+	gotUser.LastLoginAt, wantUser.LastLoginAt = nil, nil
+	if gotUser != wantUser {
+		t.Errorf(`Unexpected user: got %#v, want %#v`, gotUser, wantUser)
+	}
+}
+
 func TestGetMeEndpoint(t *testing.T) {
 	t.Parallel()
 
@@ -47,45 +86,11 @@ func TestGetUsersEndpointAsAdmin(t *testing.T) {
 		t.Fatalf(`Invalid userID, got "%v"`, adminUser.ID)
 	}
 
-	if adminUser.Password != "" {
-		t.Fatalf(`Invalid password, got "%v"`, adminUser.Password)
-	}
-
-	if adminUser.Language != "en_US" {
-		t.Fatalf(`Invalid language, got "%v"`, adminUser.Language)
-	}
-
-	if adminUser.Theme != "light_serif" {
-		t.Fatalf(`Invalid theme, got "%v"`, adminUser.Theme)
-	}
-
-	if adminUser.Timezone != "UTC" {
-		t.Fatalf(`Invalid timezone, got "%v"`, adminUser.Timezone)
-	}
-
 	if !adminUser.IsAdmin {
 		t.Fatalf(`Invalid role, got "%v"`, adminUser.IsAdmin)
 	}
 
-	if adminUser.EntriesPerPage != 100 {
-		t.Fatalf(`Invalid entries per page, got "%v"`, adminUser.EntriesPerPage)
-	}
-
-	if adminUser.DisplayMode != "standalone" {
-		t.Fatalf(`Invalid web app display mode, got "%v"`, adminUser.DisplayMode)
-	}
-
-	if adminUser.GestureNav != "tap" {
-		t.Fatalf(`Invalid gesture navigation, got "%v"`, adminUser.GestureNav)
-	}
-
-	if adminUser.DefaultReadingSpeed != 265 {
-		t.Fatalf(`Invalid default reading speed, got "%v"`, adminUser.DefaultReadingSpeed)
-	}
-
-	if adminUser.CJKReadingSpeed != 500 {
-		t.Fatalf(`Invalid cjk reading speed, got "%v"`, adminUser.CJKReadingSpeed)
-	}
+	checkDefaultUserSettings(t, &adminUser)
 }
 
 func TestGetUsersEndpointAsRegularUser(t *testing.T) {
@@ -114,45 +119,11 @@ func TestCreateUserEndpointAsAdmin(t *testing.T) {
 		t.Fatalf(`Invalid username, got "%v" instead of "%v"`, regularTestUser.Username, username)
 	}
 
-	if regularTestUser.Password != "" {
-		t.Fatalf(`Invalid password, got "%v"`, regularTestUser.Password)
-	}
-
-	if regularTestUser.Language != "en_US" {
-		t.Fatalf(`Invalid language, got "%v"`, regularTestUser.Language)
-	}
-
-	if regularTestUser.Theme != "light_serif" {
-		t.Fatalf(`Invalid theme, got "%v"`, regularTestUser.Theme)
-	}
-
-	if regularTestUser.Timezone != "UTC" {
-		t.Fatalf(`Invalid timezone, got "%v"`, regularTestUser.Timezone)
-	}
-
 	if regularTestUser.IsAdmin {
 		t.Fatalf(`Invalid role, got "%v"`, regularTestUser.IsAdmin)
 	}
 
-	if regularTestUser.EntriesPerPage != 100 {
-		t.Fatalf(`Invalid entries per page, got "%v"`, regularTestUser.EntriesPerPage)
-	}
-
-	if regularTestUser.DisplayMode != "standalone" {
-		t.Fatalf(`Invalid web app display mode, got "%v"`, regularTestUser.DisplayMode)
-	}
-
-	if regularTestUser.GestureNav != "tap" {
-		t.Fatalf(`Invalid gesture navigation, got "%v"`, regularTestUser.GestureNav)
-	}
-
-	if regularTestUser.DefaultReadingSpeed != 265 {
-		t.Fatalf(`Invalid default reading speed, got "%v"`, regularTestUser.DefaultReadingSpeed)
-	}
-
-	if regularTestUser.CJKReadingSpeed != 500 {
-		t.Fatalf(`Invalid cjk reading speed, got "%v"`, regularTestUser.CJKReadingSpeed)
-	}
+	checkDefaultUserSettings(t, regularTestUser)
 }
 
 func TestCreateUserEndpointAsRegularUser(t *testing.T) {
@@ -217,61 +188,11 @@ func TestGetUserByIDEndpointAsAdmin(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if userByID.ID != user.ID {
-		t.Errorf(`Invalid userID, got "%v" instead of "%v"`, userByID.ID, user.ID)
-	}
-
-	if userByID.Username != user.Username {
-		t.Errorf(`Invalid username, got "%v" instead of "%v"`, userByID.Username, user.Username)
-	}
-
 	if userByID.Password != "" {
 		t.Errorf(`The password field must be empty, got "%v"`, userByID.Password)
 	}
 
-	if userByID.Language != user.Language {
-		t.Errorf(`Invalid language, got "%v"`, userByID.Language)
-	}
-
-	if userByID.Theme != user.Theme {
-		t.Errorf(`Invalid theme, got "%v"`, userByID.Theme)
-	}
-
-	if userByID.Timezone != user.Timezone {
-		t.Errorf(`Invalid timezone, got "%v"`, userByID.Timezone)
-	}
-
-	if userByID.IsAdmin != user.IsAdmin {
-		t.Errorf(`Invalid role, got "%v"`, userByID.IsAdmin)
-	}
-
-	if userByID.EntriesPerPage != user.EntriesPerPage {
-		t.Errorf(`Invalid entries per page, got "%v"`, userByID.EntriesPerPage)
-	}
-
-	if userByID.DisplayMode != user.DisplayMode {
-		t.Errorf(`Invalid web app display mode, got "%v"`, userByID.DisplayMode)
-	}
-
-	if userByID.GestureNav != user.GestureNav {
-		t.Errorf(`Invalid gesture navigation, got "%v"`, userByID.GestureNav)
-	}
-
-	if userByID.DefaultReadingSpeed != user.DefaultReadingSpeed {
-		t.Errorf(`Invalid default reading speed, got "%v"`, userByID.DefaultReadingSpeed)
-	}
-
-	if userByID.CJKReadingSpeed != user.CJKReadingSpeed {
-		t.Errorf(`Invalid cjk reading speed, got "%v"`, userByID.CJKReadingSpeed)
-	}
-
-	if userByID.EntryDirection != user.EntryDirection {
-		t.Errorf(`Invalid entry direction, got "%v"`, userByID.EntryDirection)
-	}
-
-	if userByID.EntryOrder != user.EntryOrder {
-		t.Errorf(`Invalid entry order, got "%v"`, userByID.EntryOrder)
-	}
+	checkSameUser(t, userByID, user)
 }
 
 func TestGetUserByIDEndpointAsRegularUser(t *testing.T) {
@@ -298,57 +219,11 @@ func TestGetUserByUsernameEndpointAsAdmin(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if userByUsername.ID != user.ID {
-		t.Errorf(`Invalid userID, got "%v" instead of "%v"`, userByUsername.ID, user.ID)
-	}
-
-	if userByUsername.Username != user.Username {
-		t.Errorf(`Invalid username, got "%v" instead of "%v"`, userByUsername.Username, user.Username)
-	}
-
 	if userByUsername.Password != "" {
 		t.Errorf(`The password field must be empty, got "%v"`, userByUsername.Password)
 	}
 
-	if userByUsername.Language != user.Language {
-		t.Errorf(`Invalid language, got "%v"`, userByUsername.Language)
-	}
-
-	if userByUsername.Theme != user.Theme {
-		t.Errorf(`Invalid theme, got "%v"`, userByUsername.Theme)
-	}
-
-	if userByUsername.Timezone != user.Timezone {
-		t.Errorf(`Invalid timezone, got "%v"`, userByUsername.Timezone)
-	}
-
-	if userByUsername.IsAdmin != user.IsAdmin {
-		t.Errorf(`Invalid role, got "%v"`, userByUsername.IsAdmin)
-	}
-
-	if userByUsername.EntriesPerPage != user.EntriesPerPage {
-		t.Errorf(`Invalid entries per page, got "%v"`, userByUsername.EntriesPerPage)
-	}
-
-	if userByUsername.DisplayMode != user.DisplayMode {
-		t.Errorf(`Invalid web app display mode, got "%v"`, userByUsername.DisplayMode)
-	}
-
-	if userByUsername.GestureNav != user.GestureNav {
-		t.Errorf(`Invalid gesture navigation, got "%v"`, userByUsername.GestureNav)
-	}
-
-	if userByUsername.DefaultReadingSpeed != user.DefaultReadingSpeed {
-		t.Errorf(`Invalid default reading speed, got "%v"`, userByUsername.DefaultReadingSpeed)
-	}
-
-	if userByUsername.CJKReadingSpeed != user.CJKReadingSpeed {
-		t.Errorf(`Invalid cjk reading speed, got "%v"`, userByUsername.CJKReadingSpeed)
-	}
-
-	if userByUsername.EntryDirection != user.EntryDirection {
-		t.Errorf(`Invalid entry direction, got "%v"`, userByUsername.EntryDirection)
-	}
+	checkSameUser(t, userByUsername, user)
 }
 
 func TestGetUserByUsernameEndpointAsRegularUser(t *testing.T) {
@@ -507,9 +382,7 @@ func TestMarkUserAsReadEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	results := listFeedEntries(t, regularUserClient, feedID, nil)
-
-	for _, entry := range results.Entries {
+	for _, entry := range servertest.FeedEntries(t, regularUserClient, feedID) {
 		if entry.Status != miniflux.EntryStatusRead {
 			t.Errorf(`Status for entry %d was %q instead of %q`, entry.ID, entry.Status, miniflux.EntryStatusRead)
 		}

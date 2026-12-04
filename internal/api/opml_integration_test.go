@@ -4,7 +4,6 @@
 package api_test
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -48,16 +47,15 @@ func TestImportEndpoint(t *testing.T) {
 	regularUserClient, _ := newRegularUser(t)
 
 	data := `<?xml version="1.0" encoding="UTF-8"?>
-    <opml version="2.0">
-        <body>
-            <outline text="Test Category">
-				<outline title="Test" text="Test" xmlUrl="` + fixture.FeedURL + `" htmlUrl="` + fixture.WebsiteURL + `"></outline>
-			</outline>
-		</body>
-	</opml>`
+<opml version="2.0">
+	<body>
+		<outline text="Test Category">
+			<outline title="Test" text="Test" xmlUrl="` + fixture.FeedURL + `" htmlUrl="` + fixture.WebsiteURL + `"></outline>
+		</outline>
+	</body>
+</opml>`
 
-	bytesReader := bytes.NewReader([]byte(data))
-	if err := regularUserClient.Import(io.NopCloser(bytesReader)); err != nil {
+	if err := regularUserClient.Import(io.NopCloser(strings.NewReader(data))); err != nil {
 		t.Fatal(err)
 	}
 
@@ -85,18 +83,18 @@ func TestImportEndpointSkipsInvalidFeeds(t *testing.T) {
 	regularUserClient, regularUser := newRegularUser(t)
 
 	data := `<?xml version="1.0" encoding="UTF-8"?>
-	<opml version="2.0" xmlns:miniflux="https://miniflux.app/opml">
-		<body>
-			<outline text="Valid Category">
-				<outline title="Valid" xmlUrl="https://example.org/valid.xml"></outline>
-				<outline title="Duplicate" xmlUrl="https://example.org/valid.xml"></outline>
-			</outline>
-			<outline text="Invalid Category">
-				<outline title="Unsupported scheme" xmlUrl="feed://example.org/feed.xml"></outline>
-				<outline title="Invalid rule" xmlUrl="https://example.org/invalid-rule.xml" miniflux:keeplistRules="["></outline>
-			</outline>
-		</body>
-	</opml>`
+<opml version="2.0" xmlns:miniflux="https://miniflux.app/opml">
+	<body>
+		<outline text="Valid Category">
+			<outline title="Valid" xmlUrl="https://example.org/valid.xml"></outline>
+			<outline title="Duplicate" xmlUrl="https://example.org/valid.xml"></outline>
+		</outline>
+		<outline text="Invalid Category">
+			<outline title="Unsupported scheme" xmlUrl="feed://example.org/feed.xml"></outline>
+			<outline title="Invalid rule" xmlUrl="https://example.org/invalid-rule.xml" miniflux:keeplistRules="["></outline>
+		</outline>
+	</body>
+</opml>`
 
 	request, err := http.NewRequest(http.MethodPost, servertest.Require(t).URL+"/v1/import", strings.NewReader(data))
 	if err != nil {

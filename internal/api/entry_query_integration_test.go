@@ -27,7 +27,7 @@ func newEntryQueryAPI(t *testing.T) (http.Handler, *sql.DB) {
 
 	databaseURL := os.Getenv("TEST_DATABASE_URL")
 	if databaseURL == "" {
-		t.Skip("Set TEST_DATABASE_URL to a migrated PostgreSQL database to run API query integration tests")
+		t.Skip("Set TEST_DATABASE_URL to a PostgreSQL database to run the integration tests")
 	}
 
 	previousOptions := config.Opts
@@ -447,10 +447,12 @@ func TestEntryQueryAPIRejectsForeignScopes(t *testing.T) {
 		"/v1/feeds/16/entries?feed_id=11", "/v1/feeds/16/entries?feed_id=0",
 		"/v1/categories/40/entries?category_id=10", "/v1/categories/40/entries?category_id=0",
 	} {
-		recorder := entryQueryAPIRequest(api, http.MethodGet, path, "")
-		if recorder.Code != http.StatusBadRequest {
-			t.Fatalf("%s: got status %d, want 400: %s", path, recorder.Code, recorder.Body.String())
-		}
+		t.Run(path, func(t *testing.T) {
+			recorder := entryQueryAPIRequest(api, http.MethodGet, path, "")
+			if recorder.Code != http.StatusBadRequest {
+				t.Fatalf("Got status %d, want 400: %s", recorder.Code, recorder.Body.String())
+			}
+		})
 	}
 }
 
@@ -465,9 +467,9 @@ func TestEntryQueryAPIRejectsInvalidRouteScopedQueryIDs(t *testing.T) {
 		"/v1/categories/10/entries?feed_id=&feed_id=-1",
 	} {
 		t.Run(path, func(t *testing.T) {
-			w := entryQueryAPIRequest(api, http.MethodGet, path, "")
-			if w.Code != http.StatusBadRequest {
-				t.Fatalf("Got status %d, want 400: %s", w.Code, w.Body.String())
+			recorder := entryQueryAPIRequest(api, http.MethodGet, path, "")
+			if recorder.Code != http.StatusBadRequest {
+				t.Fatalf("Got status %d, want 400: %s", recorder.Code, recorder.Body.String())
 			}
 		})
 	}
