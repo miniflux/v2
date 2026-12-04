@@ -5,6 +5,7 @@ package googlereader_test
 
 import (
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -179,9 +180,7 @@ func TestEditSubscriptionSubscribe(t *testing.T) {
 			fixture := servertest.NewFeedFixture(t)
 
 			form := url.Values{"ac": {"subscribe"}, "s": {"feed/" + fixture.FeedURL}}
-			for key, list := range scenario.form {
-				form[key] = list
-			}
+			maps.Copy(form, scenario.form)
 			user.reader.postOK(t, "/reader/api/0/subscription/edit", form)
 
 			feeds := userFeeds(t, user)
@@ -225,9 +224,7 @@ func TestEditSubscriptionEdit(t *testing.T) {
 			}
 
 			form := url.Values{"ac": {"edit"}, "s": {feedStream(feedID)}}
-			for key, list := range scenario.form {
-				form[key] = list
-			}
+			maps.Copy(form, scenario.form)
 			user.reader.postOK(t, "/reader/api/0/subscription/edit", form)
 
 			feed, err := user.rest.Feed(feedID)
