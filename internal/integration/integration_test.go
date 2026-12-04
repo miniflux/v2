@@ -101,10 +101,10 @@ func TestPushEntriesDoesNotLogWebhookURL(t *testing.T) {
 func newFailingWebhookURL(t *testing.T) string {
 	t.Helper()
 
-	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		writer.WriteHeader(http.StatusInternalServerError)
 	}))
-	t.Cleanup(server.Close)
+	server.Start()
 
 	return strings.Replace(server.URL, "://", "://user:secret-password@", 1) + "/api/webhook/secret-id?token=secret-token"
 }

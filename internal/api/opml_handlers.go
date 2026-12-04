@@ -26,17 +26,31 @@ func (h *handler) exportFeedsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handler) importFeedsHandler(w http.ResponseWriter, r *http.Request) {
-	opmlHandler := opml.NewHandler(h.store)
-	err := opmlHandler.Import(request.UserID(r), r.Body)
 	defer r.Body.Close()
+
+	opmlHandler := opml.NewHandler(h.store)
+	result, err := opmlHandler.Import(request.UserID(r), r.Body)
 	if err != nil {
-		if errors.Is(err, storage.ErrNoCategory) {
+		switch {
+		case errors.Is(err, opml.ErrInvalidDocument):
+			response.JSONBadRequest(w, r, err)
+		case errors.Is(err, storage.ErrNoCategory):
 			response.JSONBadRequest(w, r, locale.NewLocalizedError("error.feed_category_not_found").Error())
-			return
+		default:
+			response.JSONServerError(w, r, err)
 		}
-		response.JSONServerError(w, r, err)
 		return
 	}
 
-	response.JSONCreated(w, r, importFeedsResponse{Message: "Feeds imported successfully"})
+	skipped := make([]importSkippedFeed, 0, len(result.Skipped))
+	for _, skippedFeed := range result.Skipped {
+		skipped = append(skipped, importSkippedFeed{FeedURL: skippedFeed.FeedURL, Error: skippedFeed.Reason.String()})
+	}
+
+	response.JSONCreated(w, r, importFeedsResponse{
+		Message:  "Feeds imported successfully",
+		Created:  result.Created,
+		Existing: result.Existing,
+		Skipped:  skipped,
+	})
 }

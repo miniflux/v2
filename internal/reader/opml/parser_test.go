@@ -5,6 +5,7 @@ package opml // import "miniflux.app/v2/internal/reader/opml"
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 )
 
@@ -79,6 +80,39 @@ func TestParseOpmlWithCategories(t *testing.T) {
 
 	if len(subscriptions) != 3 {
 		t.Fatalf("Wrong number of subscriptions: %d instead of %d", len(subscriptions), 3)
+	}
+
+	for i := range len(subscriptions) {
+		if subscriptions[i] != expected[i] {
+			t.Errorf(`Subscription is different: "%v" vs "%v"`, subscriptions[i], expected[i])
+		}
+	}
+}
+
+func TestParseOpmlTrimsWhitespace(t *testing.T) {
+	data := `<?xml version="1.0" encoding="utf-8"?>
+	<opml version="2.0">
+		<body>
+			<outline text="  My Category  ">
+				<outline title="  Feed 1  " xmlUrl="  http://example.org/feed1/  " htmlUrl="  http://example.org/1  "/>
+				<outline title="   " xmlUrl="&#10;http://example.org/feed2/&#9;"/>
+			</outline>
+		</body>
+	</opml>
+	`
+
+	expected := []subcription{
+		{Title: "Feed 1", FeedURL: "http://example.org/feed1/", SiteURL: "http://example.org/1", CategoryName: "My Category"},
+		{Title: "http://example.org/feed2/", FeedURL: "http://example.org/feed2/", SiteURL: "http://example.org/feed2/", CategoryName: "My Category"},
+	}
+
+	subscriptions, err := parse(bytes.NewBufferString(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(subscriptions) != len(expected) {
+		t.Fatalf("Wrong number of subscriptions: %d instead of %d", len(subscriptions), len(expected))
 	}
 
 	for i := range len(subscriptions) {
@@ -346,5 +380,31 @@ func TestParseOpmlWithMinifluxSettings(t *testing.T) {
 
 	if subscriptions[0] != expected {
 		t.Errorf("Subscription is different:\ngot:  %+v\nwant: %+v", subscriptions[0], expected)
+	}
+}
+
+func TestParseInvalidDocument(t *testing.T) {
+	tests := []struct {
+		name        string
+		data        string
+		wantMessage string
+	}{
+		{name: "empty document", data: "", wantMessage: "opml: invalid document: no opml element found"},
+		{name: "plain text", data: "not xml", wantMessage: "opml: invalid document: no opml element found"},
+		{name: "malformed XML", data: `<opml version="2.0"><body><outline xmlUrl="https://example.org/feed.xml"`},
+		{name: "wrong root element", data: `<rss version="2.0"><channel></channel></rss>`},
+		{name: "invalid miniflux attribute", data: `<opml version="2.0" xmlns:miniflux="https://miniflux.app/opml"><body><outline xmlUrl="https://example.org/feed.xml" miniflux:crawler="maybe"/></body></opml>`},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := parse(bytes.NewBufferString(tc.data))
+			if !errors.Is(err, ErrInvalidDocument) {
+				t.Fatalf("expected ErrInvalidDocument, got %v", err)
+			}
+			if tc.wantMessage != "" && err.Error() != tc.wantMessage {
+				t.Fatalf("expected error message %q, got %q", tc.wantMessage, err.Error())
+			}
+		})
 	}
 }

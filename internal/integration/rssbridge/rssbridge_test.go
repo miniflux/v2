@@ -20,7 +20,7 @@ func TestDetectBridgesSendsAndAppendsToken(t *testing.T) {
 	configureOptions(t, true)
 	logs := captureDebugLogs(t)
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if got := r.URL.Query().Get("token"); got != testToken {
 			t.Errorf("Expected token %q, got %q", testToken, got)
 		}
@@ -30,7 +30,7 @@ func TestDetectBridgesSendsAndAppendsToken(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`[{"url":"./?action=display&bridge=Example&format=Atom","bridgeMeta":{"name":"Example"}}]`))
 	}))
-	defer server.Close()
+	server.Start()
 
 	bridges, err := DetectBridges(server.URL+"/", testToken, "https://example.org/")
 	if err != nil {
@@ -69,7 +69,8 @@ func TestDetectBridgesRedactsTokenInRequestError(t *testing.T) {
 			configureOptions(t, tt.allowPrivateNetworks)
 			logs := captureDebugLogs(t)
 
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+			server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+			server.Start()
 			server.Close()
 
 			_, err := DetectBridges(server.URL+"/", testToken, "https://example.org/")

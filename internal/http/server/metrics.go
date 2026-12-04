@@ -10,12 +10,11 @@ import (
 	"miniflux.app/v2/internal/config"
 	"miniflux.app/v2/internal/crypto"
 	"miniflux.app/v2/internal/http/request"
-
-	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"miniflux.app/v2/internal/metric"
 )
 
 func metricsHandler() http.Handler {
-	handler := promhttp.Handler()
+	handler := metric.Handler()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !isAllowedToAccessMetricsEndpoint(r) {
 			slog.Warn("Authentication failed while accessing the metrics endpoint",

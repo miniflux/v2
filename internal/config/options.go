@@ -789,7 +789,7 @@ func (c *configOptions) HasMaintenanceMode() bool {
 }
 
 func (c *configOptions) HasMetricsCollector() bool {
-	return c.options["METRICS_COLLECTOR"].parsedBoolValue
+	return metricsSupported && c.MetricsCollector()
 }
 
 func (c *configOptions) HasSchedulerService() bool {

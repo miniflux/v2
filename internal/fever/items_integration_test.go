@@ -5,6 +5,7 @@ package fever_test
 
 import (
 	"cmp"
+	"maps"
 	"net/url"
 	"slices"
 	"strconv"
@@ -108,9 +109,7 @@ func TestItemsSelection(t *testing.T) {
 	for _, scenario := range scenarios {
 		t.Run(scenario.name, func(t *testing.T) {
 			query := selector("items")
-			for key, values := range scenario.params {
-				query[key] = values
-			}
+			maps.Copy(query, scenario.params)
 
 			var result itemsResult
 			user.fever.getJSON(t, query, &result)

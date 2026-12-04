@@ -26,15 +26,15 @@ func TestGetFeedIcon(t *testing.T) {
 	}
 
 	if icon == nil {
-		t.Fatalf(`Invalid icon, got nil`)
+		t.Fatal(`Expected an icon, got none`)
 	}
 
 	if icon.MimeType != "image/png" {
-		t.Fatalf(`Invalid mime type, got %q`, icon.MimeType)
+		t.Errorf(`Unexpected MIME type: got %q, want %q`, icon.MimeType, "image/png")
 	}
 
 	if len(icon.Data) == 0 {
-		t.Fatalf(`Invalid data, got empty`)
+		t.Error(`Expected icon data, got none`)
 	}
 
 	icon, err = regularUserClient.Icon(icon.ID)
@@ -43,35 +43,35 @@ func TestGetFeedIcon(t *testing.T) {
 	}
 
 	if icon == nil {
-		t.Fatalf(`Invalid icon, got nil`)
+		t.Fatal(`Expected an icon, got none`)
 	}
 
 	if icon.MimeType != "image/png" {
-		t.Fatalf(`Invalid mime type, got %q`, icon.MimeType)
+		t.Errorf(`Unexpected MIME type: got %q, want %q`, icon.MimeType, "image/png")
 	}
 
 	if len(icon.Data) == 0 {
-		t.Fatalf(`Invalid data, got empty`)
+		t.Error(`Expected icon data, got none`)
 	}
 }
 
-func TestGetFeedIconWithInexistingFeedID(t *testing.T) {
+func TestGetFeedIconWithNonexistentFeedID(t *testing.T) {
 	t.Parallel()
 
 	client := newAdminClient(t)
-	_, err := client.FeedIcon(123456789)
+	_, err := client.FeedIcon(nonexistentID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Fetching the icon of an inexisting feed should raise an error, got %v`, err)
+		t.Errorf(`Fetching the icon of a nonexistent feed: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
 
-func TestGetIconWithInexistingIconID(t *testing.T) {
+func TestGetIconWithNonexistentIconID(t *testing.T) {
 	t.Parallel()
 
 	client := newAdminClient(t)
-	_, err := client.Icon(123456789)
+	_, err := client.Icon(nonexistentID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Fetching an inexisting icon should return a "not found" error, got %v`, err)
+		t.Errorf(`Fetching a nonexistent icon: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
 
@@ -90,18 +90,18 @@ func TestGetIconByIconIDFromAnotherUser(t *testing.T) {
 		t.Fatal(err)
 	}
 	if ownerIcon == nil {
-		t.Fatalf(`Invalid icon, got nil`)
+		t.Fatal(`Expected an icon, got none`)
 	}
 
 	// The owner can fetch its own icon by icon ID.
 	if _, err := ownerClient.Icon(ownerIcon.ID); err != nil {
-		t.Fatalf(`The owner should be able to fetch its own icon, got %v`, err)
+		t.Errorf(`Fetching the icon as its owner: got error %v, want nil`, err)
 	}
 
 	// Another user without access to that feed must not be able to fetch the icon.
 	otherClient, _ := newRegularUser(t)
 
 	if _, err := otherClient.Icon(ownerIcon.ID); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Fetching an icon owned by another user should return a "not found" error, got %v`, err)
+		t.Errorf(`Fetching the icon as another user: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }

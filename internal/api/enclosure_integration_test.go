@@ -20,19 +20,11 @@ func TestUpdateEnclosureEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, nil)
-
-	var enclosure *miniflux.Enclosure
-	for _, entry := range result.Entries {
-		if len(entry.Enclosures) > 0 {
-			enclosure = entry.Enclosures[0]
-			break
-		}
+	entries := servertest.FeedEntries(t, regularUserClient, feedID)
+	if len(entries[1].Enclosures) == 0 {
+		t.Fatal(`Expected an enclosure in the second fixture entry, got none`)
 	}
-
-	if enclosure == nil {
-		t.Fatal(`The second fixture entry should have an enclosure`)
-	}
+	enclosure := entries[1].Enclosures[0]
 
 	err := regularUserClient.UpdateEnclosure(enclosure.ID, &miniflux.EnclosureUpdateRequest{
 		MediaProgression: 20,
@@ -47,7 +39,7 @@ func TestUpdateEnclosureEndpoint(t *testing.T) {
 	}
 
 	if updatedEnclosure.MediaProgression != 20 {
-		t.Fatalf(`Failed to update media_progression, expected %d but got %d`, 20, updatedEnclosure.MediaProgression)
+		t.Errorf(`Unexpected media progression: got %d, want %d`, updatedEnclosure.MediaProgression, 20)
 	}
 }
 
@@ -60,19 +52,11 @@ func TestGetEnclosureEndpoint(t *testing.T) {
 
 	feedID := fixture.Subscribe(t, regularUserClient)
 
-	result := listFeedEntries(t, regularUserClient, feedID, nil)
-
-	var expectedEnclosure *miniflux.Enclosure
-	for _, entry := range result.Entries {
-		if len(entry.Enclosures) > 0 {
-			expectedEnclosure = entry.Enclosures[0]
-			break
-		}
+	entries := servertest.FeedEntries(t, regularUserClient, feedID)
+	if len(entries[1].Enclosures) == 0 {
+		t.Fatal(`Expected an enclosure in the second fixture entry, got none`)
 	}
-
-	if expectedEnclosure == nil {
-		t.Fatal(`The second fixture entry should have an enclosure`)
-	}
+	expectedEnclosure := entries[1].Enclosures[0]
 
 	enclosure, err := regularUserClient.Enclosure(expectedEnclosure.ID)
 	if err != nil {
@@ -80,10 +64,10 @@ func TestGetEnclosureEndpoint(t *testing.T) {
 	}
 
 	if enclosure.ID != expectedEnclosure.ID {
-		t.Fatalf(`Invalid enclosureID, got %d while expecting %d`, enclosure.ID, expectedEnclosure.ID)
+		t.Errorf(`Unexpected enclosure ID: got %d, want %d`, enclosure.ID, expectedEnclosure.ID)
 	}
 
-	if _, err = regularUserClient.Enclosure(99999); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Fetching an inexisting enclosure should raise an error, got %v`, err)
+	if _, err = regularUserClient.Enclosure(nonexistentID); !errors.Is(err, miniflux.ErrNotFound) {
+		t.Errorf(`Fetching a nonexistent enclosure: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }

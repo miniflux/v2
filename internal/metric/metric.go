@@ -1,17 +1,26 @@
 // SPDX-FileCopyrightText: Copyright The Miniflux Authors. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+//go:build !noprometheus
+
 package metric // import "miniflux.app/v2/internal/metric"
 
 import (
 	"context"
 	"log/slog"
+	"net/http"
 	"time"
 
 	"miniflux.app/v2/internal/storage"
 
 	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
+
+// Handler returns the Prometheus metrics HTTP handler.
+func Handler() http.Handler {
+	return promhttp.Handler()
+}
 
 // Status label values for histogram metrics.
 const (

@@ -4,6 +4,7 @@
 package googlereader_test
 
 import (
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -61,9 +62,7 @@ func TestEditTagEndpoint(t *testing.T) {
 			}
 
 			form := url.Values{"i": {strconv.FormatInt(entries[0].ID, 10), longItemID(entries[1].ID)}}
-			for key, list := range scenario.form {
-				form[key] = list
-			}
+			maps.Copy(form, scenario.form)
 			user.reader.postOK(t, "/reader/api/0/edit-tag", form)
 
 			entries = servertest.FeedEntries(t, user.rest, feedID)

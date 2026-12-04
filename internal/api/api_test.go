@@ -24,94 +24,101 @@ import (
 )
 
 func TestNewHandlerHandlesOptionsRequests(t *testing.T) {
-	handler := NewHandler(nil, nil)
+	apiHandler := NewHandler(nil, nil)
 
-	r := httptest.NewRequest(http.MethodOptions, "/v1/users", nil)
-	w := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodOptions, "/v1/users", nil)
+	recorder := httptest.NewRecorder()
 
-	handler.ServeHTTP(w, r)
+	apiHandler.ServeHTTP(recorder, request)
 
-	if got := w.Code; got != http.StatusNoContent {
-		t.Fatalf(`Unexpected status code, got %d instead of %d`, got, http.StatusNoContent)
+	if got := recorder.Code; got != http.StatusNoContent {
+		t.Errorf(`Unexpected status code: got %d, want %d`, got, http.StatusNoContent)
 	}
 
-	if got := w.Header().Get("Access-Control-Allow-Origin"); got != "*" {
-		t.Fatalf(`Unexpected Access-Control-Allow-Origin header, got %q`, got)
+	if got := recorder.Header().Get("Access-Control-Allow-Origin"); got != "*" {
+		t.Errorf(`Unexpected Access-Control-Allow-Origin header: got %q, want %q`, got, "*")
 	}
 
-	if got := w.Header().Get("Access-Control-Allow-Methods"); got != "GET, POST, PUT, DELETE, OPTIONS" {
-		t.Fatalf(`Unexpected Access-Control-Allow-Methods header, got %q`, got)
+	if got := recorder.Header().Get("Access-Control-Allow-Methods"); got != "GET, POST, PUT, DELETE, OPTIONS" {
+		t.Errorf(`Unexpected Access-Control-Allow-Methods header: got %q, want %q`, got, "GET, POST, PUT, DELETE, OPTIONS")
 	}
 
-	if got := w.Header().Get("Access-Control-Allow-Headers"); got != "X-Auth-Token, Authorization, Content-Type, Accept" {
-		t.Fatalf(`Unexpected Access-Control-Allow-Headers header, got %q`, got)
+	if got := recorder.Header().Get("Access-Control-Allow-Headers"); got != "X-Auth-Token, Authorization, Content-Type, Accept" {
+		t.Errorf(`Unexpected Access-Control-Allow-Headers header: got %q, want %q`, got, "X-Auth-Token, Authorization, Content-Type, Accept")
 	}
 
-	if got := w.Header().Get("Access-Control-Max-Age"); got != "3600" {
-		t.Fatalf(`Unexpected Access-Control-Max-Age header, got %q`, got)
+	if got := recorder.Header().Get("Access-Control-Max-Age"); got != "3600" {
+		t.Errorf(`Unexpected Access-Control-Max-Age header: got %q, want %q`, got, "3600")
 	}
 }
 
 func TestVersionHandler(t *testing.T) {
-	h := &handler{}
-	r := httptest.NewRequest(http.MethodGet, "/v1/version", nil)
-	w := httptest.NewRecorder()
+	apiHandler := &handler{}
+	request := httptest.NewRequest(http.MethodGet, "/v1/version", nil)
+	recorder := httptest.NewRecorder()
 
-	h.versionHandler(w, r)
+	apiHandler.versionHandler(recorder, request)
 
-	if got := w.Code; got != http.StatusOK {
-		t.Fatalf(`Unexpected status code, got %d instead of %d`, got, http.StatusOK)
+	if got := recorder.Code; got != http.StatusOK {
+		t.Fatalf(`Unexpected status code: got %d, want %d`, got, http.StatusOK)
 	}
 
-	if got := w.Header().Get("Content-Type"); got != "application/json" {
-		t.Fatalf(`Unexpected Content-Type header, got %q`, got)
+	if got := recorder.Header().Get("Content-Type"); got != "application/json" {
+		t.Errorf(`Unexpected Content-Type header: got %q, want %q`, got, "application/json")
 	}
 
 	var responseBody versionResponse
-	if err := json.NewDecoder(w.Body).Decode(&responseBody); err != nil {
-		t.Fatalf("Unexpected JSON decoding error: %v", err)
+	if err := json.NewDecoder(recorder.Body).Decode(&responseBody); err != nil {
+		t.Fatal(err)
 	}
 
 	if responseBody.Version != version.Version {
-		t.Fatalf(`Unexpected version, got %q instead of %q`, responseBody.Version, version.Version)
+		t.Errorf(`Unexpected version: got %q, want %q`, responseBody.Version, version.Version)
 	}
 
 	if responseBody.Commit != version.Commit {
-		t.Fatalf(`Unexpected commit, got %q instead of %q`, responseBody.Commit, version.Commit)
+		t.Errorf(`Unexpected commit: got %q, want %q`, responseBody.Commit, version.Commit)
 	}
 
 	if responseBody.BuildDate != version.BuildDate {
-		t.Fatalf(`Unexpected build date, got %q instead of %q`, responseBody.BuildDate, version.BuildDate)
+		t.Errorf(`Unexpected build date: got %q, want %q`, responseBody.BuildDate, version.BuildDate)
 	}
 
 	if responseBody.GoVersion != runtime.Version() {
-		t.Fatalf(`Unexpected Go version, got %q instead of %q`, responseBody.GoVersion, runtime.Version())
+		t.Errorf(`Unexpected Go version: got %q, want %q`, responseBody.GoVersion, runtime.Version())
 	}
 
 	if responseBody.Compiler != runtime.Compiler {
-		t.Fatalf(`Unexpected compiler, got %q instead of %q`, responseBody.Compiler, runtime.Compiler)
+		t.Errorf(`Unexpected compiler: got %q, want %q`, responseBody.Compiler, runtime.Compiler)
 	}
 
 	if responseBody.Arch != runtime.GOARCH {
-		t.Fatalf(`Unexpected architecture, got %q instead of %q`, responseBody.Arch, runtime.GOARCH)
+		t.Errorf(`Unexpected architecture: got %q, want %q`, responseBody.Arch, runtime.GOARCH)
 	}
 
 	if responseBody.OS != runtime.GOOS {
-		t.Fatalf(`Unexpected OS, got %q instead of %q`, responseBody.OS, runtime.GOOS)
+		t.Errorf(`Unexpected OS: got %q, want %q`, responseBody.OS, runtime.GOOS)
 	}
 }
 
 func TestGetEntryIDsHandlerRequiresAuthentication(t *testing.T) {
-	handler := NewHandler(nil, nil)
+	apiHandler := NewHandler(nil, nil)
 
-	for _, query := range []string{"", "?starred=maybe", "?status=invalid"} {
-		t.Run(query, func(t *testing.T) {
-			r := httptest.NewRequest(http.MethodGet, "/v1/entries/ids"+query, nil)
-			w := httptest.NewRecorder()
-			handler.ServeHTTP(w, r)
+	for _, test := range []struct {
+		name  string
+		query string
+	}{
+		{"no query", ""},
+		{"invalid starred value", "?starred=maybe"},
+		{"invalid status", "?status=invalid"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodGet, "/v1/entries/ids"+test.query, nil)
+			recorder := httptest.NewRecorder()
+			apiHandler.ServeHTTP(recorder, request)
 
-			if got := w.Code; got != http.StatusUnauthorized {
-				t.Fatalf(`Unexpected status code, got %d instead of %d`, got, http.StatusUnauthorized)
+			if got := recorder.Code; got != http.StatusUnauthorized {
+				t.Errorf(`Unexpected status code: got %d, want %d`, got, http.StatusUnauthorized)
 			}
 		})
 	}
@@ -127,11 +134,11 @@ func TestValidateEntryIDsFilters(t *testing.T) {
 		"limit=invalid&offset=-1", // Legacy pagination parsing remains independent.
 	} {
 		t.Run("valid/"+query, func(t *testing.T) {
-			r := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?"+query, nil)
-			if err := validateEntryIDsFilters(r); err != nil {
+			request := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?"+query, nil)
+			if err := validateEntryIDsFilters(request); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := parseEntryFilters(r, 0, 0); err != nil {
+			if _, err := parseEntryFilters(request, 0, 0); err != nil {
 				t.Fatal(err)
 			}
 		})
@@ -143,9 +150,9 @@ func TestValidateEntryIDsFilters(t *testing.T) {
 	} {
 		for _, value := range []string{"", "invalid", "-1", "1.5", "9223372036854775808"} {
 			t.Run("invalid/"+name+"/"+value, func(t *testing.T) {
-				r := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?"+url.Values{name: {value}}.Encode(), nil)
-				if err := validateEntryIDsFilters(r); err == nil {
-					t.Fatal("Expected invalid numeric parameter to be rejected")
+				request := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?"+url.Values{name: {value}}.Encode(), nil)
+				if err := validateEntryIDsFilters(request); err == nil {
+					t.Error(`Expected an error for the invalid numeric parameter, got nil`)
 				}
 			})
 		}
@@ -155,9 +162,9 @@ func TestValidateEntryIDsFilters(t *testing.T) {
 func TestValidateEntryIDsFiltersRejectsZeroIDs(t *testing.T) {
 	for _, name := range []string{"feed_id", "category_id", "before_entry_id", "after_entry_id"} {
 		t.Run(name, func(t *testing.T) {
-			r := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?"+name+"=0", nil)
-			if err := validateEntryIDsFilters(r); err == nil {
-				t.Fatal("Expected an explicit zero ID to be rejected")
+			request := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?"+name+"=0", nil)
+			if err := validateEntryIDsFilters(request); err == nil {
+				t.Error(`Expected an error for the zero ID, got nil`)
 			}
 		})
 	}
@@ -168,9 +175,9 @@ func TestValidateEntryIDsFiltersRejectsMalformedQueryStrings(t *testing.T) {
 		"feed_id=%zz", "status=unread;status=read",
 	} {
 		t.Run(query, func(t *testing.T) {
-			r := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?"+query, nil)
-			if err := validateEntryIDsFilters(r); err == nil {
-				t.Fatal("Expected malformed query parameters to be rejected")
+			request := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?"+query, nil)
+			if err := validateEntryIDsFilters(request); err == nil {
+				t.Error(`Expected an error for the malformed query, got nil`)
 			}
 		})
 	}
@@ -183,17 +190,25 @@ func TestParseEntryFiltersRejectsValuesPostgreSQLCannotAccept(t *testing.T) {
 	}
 	for _, query := range queries {
 		t.Run(query, func(t *testing.T) {
-			r := httptest.NewRequest(http.MethodGet, "/v1/entries?"+query, nil)
-			if _, err := parseEntryFilters(r, 0, 0); err == nil {
-				t.Fatal("Expected the value to be rejected")
+			request := httptest.NewRequest(http.MethodGet, "/v1/entries?"+query, nil)
+			if _, err := parseEntryFilters(request, 0, 0); err == nil {
+				t.Error(`Expected an error for the value that PostgreSQL rejects, got nil`)
 			}
 		})
 	}
 
-	r := httptest.NewRequest(http.MethodGet, "/v1/entries?before="+strconv.FormatInt(maxEntryFilterTimestamp-1, 10)+"&search=caf%C3%A9", nil)
-	if _, err := parseEntryFilters(r, 0, 0); err != nil {
-		t.Fatalf("Expected the last valid timestamp and UTF-8 search text to be accepted: %v", err)
+	request := httptest.NewRequest(http.MethodGet, "/v1/entries?before="+strconv.FormatInt(maxEntryFilterTimestamp-1, 10)+"&search=caf%C3%A9", nil)
+	if _, err := parseEntryFilters(request, 0, 0); err != nil {
+		t.Errorf(`Parsing the last valid timestamp and UTF-8 search text: got error %v, want nil`, err)
 	}
+}
+
+// formatStarred describes an optional starred filter in failure messages.
+func formatStarred(starred *bool) string {
+	if starred == nil {
+		return "nil"
+	}
+	return strconv.FormatBool(*starred)
 }
 
 func TestParseEntryFiltersPreservesEndpointCompatibility(t *testing.T) {
@@ -230,27 +245,27 @@ func TestParseEntryFiltersPreservesEndpointCompatibility(t *testing.T) {
 		{query: "globally_visible=false"},
 	} {
 		t.Run(fmt.Sprintf("feed=%d/category=%d/%s", test.routeFeedID, test.routeCategoryID, test.query), func(t *testing.T) {
-			r := httptest.NewRequest(http.MethodGet, "/v1/entries?"+test.query, nil)
-			filters, err := parseEntryFilters(r, test.routeFeedID, test.routeCategoryID)
+			request := httptest.NewRequest(http.MethodGet, "/v1/entries?"+test.query, nil)
+			filters, err := parseEntryFilters(request, test.routeFeedID, test.routeCategoryID)
 			if err != nil {
 				t.Fatal(err)
 			}
 			if filters.feedID != test.feedID || filters.categoryID != test.categoryID || filters.globallyVisible != test.globallyVisible {
-				t.Fatalf("Unexpected filters: %+v", filters)
+				t.Errorf(`Unexpected filters: got feed=%d category=%d globally_visible=%t, want feed=%d category=%d globally_visible=%t`, filters.feedID, filters.categoryID, filters.globallyVisible, test.feedID, test.categoryID, test.globallyVisible)
 			}
 			if !reflect.DeepEqual(filters.starred, test.starred) {
-				t.Fatalf("Unexpected starred filter: %v", filters.starred)
+				t.Errorf(`Unexpected starred filter: got %s, want %s`, formatStarred(filters.starred), formatStarred(test.starred))
 			}
 		})
 	}
 
-	r := httptest.NewRequest(http.MethodGet, "/v1/entries?status=read&status=unread&status=read&tags=one&tags=two", nil)
-	filters, err := parseEntryFilters(r, 0, 0)
+	request := httptest.NewRequest(http.MethodGet, "/v1/entries?status=read&status=unread&status=read&tags=one&tags=two", nil)
+	filters, err := parseEntryFilters(request, 0, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(filters.statuses, []string{"read", "unread", "read"}) || !slices.Equal(filters.tags, []string{"one", "two"}) {
-		t.Fatalf("Unexpected list filters: %+v", filters)
+		t.Errorf(`Unexpected list filters: got statuses %v and tags %v, want %v and %v`, filters.statuses, filters.tags, []string{"read", "unread", "read"}, []string{"one", "two"})
 	}
 }
 
@@ -273,9 +288,9 @@ func TestParseEntryFiltersRejectsInvalidRouteScopedQueryIDs(t *testing.T) {
 			route.param + "=1&" + route.param + "=invalid",
 		} {
 			t.Run(route.name+"/"+query, func(t *testing.T) {
-				r := httptest.NewRequest(http.MethodGet, "/v1/entries?"+query, nil)
-				if _, err := parseEntryFilters(r, route.feedID, route.categoryID); err == nil {
-					t.Fatal("Expected invalid scope query ID to be rejected")
+				request := httptest.NewRequest(http.MethodGet, "/v1/entries?"+query, nil)
+				if _, err := parseEntryFilters(request, route.feedID, route.categoryID); err == nil {
+					t.Error(`Expected an error for the invalid scope query ID, got nil`)
 				}
 			})
 		}
@@ -327,67 +342,50 @@ func TestRouteScopedEntryHandlersRejectInvalidScopeQueryIDs(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			r := httptest.NewRequest(http.MethodGet, test.path, nil)
+			request := httptest.NewRequest(http.MethodGet, test.path, nil)
 			for name, value := range test.pathValues {
-				r.SetPathValue(name, value)
+				request.SetPathValue(name, value)
 			}
-			w := httptest.NewRecorder()
+			recorder := httptest.NewRecorder()
 
-			test.handle(newFailingStoreHandler(t), w, r)
+			test.handle(newFailingStoreHandler(t), recorder, request)
 
-			if w.Code != http.StatusBadRequest {
-				t.Fatalf("Unexpected status code: got %d, want %d", w.Code, http.StatusBadRequest)
+			if recorder.Code != http.StatusBadRequest {
+				t.Errorf(`Unexpected status code: got %d, want %d`, recorder.Code, http.StatusBadRequest)
 			}
 		})
 	}
 }
 
-func TestParseEntryIDsParamsDefaults(t *testing.T) {
-	r := httptest.NewRequest(http.MethodGet, "/v1/entries/ids", nil)
-	limit, offset := parseEntryIDsParams(r)
+func TestParseEntryIDsParams(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		query  string
+		limit  int
+		offset int
+	}{
+		{"defaults", "", 10000, 0},
+		{"custom values", "?limit=500&offset=100", 500, 100},
+		{"limit capped at maximum", "?limit=99999", 10000, 0},
+		{"zero limit uses default", "?limit=0", 10000, 0},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodGet, "/v1/entries/ids"+test.query, nil)
+			limit, offset := parseEntryIDsParams(request)
 
-	if limit != 10000 {
-		t.Fatalf(`Expected default limit 10000, got %d`, limit)
-	}
+			if limit != test.limit {
+				t.Errorf(`Unexpected limit: got %d, want %d`, limit, test.limit)
+			}
 
-	if offset != 0 {
-		t.Fatalf(`Expected default offset 0, got %d`, offset)
-	}
-}
-
-func TestParseEntryIDsParamsCustomValues(t *testing.T) {
-	r := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?limit=500&offset=100", nil)
-	limit, offset := parseEntryIDsParams(r)
-
-	if limit != 500 {
-		t.Fatalf(`Expected limit 500, got %d`, limit)
-	}
-
-	if offset != 100 {
-		t.Fatalf(`Expected offset 100, got %d`, offset)
-	}
-}
-
-func TestParseEntryIDsParamsLimitCappedAtMaximum(t *testing.T) {
-	r := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?limit=99999", nil)
-	limit, _ := parseEntryIDsParams(r)
-
-	if limit != 10000 {
-		t.Fatalf(`Expected limit capped at 10000, got %d`, limit)
-	}
-}
-
-func TestParseEntryIDsParamsZeroLimitUsesDefault(t *testing.T) {
-	r := httptest.NewRequest(http.MethodGet, "/v1/entries/ids?limit=0", nil)
-	limit, _ := parseEntryIDsParams(r)
-
-	if limit != 10000 {
-		t.Fatalf(`Expected zero limit to use default 10000, got %d`, limit)
+			if offset != test.offset {
+				t.Errorf(`Unexpected offset: got %d, want %d`, offset, test.offset)
+			}
+		})
 	}
 }
 
 func TestNewHandlerSupportsBasePathStripping(t *testing.T) {
-	scenarios := []struct {
+	tests := []struct {
 		name   string
 		prefix string
 		path   string
@@ -396,17 +394,17 @@ func TestNewHandlerSupportsBasePathStripping(t *testing.T) {
 		{name: "non empty base path", prefix: "/base", path: "/base/v1/users"},
 	}
 
-	for _, scenario := range scenarios {
-		t.Run(scenario.name, func(t *testing.T) {
-			handler := http.StripPrefix(scenario.prefix, NewHandler(nil, nil))
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			apiHandler := http.StripPrefix(test.prefix, NewHandler(nil, nil))
 
-			r := httptest.NewRequest(http.MethodOptions, scenario.path, nil)
-			w := httptest.NewRecorder()
+			request := httptest.NewRequest(http.MethodOptions, test.path, nil)
+			recorder := httptest.NewRecorder()
 
-			handler.ServeHTTP(w, r)
+			apiHandler.ServeHTTP(recorder, request)
 
-			if got := w.Code; got != http.StatusNoContent {
-				t.Fatalf(`Unexpected status code, got %d instead of %d`, got, http.StatusNoContent)
+			if got := recorder.Code; got != http.StatusNoContent {
+				t.Errorf(`Unexpected status code: got %d, want %d`, got, http.StatusNoContent)
 			}
 		})
 	}
@@ -422,7 +420,7 @@ func TestBasicAuthIsRejectedWhenLocalAuthDisabled(t *testing.T) {
 
 	parsedOptions, err := config.NewConfigParser().ParseEnvironmentVariables()
 	if err != nil {
-		t.Fatalf("Unable to configure test options: %v", err)
+		t.Fatalf(`Unable to configure test options: %v`, err)
 	}
 
 	previousOptions := config.Opts
@@ -431,15 +429,15 @@ func TestBasicAuthIsRejectedWhenLocalAuthDisabled(t *testing.T) {
 		config.Opts = previousOptions
 	})
 
-	handler := NewHandler(nil, nil)
+	apiHandler := NewHandler(nil, nil)
 
-	r := httptest.NewRequest(http.MethodGet, "/v1/me", nil)
-	r.SetBasicAuth("admin", "password")
-	w := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodGet, "/v1/me", nil)
+	request.SetBasicAuth("admin", "password")
+	recorder := httptest.NewRecorder()
 
-	handler.ServeHTTP(w, r)
+	apiHandler.ServeHTTP(recorder, request)
 
-	if got := w.Code; got != http.StatusUnauthorized {
-		t.Fatalf(`Unexpected status code, got %d instead of %d`, got, http.StatusUnauthorized)
+	if got := recorder.Code; got != http.StatusUnauthorized {
+		t.Errorf(`Unexpected status code: got %d, want %d`, got, http.StatusUnauthorized)
 	}
 }

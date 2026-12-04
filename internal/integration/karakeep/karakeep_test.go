@@ -50,8 +50,8 @@ func TestSaveURL(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(tt.serverResponse))
-			defer server.Close()
+			server := httptest.NewTestServer(t, http.HandlerFunc(tt.serverResponse))
+			server.Start()
 
 			err := NewClient("test-api-key", server.URL, "").SaveURL("https://example.com/article")
 

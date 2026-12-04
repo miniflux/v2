@@ -21,7 +21,7 @@ func TestAPIKeysEndpoint(t *testing.T) {
 	}
 
 	if len(apiKeys) != 0 {
-		t.Fatalf(`Expected no API keys, got %d`, len(apiKeys))
+		t.Errorf(`Expected no API keys, got %d`, len(apiKeys))
 	}
 
 	// Create an API key for the user.
@@ -30,21 +30,21 @@ func TestAPIKeysEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 	if apiKey.ID == 0 {
-		t.Fatalf(`Invalid API key ID, got "%v"`, apiKey.ID)
+		t.Errorf(`Unexpected API key ID: got %d, want nonzero`, apiKey.ID)
 	}
 	if apiKey.UserID != regularTestUser.ID {
-		t.Fatalf(`Invalid user ID for API key, got "%v" instead of "%v"`, apiKey.UserID, regularTestUser.ID)
+		t.Errorf(`Unexpected API key user ID: got %d, want %d`, apiKey.UserID, regularTestUser.ID)
 	}
 	if apiKey.Token == "" {
-		t.Fatalf(`Invalid API key token, got "%v"`, apiKey.Token)
+		t.Fatal(`Expected an API key token, got none`)
 	}
 	if apiKey.Description != "Test API Key" {
-		t.Fatalf(`Invalid API key description, got "%v" instead of "Test API Key"`, apiKey.Description)
+		t.Errorf(`Unexpected API key description: got %q, want %q`, apiKey.Description, "Test API Key")
 	}
 
 	// Create a duplicate API key with the same description.
 	if _, err := regularUserClient.CreateAPIKey("Test API Key"); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Creating a duplicate API key with the same description should raise an error, got %v`, err)
+		t.Errorf(`Creating a duplicate API key: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 
 	// Fetch the API keys again.
@@ -53,19 +53,19 @@ func TestAPIKeysEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(apiKeys) != 1 {
-		t.Fatalf(`Expected 1 API key, got %d`, len(apiKeys))
+		t.Fatalf(`Unexpected number of API keys: got %d, want 1`, len(apiKeys))
 	}
 	if apiKeys[0].ID != apiKey.ID {
-		t.Fatalf(`Invalid API key ID, got "%v" instead of "%v"`, apiKeys[0].ID, apiKey.ID)
+		t.Errorf(`Unexpected API key ID: got %d, want %d`, apiKeys[0].ID, apiKey.ID)
 	}
 	if apiKeys[0].UserID != regularTestUser.ID {
-		t.Fatalf(`Invalid user ID for API key, got "%v" instead of "%v"`, apiKeys[0].UserID, regularTestUser.ID)
+		t.Errorf(`Unexpected API key user ID: got %d, want %d`, apiKeys[0].UserID, regularTestUser.ID)
 	}
 	if apiKeys[0].Token != "" {
-		t.Fatalf(`Listing API keys should not return their token, got "%v"`, apiKeys[0].Token)
+		t.Errorf(`Unexpected API key token in the list: got %q, want ""`, apiKeys[0].Token)
 	}
 	if apiKeys[0].Description != "Test API Key" {
-		t.Fatalf(`Invalid API key description, got "%v" instead of "Test API Key"`, apiKeys[0].Description)
+		t.Errorf(`Unexpected API key description: got %q, want %q`, apiKeys[0].Description, "Test API Key")
 	}
 
 	// Create a new client using the API key.
@@ -79,7 +79,7 @@ func TestAPIKeysEndpoint(t *testing.T) {
 
 	// Verify the user matches the regular test user.
 	if user.ID != regularTestUser.ID {
-		t.Fatalf(`Expected user ID %d, got %d`, regularTestUser.ID, user.ID)
+		t.Errorf(`Unexpected user ID: got %d, want %d`, user.ID, regularTestUser.ID)
 	}
 
 	// Delete the API key.
@@ -93,17 +93,17 @@ func TestAPIKeysEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(apiKeys) != 0 {
-		t.Fatalf(`Expected no API keys after deletion, got %d`, len(apiKeys))
+		t.Errorf(`Expected no API keys after deletion, got %d`, len(apiKeys))
 	}
 
 	// Try to delete the API key again, it should return an error.
 	err = regularUserClient.DeleteAPIKey(apiKey.ID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Deleting a non-existent API key should raise a "not found" error, got %v`, err)
+		t.Errorf(`Deleting a deleted API key: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 
 	// Try to create an API key with an empty description.
 	if _, err := regularUserClient.CreateAPIKey(""); !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Creating an API key with an empty description should raise an error, got %v`, err)
+		t.Errorf(`Creating an API key with an empty description: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }

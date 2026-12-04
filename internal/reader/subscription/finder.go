@@ -103,9 +103,7 @@ func (f *subscriptionFinder) FindSubscriptions(websiteURL, rssBridgeURL string, 
 		slog.String("content_type", responseHandler.ContentType()),
 	)
 
-	if subscriptions, localizedError := f.findSubscriptionsFromWebPage(baseURL, doc); localizedError != nil {
-		return nil, localizedError
-	} else if len(subscriptions) > 0 {
+	if subscriptions := f.findSubscriptionsFromWebPage(baseURL, doc); len(subscriptions) > 0 {
 		slog.Debug("Subscriptions found from web page", slog.String("website_url", websiteURL), slog.Any("subscriptions", subscriptions))
 		return subscriptions, nil
 	}
@@ -123,9 +121,7 @@ func (f *subscriptionFinder) FindSubscriptions(websiteURL, rssBridgeURL string, 
 
 	// Step 7) Check if the website has a known feed URL.
 	slog.Debug("Try to detect feeds from well-known URLs", slog.String("website_url", websiteURL))
-	if subscriptions, localizedError := f.findSubscriptionsFromWellKnownURLs(websiteURL); localizedError != nil {
-		return nil, localizedError
-	} else if len(subscriptions) > 0 {
+	if subscriptions := f.findSubscriptionsFromWellKnownURLs(websiteURL); len(subscriptions) > 0 {
 		slog.Debug("Subscriptions found with well-known URLs", slog.String("website_url", websiteURL), slog.Any("subscriptions", subscriptions))
 		return subscriptions, nil
 	}
@@ -133,7 +129,7 @@ func (f *subscriptionFinder) FindSubscriptions(websiteURL, rssBridgeURL string, 
 	return nil, nil
 }
 
-func (f *subscriptionFinder) findSubscriptionsFromWebPage(websiteURL string, doc *goquery.Document) (Subscriptions, *locale.LocalizedErrorWrapper) {
+func (f *subscriptionFinder) findSubscriptionsFromWebPage(websiteURL string, doc *goquery.Document) Subscriptions {
 	var subscriptions Subscriptions
 	// There are 4 possible feed formats
 	subscriptionURLs := make(map[string]bool, 4)
@@ -189,10 +185,10 @@ func (f *subscriptionFinder) findSubscriptionsFromWebPage(websiteURL string, doc
 		})
 	})
 
-	return subscriptions, nil
+	return subscriptions
 }
 
-func (f *subscriptionFinder) findSubscriptionsFromWellKnownURLs(websiteURL string) (Subscriptions, *locale.LocalizedErrorWrapper) {
+func (f *subscriptionFinder) findSubscriptionsFromWellKnownURLs(websiteURL string) Subscriptions {
 	type pair struct{ path, format string }
 	knownURLs := []pair{
 		{"atom.xml", parser.FormatAtom},
@@ -260,7 +256,7 @@ func (f *subscriptionFinder) findSubscriptionsFromWellKnownURLs(websiteURL strin
 		}
 	}
 
-	return subscriptions, nil
+	return subscriptions
 }
 
 func (f *subscriptionFinder) findSubscriptionsFromRSSBridge(websiteURL, rssBridgeURL string, rssBridgeToken string) (Subscriptions, *locale.LocalizedErrorWrapper) {

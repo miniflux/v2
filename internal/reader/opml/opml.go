@@ -80,6 +80,11 @@ func (o *opmlOutline) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error
 		return err
 	}
 
+	o.Title = strings.TrimSpace(o.Title)
+	o.Text = strings.TrimSpace(o.Text)
+	o.FeedURL = strings.TrimSpace(o.FeedURL)
+	o.SiteURL = strings.TrimSpace(o.SiteURL)
+
 	for _, attr := range start.Attr {
 		if attr.Name.Space == minifluxOPMLNamespace {
 			if err := o.setMinifluxAttribute(attr.Name.Local, attr.Value); err != nil {
@@ -173,7 +178,7 @@ func (o *opmlOutline) setMinifluxAttribute(name, value string) error {
 func setMinifluxBoolAttribute(name, value string, target *bool) error {
 	parsedValue, err := strconv.ParseBool(value)
 	if err != nil {
-		return fmt.Errorf("opml: invalid miniflux attribute %q: %w", name, err)
+		return fmt.Errorf("invalid miniflux attribute %q: %w", name, err)
 	}
 
 	*target = parsedValue

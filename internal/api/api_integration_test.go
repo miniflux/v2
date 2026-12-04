@@ -30,31 +30,31 @@ func TestVersionEndpoint(t *testing.T) {
 	}
 
 	if version.Version == "" {
-		t.Fatal(`Version should not be empty`)
+		t.Errorf(`Unexpected version: got %q, want nonempty`, version.Version)
 	}
 
 	if version.Commit == "" {
-		t.Fatal(`Commit should not be empty`)
+		t.Errorf(`Unexpected commit: got %q, want nonempty`, version.Commit)
 	}
 
 	if version.BuildDate == "" {
-		t.Fatal(`Build date should not be empty`)
+		t.Errorf(`Unexpected build date: got %q, want nonempty`, version.BuildDate)
 	}
 
 	if version.GoVersion == "" {
-		t.Fatal(`Go version should not be empty`)
+		t.Errorf(`Unexpected Go version: got %q, want nonempty`, version.GoVersion)
 	}
 
 	if version.Compiler == "" {
-		t.Fatal(`Compiler should not be empty`)
+		t.Errorf(`Unexpected compiler: got %q, want nonempty`, version.Compiler)
 	}
 
 	if version.Arch == "" {
-		t.Fatal(`Arch should not be empty`)
+		t.Errorf(`Unexpected architecture: got %q, want nonempty`, version.Arch)
 	}
 
 	if version.OS == "" {
-		t.Fatal(`OS should not be empty`)
+		t.Errorf(`Unexpected OS: got %q, want nonempty`, version.OS)
 	}
 }
 
@@ -64,6 +64,6 @@ func TestInvalidCredentials(t *testing.T) {
 	client := miniflux.NewClient(servertest.Require(t).URL, "invalid", "invalid")
 	_, err := client.Users()
 	if !errors.Is(err, miniflux.ErrNotAuthorized) {
-		t.Fatalf(`Using bad credentials should raise a "not authorized" error, got %v`, err)
+		t.Errorf(`Listing users with invalid credentials: got error %v, want %v`, err, miniflux.ErrNotAuthorized)
 	}
 }

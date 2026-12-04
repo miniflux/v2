@@ -23,15 +23,15 @@ func TestDiscoverSubscriptionsEndpoint(t *testing.T) {
 	}
 
 	if len(subscriptions) == 0 {
-		t.Fatalf(`Invalid number of subscriptions, got %d`, len(subscriptions))
+		t.Fatal(`Expected subscriptions, got none`)
 	}
 
 	if subscriptions[0].Title != servertest.SubscriptionTitle {
-		t.Fatalf(`Invalid title, got %q`, subscriptions[0].Title)
+		t.Errorf(`Unexpected subscription title: got %q, want %q`, subscriptions[0].Title, servertest.SubscriptionTitle)
 	}
 
 	if subscriptions[0].URL != fixture.FeedURL {
-		t.Fatalf(`Invalid URL, got %q`, subscriptions[0].URL)
+		t.Errorf(`Unexpected subscription URL: got %q, want %q`, subscriptions[0].URL, fixture.FeedURL)
 	}
 }
 
@@ -41,7 +41,7 @@ func TestDiscoverSubscriptionsWithInvalidURL(t *testing.T) {
 	client := newAdminClient(t)
 	_, err := client.Discover("invalid_url")
 	if !errors.Is(err, miniflux.ErrBadRequest) {
-		t.Fatalf(`Discovering subscriptions with an invalid URL should raise an error, got %v`, err)
+		t.Errorf(`Discovering an invalid URL: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
@@ -50,6 +50,6 @@ func TestDiscoverSubscriptionsWithNoSubscription(t *testing.T) {
 
 	client := newAdminClient(t)
 	if _, err := client.Discover(servertest.Require(t).URL); !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Discovering subscriptions with no subscription should raise a "not found" error, got %v`, err)
+		t.Errorf(`Discovering a website without feeds: got error %v, want %v`, err, miniflux.ErrNotFound)
 	}
 }
