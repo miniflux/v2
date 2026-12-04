@@ -147,6 +147,7 @@
     "error.local_auth_disabled": "Локальная аутентификация отключена. Пароли изменить нельзя.",
     "error.network_operation": "Miniflux не может открыть сайт из-за ошибки сети: %v.",
     "error.network_timeout": "Этот сайт слишком медленный и время ожидания запроса истекло: %v",
+    "error.opml_feeds_skipped": "Не удалось импортировать некоторые подписки:",
     "error.password_min_length": "Вы должны использовать минимум 6 символов.",
     "error.proxy_url_not_empty": "URL прокси не может быть пустым.",
     "error.settings_block_rule_fieldname_invalid": "Недопустимое правило блокировки: у правила #%d отсутствует корректное имя поля (Возможные варианты: %s)",

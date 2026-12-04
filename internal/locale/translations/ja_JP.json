@@ -141,6 +141,7 @@
     "error.local_auth_disabled": "ローカル認証は無効になっています。パスワードは変更できません。",
     "error.network_operation": "Miniflux はネットワークエラーのためこのウェブサイトに到達できません: %v.",
     "error.network_timeout": "このウェブサイトは応答が遅すぎるためタイムアウトしました: %v",
+    "error.opml_feeds_skipped": "一部のフィードをインポートできませんでした:",
     "error.password_min_length": "パスワードは6文字以上である必要があります。",
     "error.proxy_url_not_empty": "プロキシURLを空にすることはできません。",
     "error.settings_block_rule_fieldname_invalid": "ブロックルールが無効です: ルール #%d に有効なフィールド名がありません (オプション: %s)",

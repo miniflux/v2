@@ -144,6 +144,7 @@
     "error.local_auth_disabled": "L'authentification locale est désactivée. Les mots de passe ne peuvent pas être modifiés.",
     "error.network_operation": "Miniflux n'est pas en mesure de se connecter à ce site web à cause d'un problème réseau : %v.",
     "error.network_timeout": "Ce site web est trop lent à répondre : %v.",
+    "error.opml_feeds_skipped": "Certains flux n'ont pas pu être importés :",
     "error.password_min_length": "Vous devez utiliser au moins 6 caractères pour le mot de passe.",
     "error.proxy_url_not_empty": "L'URL du proxy ne peut pas être vide.",
     "error.settings_block_rule_fieldname_invalid": "Règle de blocage invalide : la règle n°%d ne contient pas un nom de champ valide (Options : %s)",

@@ -144,6 +144,7 @@
     "error.local_auth_disabled": "Die lokale Authentifizierung ist deaktiviert. Passwörter können nicht geändert werden.",
     "error.network_operation": "Miniflux kann die Webseite aufgrund eines Netzwerk-Fehlers nicht erreichen: %v",
     "error.network_timeout": "Die Webseite ist zu langsam und die Anfrage ist abgelaufen: %v.",
+    "error.opml_feeds_skipped": "Einige Abonnements konnten nicht importiert werden:",
     "error.password_min_length": "Wenigstens 6 Zeichen müssen genutzt werden.",
     "error.proxy_url_not_empty": "Die Proxy-URL darf nicht leer sein.",
     "error.settings_block_rule_fieldname_invalid": "Ungültige Blockierregel: Regel #%d hat keinen gültigen Feldnamen (Optionen: %s)",

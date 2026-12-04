@@ -147,6 +147,7 @@
     "error.local_auth_disabled": "Локальну автентифікацію вимкнено. Паролі не можна змінювати.",
     "error.network_operation": "Miniflux не може отримати доступ до цього сайту через помилку мережі: %v.",
     "error.network_timeout": "Цей сайт занадто повільний і запит перевищив час очікування: %v",
+    "error.opml_feeds_skipped": "Не вдалося імпортувати деякі стрічки:",
     "error.password_min_length": "Пароль має складати щонайменше 6 символів.",
     "error.proxy_url_not_empty": "Proxy URL не може бути порожнім.",
     "error.settings_block_rule_fieldname_invalid": "Недійсне правило блокування: у правилі #%d відсутнє коректне ім’я поля (Опції: %s)",

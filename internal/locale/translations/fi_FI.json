@@ -144,6 +144,7 @@
     "error.local_auth_disabled": "Paikallinen todennus on poistettu käytöstä. Salasanoja ei voi vaihtaa.",
     "error.network_operation": "Miniflux ei tavoita tätä sivustoa verkkovirheen vuoksi: %v.",
     "error.network_timeout": "Tämä sivusto on liian hidas ja pyyntö aikakatkaistiin: %v",
+    "error.opml_feeds_skipped": "Joitakin syötteitä ei voitu tuoda:",
     "error.password_min_length": "Salasanassa on oltava vähintään 6 merkkiä.",
     "error.proxy_url_not_empty": "Välityspalvelimen URL ei voi olla tyhjä.",
     "error.settings_block_rule_fieldname_invalid": "Virheellinen estosääntö: säännöltä #%d puuttuu kelvollinen kentän nimi (vaihtoehdot: %s)",

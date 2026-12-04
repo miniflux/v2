@@ -144,6 +144,7 @@
     "error.local_auth_disabled": "L'autenticazione locale è disattivata. Non è possibile modificare le password.",
     "error.network_operation": "Miniflux non riesce a raggiungere questo sito web a causa di un errore di rete: %v.",
     "error.network_timeout": "Questo sito web è troppo lento e la richiesta è scaduta: %v",
+    "error.opml_feeds_skipped": "Non è stato possibile importare alcuni feed:",
     "error.password_min_length": "La password deve contenere almeno 6 caratteri.",
     "error.proxy_url_not_empty": "L'URL del proxy non può essere vuoto.",
     "error.settings_block_rule_fieldname_invalid": "Regola di blocco non valida: la regola #%d non ha un nome di campo valido (opzioni: %s)",

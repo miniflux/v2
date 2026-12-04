@@ -141,6 +141,7 @@
     "error.local_auth_disabled": "本地身份验证已禁用。无法更改密码。",
     "error.network_operation": "由于网络错误，Miniflux 无法访问此网站：%v。",
     "error.network_timeout": "该网站响应过慢，请求已超时：%v",
+    "error.opml_feeds_skipped": "部分订阅源无法导入：",
     "error.password_min_length": "密码长度至少为 6 个字符。",
     "error.proxy_url_not_empty": "代理 URL 不能为空。",
     "error.settings_block_rule_fieldname_invalid": "无效的阻止规则：规则 #%d 缺少合法的字段名(可选：%s)",

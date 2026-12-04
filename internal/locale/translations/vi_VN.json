@@ -143,6 +143,7 @@
     "error.local_auth_disabled": "Xác thực cục bộ đã bị tắt. Không thể đổi mật khẩu.",
     "error.network_operation": "Miniflux không thể kết nối tới trang web này do lỗi mạng: %v.",
     "error.network_timeout": "Trang web này phản hồi quá chậm và yêu cầu đã hết thời gian chờ: %v",
+    "error.opml_feeds_skipped": "Không thể nhập một số nguồn tin:",
     "error.password_min_length": "Mật khẩu phải có ít nhất 6 ký tự.",
     "error.proxy_url_not_empty": "URL proxy không được để trống.",
     "error.settings_block_rule_fieldname_invalid": "Quy tắc chặn không hợp lệ: quy tắc #%d thiếu tên trường hợp lệ (Các lựa chọn: %s)",

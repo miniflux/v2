@@ -11,6 +11,16 @@
 {{ if .errorMessage }}
     <div role="alert" class="alert alert-error">{{ .errorMessage }}</div>
 {{ end }}
+{{ if .skippedFeeds }}
+    <div role="alert" class="alert alert-error">
+        <p>{{ t "error.opml_feeds_skipped" }}</p>
+        <ul>
+        {{ range .skippedFeeds }}
+            <li>{{ .FeedURL }}: {{ .Reason }}</li>
+        {{ end }}
+        </ul>
+    </div>
+{{ end }}
 
 <form action="{{ routePath "/upload" }}" method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="{{ .csrf }}">

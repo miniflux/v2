@@ -46,6 +46,11 @@ func ValidateFeedCreation(store *storage.Storage, userID int64, request *model.F
 		return locale.NewLocalizedError("error.feed_category_not_found")
 	}
 
+	return ValidateFeedSettings(request)
+}
+
+// ValidateFeedSettings validates the feed creation settings that do not depend on stored data.
+func ValidateFeedSettings(request *model.FeedCreationRequest) *locale.LocalizedError {
 	if !IsValidRegex(request.BlocklistRules) {
 		return locale.NewLocalizedError("error.feed_invalid_blocklist_rule")
 	}

@@ -147,6 +147,7 @@
     "error.local_auth_disabled": "Uwierzytelnianie lokalne jest wyłączone. Haseł nie można zmieniać.",
     "error.network_operation": "Miniflux nie może połączyć się z tą witryną z powodu błędu sieci: %v.",
     "error.network_timeout": "Ta witryna internetowa jest zbyt wolna i upłynął limit czasu żądania: %v",
+    "error.opml_feeds_skipped": "Nie udało się zaimportować niektórych kanałów:",
     "error.password_min_length": "Musisz użyć co najmniej 6 znaków.",
     "error.proxy_url_not_empty": "Adres URL serwera proxy nie może być pusty.",
     "error.settings_block_rule_fieldname_invalid": "Nieprawidłowa reguła blokowania: w regule #%d brakuje prawidłowej nazwy pola (opcje: %s)",
