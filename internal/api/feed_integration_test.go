@@ -392,6 +392,10 @@ func TestDeleteFeedEndpoint(t *testing.T) {
 	if err := regularUserClient.DeleteFeed(feedID); err != nil {
 		t.Fatal(err)
 	}
+
+	if _, err := regularUserClient.Feed(feedID); !errors.Is(err, miniflux.ErrNotFound) {
+		t.Fatalf(`Fetching a deleted feed should raise a "not found" error, got %v`, err)
+	}
 }
 
 func TestRefreshAllFeedsEndpoint(t *testing.T) {

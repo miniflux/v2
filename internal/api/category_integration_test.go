@@ -5,6 +5,7 @@ package api_test
 
 import (
 	"errors"
+	"slices"
 	"testing"
 
 	miniflux "miniflux.app/v2/client"
@@ -82,16 +83,18 @@ func TestCreateCategoryWithOptions(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, category := range categories {
-		if category.ID == newCategory.ID {
-			if category.Title != newCategory.Title {
-				t.Errorf(`Invalid title, got %q instead of %q`, category.Title, newCategory.Title)
-			}
-			if category.HideGlobally != true {
-				t.Errorf(`Invalid hide globally value, got "%v"`, category.HideGlobally)
-			}
-			break
-		}
+	index := slices.IndexFunc(categories, func(category *miniflux.Category) bool {
+		return category.ID == newCategory.ID
+	})
+	if index == -1 {
+		t.Fatalf(`The new category %d is missing from the list of categories`, newCategory.ID)
+	}
+
+	if categories[index].Title != newCategory.Title {
+		t.Errorf(`Invalid title, got %q instead of %q`, categories[index].Title, newCategory.Title)
+	}
+	if !categories[index].HideGlobally {
+		t.Errorf(`Invalid hide globally value, got "%v"`, categories[index].HideGlobally)
 	}
 }
 
@@ -222,6 +225,17 @@ func TestDeleteCategoryEndpoint(t *testing.T) {
 	if err := regularUserClient.DeleteCategory(category.ID); err != nil {
 		t.Fatal(err)
 	}
+
+	categories, err := regularUserClient.Categories()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, remainingCategory := range categories {
+		if remainingCategory.ID == category.ID {
+			t.Fatalf(`The category %d should be deleted`, category.ID)
+		}
+	}
 }
 
 func TestCannotDeleteInexistingCategory(t *testing.T) {
@@ -247,7 +261,7 @@ func TestCannotDeleteCategoryOfAnotherUser(t *testing.T) {
 
 	err = adminClient.DeleteCategory(category.ID)
 	if !errors.Is(err, miniflux.ErrNotFound) {
-		t.Fatalf(`Regular users should not be able to delete categories of other users, got %v`, err)
+		t.Fatalf(`Admins should not be able to delete categories of other users, got %v`, err)
 	}
 }
 
@@ -267,7 +281,7 @@ func TestGetCategoriesEndpoint(t *testing.T) {
 	}
 
 	if len(categories) != 2 {
-		t.Fatalf(`Invalid number of categories, got %d instead of %d`, len(categories), 1)
+		t.Fatalf(`Invalid number of categories, got %d instead of %d`, len(categories), 2)
 	}
 
 	if categories[0].UserID != regularTestUser.ID {
@@ -287,15 +301,15 @@ func TestGetCategoriesEndpoint(t *testing.T) {
 	}
 
 	if categories[1].ID != category.ID {
-		t.Fatalf(`Invalid categoryID, got %d`, categories[0].ID)
+		t.Fatalf(`Invalid categoryID, got %d`, categories[1].ID)
 	}
 
 	if categories[1].UserID != regularTestUser.ID {
-		t.Fatalf(`Invalid userID, got %d`, categories[0].UserID)
+		t.Fatalf(`Invalid userID, got %d`, categories[1].UserID)
 	}
 
 	if categories[1].Title != "My category" {
-		t.Fatalf(`Invalid title, got %q instead of %q`, categories[0].Title, "My category")
+		t.Fatalf(`Invalid title, got %q instead of %q`, categories[1].Title, "My category")
 	}
 
 	if categories[1].FeedCount != nil {
@@ -312,7 +326,7 @@ func TestGetCategoriesEndpoint(t *testing.T) {
 	}
 
 	if len(categories) != 2 {
-		t.Fatalf(`Invalid number of categories, got %d instead of %d`, len(categories), 1)
+		t.Fatalf(`Invalid number of categories, got %d instead of %d`, len(categories), 2)
 	}
 
 	if categories[1].FeedCount == nil {

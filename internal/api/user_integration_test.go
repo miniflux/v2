@@ -5,6 +5,7 @@ package api_test
 
 import (
 	"errors"
+	"slices"
 	"testing"
 
 	miniflux "miniflux.app/v2/client"
@@ -34,56 +35,56 @@ func TestGetUsersEndpointAsAdmin(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(users) == 0 {
-		t.Fatal(`Users should not be empty`)
+	index := slices.IndexFunc(users, func(user miniflux.User) bool {
+		return user.Username == adminUsername
+	})
+	if index == -1 {
+		t.Fatal(`The admin user is missing from the list of users`)
+	}
+	adminUser := users[index]
+
+	if adminUser.ID == 0 {
+		t.Fatalf(`Invalid userID, got "%v"`, adminUser.ID)
 	}
 
-	if users[0].ID == 0 {
-		t.Fatalf(`Invalid userID, got "%v"`, users[0].ID)
+	if adminUser.Password != "" {
+		t.Fatalf(`Invalid password, got "%v"`, adminUser.Password)
 	}
 
-	if users[0].Username != adminUsername {
-		t.Fatalf(`Invalid username, got "%v" instead of "%v"`, users[0].Username, adminUsername)
+	if adminUser.Language != "en_US" {
+		t.Fatalf(`Invalid language, got "%v"`, adminUser.Language)
 	}
 
-	if users[0].Password != "" {
-		t.Fatalf(`Invalid password, got "%v"`, users[0].Password)
+	if adminUser.Theme != "light_serif" {
+		t.Fatalf(`Invalid theme, got "%v"`, adminUser.Theme)
 	}
 
-	if users[0].Language != "en_US" {
-		t.Fatalf(`Invalid language, got "%v"`, users[0].Language)
+	if adminUser.Timezone != "UTC" {
+		t.Fatalf(`Invalid timezone, got "%v"`, adminUser.Timezone)
 	}
 
-	if users[0].Theme != "light_serif" {
-		t.Fatalf(`Invalid theme, got "%v"`, users[0].Theme)
+	if !adminUser.IsAdmin {
+		t.Fatalf(`Invalid role, got "%v"`, adminUser.IsAdmin)
 	}
 
-	if users[0].Timezone != "UTC" {
-		t.Fatalf(`Invalid timezone, got "%v"`, users[0].Timezone)
+	if adminUser.EntriesPerPage != 100 {
+		t.Fatalf(`Invalid entries per page, got "%v"`, adminUser.EntriesPerPage)
 	}
 
-	if !users[0].IsAdmin {
-		t.Fatalf(`Invalid role, got "%v"`, users[0].IsAdmin)
+	if adminUser.DisplayMode != "standalone" {
+		t.Fatalf(`Invalid web app display mode, got "%v"`, adminUser.DisplayMode)
 	}
 
-	if users[0].EntriesPerPage != 100 {
-		t.Fatalf(`Invalid entries per page, got "%v"`, users[0].EntriesPerPage)
+	if adminUser.GestureNav != "tap" {
+		t.Fatalf(`Invalid gesture navigation, got "%v"`, adminUser.GestureNav)
 	}
 
-	if users[0].DisplayMode != "standalone" {
-		t.Fatalf(`Invalid web app display mode, got "%v"`, users[0].DisplayMode)
+	if adminUser.DefaultReadingSpeed != 265 {
+		t.Fatalf(`Invalid default reading speed, got "%v"`, adminUser.DefaultReadingSpeed)
 	}
 
-	if users[0].GestureNav != "tap" {
-		t.Fatalf(`Invalid gesture navigation, got "%v"`, users[0].GestureNav)
-	}
-
-	if users[0].DefaultReadingSpeed != 265 {
-		t.Fatalf(`Invalid default reading speed, got "%v"`, users[0].DefaultReadingSpeed)
-	}
-
-	if users[0].CJKReadingSpeed != 500 {
-		t.Fatalf(`Invalid cjk reading speed, got "%v"`, users[0].CJKReadingSpeed)
+	if adminUser.CJKReadingSpeed != 500 {
+		t.Fatalf(`Invalid cjk reading speed, got "%v"`, adminUser.CJKReadingSpeed)
 	}
 }
 
@@ -157,8 +158,8 @@ func TestCreateUserEndpointAsAdmin(t *testing.T) {
 func TestCreateUserEndpointAsRegularUser(t *testing.T) {
 	t.Parallel()
 
-	regularUserClient, regularTestUser := newRegularUser(t)
-	_, err := regularUserClient.CreateUser(regularTestUser.Username, regularUserPassword, false)
+	regularUserClient, _ := newRegularUser(t)
+	_, err := regularUserClient.CreateUser(randomUsername(), regularUserPassword, false)
 	if !errors.Is(err, miniflux.ErrForbidden) {
 		t.Fatalf(`Regular users should not have access to the create user endpoint, got %v`, err)
 	}
