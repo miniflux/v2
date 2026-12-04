@@ -37,7 +37,7 @@ func TestRenderConcurrency(t *testing.T) {
 	var mu sync.Mutex
 	mismatches := make(map[string]int)
 
-	for i := 0; i < iterations; i++ {
+	for i := range iterations {
 		language := languages[i%len(languages)]
 		wg.Add(1)
 		go func(language string) {

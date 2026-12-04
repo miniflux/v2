@@ -4,6 +4,7 @@
 package fever_test
 
 import (
+	"maps"
 	"net/url"
 	"strings"
 	"testing"
@@ -48,9 +49,7 @@ func TestUsersCannotReadOtherUsersData(t *testing.T) {
 	for _, scenario := range itemScenarios {
 		t.Run(scenario.name, func(t *testing.T) {
 			query := selector("items")
-			for key, values := range scenario.params {
-				query[key] = values
-			}
+			maps.Copy(query, scenario.params)
 
 			var result itemsResult
 			intruder.fever.getJSON(t, query, &result)

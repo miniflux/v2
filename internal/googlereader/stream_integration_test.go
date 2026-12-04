@@ -5,6 +5,7 @@ package googlereader_test
 
 import (
 	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
 	"reflect"
@@ -141,9 +142,7 @@ func TestStreamItemIDsRejectsInvalidStreams(t *testing.T) {
 	for _, scenario := range scenarios {
 		t.Run(scenario.name, func(t *testing.T) {
 			query := url.Values{"output": {"json"}}
-			for key, list := range scenario.query {
-				query[key] = list
-			}
+			maps.Copy(query, scenario.query)
 
 			status, body := user.reader.get(t, "/reader/api/0/stream/items/ids", query)
 			requireStatus(t, status, body, http.StatusBadRequest)
@@ -199,8 +198,7 @@ func TestStreamItemContentsEndpoint(t *testing.T) {
 
 	// The items are sorted newest first.
 	expected := make([]itemResult, 0, len(entries))
-	for index := len(entries) - 1; index >= 0; index-- {
-		entry := entries[index]
+	for index, entry := range slices.Backward(entries) {
 		expected = append(expected, itemResult{
 			ID:         longItemID(entry.ID),
 			Title:      entry.Title,
