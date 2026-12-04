@@ -106,7 +106,7 @@ func (h *Handler) Import(userID int64, data io.Reader) (*ImportResult, error) {
 		}
 		applySubscriptionSettings(feed, subscription)
 		if err := h.store.CreateFeed(feed); err != nil {
-			return nil, fmt.Errorf(`opml: unable to create this feed: %q`, subscription.FeedURL)
+			return nil, fmt.Errorf(`opml: unable to create this feed %q: %w`, subscription.FeedURL, err)
 		}
 		result.Created++
 	}
@@ -134,7 +134,7 @@ func (h *Handler) resolveCategory(userID int64, categoryName string) (*model.Cat
 	if category == nil {
 		category, err = h.store.CreateCategory(userID, &model.CategoryCreationRequest{Title: categoryName})
 		if err != nil {
-			return nil, fmt.Errorf(`opml: unable to create this category: %q`, categoryName)
+			return nil, fmt.Errorf(`opml: unable to create this category %q: %w`, categoryName, err)
 		}
 	}
 

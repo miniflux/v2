@@ -5,6 +5,7 @@ package opml // import "miniflux.app/v2/internal/reader/opml"
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 )
 
@@ -379,5 +380,31 @@ func TestParseOpmlWithMinifluxSettings(t *testing.T) {
 
 	if subscriptions[0] != expected {
 		t.Errorf("Subscription is different:\ngot:  %+v\nwant: %+v", subscriptions[0], expected)
+	}
+}
+
+func TestParseInvalidDocument(t *testing.T) {
+	tests := []struct {
+		name        string
+		data        string
+		wantMessage string
+	}{
+		{name: "empty document", data: "", wantMessage: "opml: invalid document: no opml element found"},
+		{name: "plain text", data: "not xml", wantMessage: "opml: invalid document: no opml element found"},
+		{name: "malformed XML", data: `<opml version="2.0"><body><outline xmlUrl="https://example.org/feed.xml"`},
+		{name: "wrong root element", data: `<rss version="2.0"><channel></channel></rss>`},
+		{name: "invalid miniflux attribute", data: `<opml version="2.0" xmlns:miniflux="https://miniflux.app/opml"><body><outline xmlUrl="https://example.org/feed.xml" miniflux:crawler="maybe"/></body></opml>`},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := parse(bytes.NewBufferString(tc.data))
+			if !errors.Is(err, ErrInvalidDocument) {
+				t.Fatalf("expected ErrInvalidDocument, got %v", err)
+			}
+			if tc.wantMessage != "" && err.Error() != tc.wantMessage {
+				t.Fatalf("expected error message %q, got %q", tc.wantMessage, err.Error())
+			}
+		})
 	}
 }

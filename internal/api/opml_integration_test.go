@@ -6,12 +6,14 @@ package api_test
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"slices"
 	"strings"
 	"testing"
 
+	miniflux "miniflux.app/v2/client"
 	"miniflux.app/v2/internal/http/server/servertest"
 )
 
@@ -132,5 +134,18 @@ func TestImportEndpointSkipsInvalidFeeds(t *testing.T) {
 
 	if slices.Contains(categoryTitles, "Invalid Category") {
 		t.Fatalf(`A category was created for skipped feeds only, got %v`, categoryTitles)
+	}
+}
+
+func TestImportEndpointRejectsInvalidDocuments(t *testing.T) {
+	t.Parallel()
+
+	regularUserClient, _ := newRegularUser(t)
+
+	for _, data := range []string{"", "not xml", `<rss version="2.0"><channel></channel></rss>`} {
+		err := regularUserClient.Import(io.NopCloser(strings.NewReader(data)))
+		if !errors.Is(err, miniflux.ErrBadRequest) {
+			t.Fatalf(`Unexpected error for document %q, got %v instead of a bad request`, data, err)
+		}
 	}
 }
