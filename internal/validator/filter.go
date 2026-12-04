@@ -4,40 +4,30 @@
 package validator // import "miniflux.app/v2/internal/validator"
 
 import (
-	"slices"
 	"strings"
 
 	"miniflux.app/v2/internal/locale"
+	"miniflux.app/v2/internal/reader/filter"
 )
 
+// IsValidFilterRules validates block or keep filter rules the way the filter applies them.
 func IsValidFilterRules(filterEntryRules string, filterType string) *locale.LocalizedError {
-	// Valid Format: FieldName=RegEx\nFieldName=RegEx...
-	fieldNames := []string{"EntryTitle", "EntryURL", "EntryCommentsURL", "EntryContent", "EntryAuthor", "EntryTag", "EntryDate"}
-
-	rules := strings.Split(filterEntryRules, "\n")
-	for i, rule := range rules {
-		// Check if rule starts with a valid fieldName
-		idx := slices.IndexFunc(fieldNames, func(fieldName string) bool { return strings.HasPrefix(rule, fieldName) })
-		if idx == -1 {
-			return locale.NewLocalizedError("error.settings_"+filterType+"_rule_fieldname_invalid", i+1, "'"+strings.Join(fieldNames, "', '")+"'")
-		}
-		fieldName := fieldNames[idx]
-		fieldRegEx, _ := strings.CutPrefix(rule, fieldName)
-
-		// Check if regex begins with a =
-		if !strings.HasPrefix(fieldRegEx, "=") {
-			return locale.NewLocalizedError("error.settings_"+filterType+"_rule_separator_required", i+1)
-		}
-		fieldRegEx = strings.TrimPrefix(fieldRegEx, "=")
-
-		if fieldRegEx == "" {
-			return locale.NewLocalizedError("error.settings_"+filterType+"_rule_regex_required", i+1)
-		}
-
-		// Check if provided pattern is a valid RegEx
-		if !IsValidRegex(fieldRegEx) {
-			return locale.NewLocalizedError("error.settings_"+filterType+"_rule_invalid_regex", i+1)
-		}
+	ruleErrors := filter.ValidateRules(filterEntryRules)
+	if len(ruleErrors) == 0 {
+		return nil
 	}
-	return nil
+
+	ruleError := ruleErrors[0]
+	switch ruleError.Kind {
+	case filter.RuleErrMissingSeparator:
+		return locale.NewLocalizedError("error.settings_"+filterType+"_rule_separator_required", ruleError.Line)
+	case filter.RuleErrEmptyPattern:
+		return locale.NewLocalizedError("error.settings_"+filterType+"_rule_regex_required", ruleError.Line)
+	case filter.RuleErrInvalidRegex:
+		return locale.NewLocalizedError("error.settings_"+filterType+"_rule_invalid_regex", ruleError.Line)
+	case filter.RuleErrInvalidDate:
+		return locale.NewLocalizedError("error.settings_"+filterType+"_rule_invalid_date", ruleError.Line)
+	default:
+		return locale.NewLocalizedError("error.settings_"+filterType+"_rule_fieldname_invalid", ruleError.Line, "'"+strings.Join(filter.FieldNames(), "', '")+"'")
+	}
 }
