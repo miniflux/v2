@@ -412,6 +412,33 @@ func TestUpdateUserEndpointByChangingExternalFontsWithInvalidValue(t *testing.T)
 	}
 }
 
+func TestUpdateUserEndpointByChangingKeepFilterEntryRules(t *testing.T) {
+	t.Parallel()
+
+	regularUserClient, regularTestUser := newRegularUser(t)
+
+	invalidRequest := &miniflux.UserModificationRequest{
+		KeepFilterEntryRules: new("EntryDate=max-age:30days"),
+	}
+
+	if _, err := regularUserClient.UpdateUser(regularTestUser.ID, invalidRequest); !errors.Is(err, miniflux.ErrBadRequest) {
+		t.Fatalf(`Updating the user with an invalid date filter rule should raise an error, got %v`, err)
+	}
+
+	validRequest := &miniflux.UserModificationRequest{
+		KeepFilterEntryRules: new("EntryDate=max-age:30d\n"),
+	}
+
+	updatedUser, err := regularUserClient.UpdateUser(regularTestUser.ID, validRequest)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if updatedUser.KeepFilterEntryRules != "EntryDate=max-age:30d\n" {
+		t.Fatalf(`Invalid keep filter entry rules, got %q`, updatedUser.KeepFilterEntryRules)
+	}
+}
+
 func TestUpdateUserEndpointByChangingCustomJS(t *testing.T) {
 	t.Parallel()
 

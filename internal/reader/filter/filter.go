@@ -18,12 +18,15 @@
 // Each rule must be on a separate line.
 // Duplicate rules are allowed. For example, having multiple EntryTitle rules is possible.
 // The provided regex should use the RE2 syntax.
+// EntryDate rules take a date pattern instead of a regex: future, before:YYYY-MM-DD, after:YYYY-MM-DD,
+// between:YYYY-MM-DD,YYYY-MM-DD or max-age:<duration> (for example 30d or 12h).
 // The order of the rules matters as the processor stops on the first match for both Block and Keep rules.
 // Invalid rules are ignored.
 
 package filter // import "miniflux.app/v2/internal/reader/filter"
 
 import (
+	"errors"
 	"log/slog"
 	"regexp"
 	"slices"
@@ -205,54 +208,82 @@ func matchesRule(rule filterRule, entry *model.Entry) bool {
 	return false
 }
 
-func isDateMatchingPattern(pattern string, entryDate time.Time) bool {
+// datePattern is a parsed EntryDate rule value.
+type datePattern struct {
+	kind      string
+	date      time.Time
+	startDate time.Time
+	endDate   time.Time
+	maxAge    time.Duration
+}
+
+// errInvalidDatePattern is returned when an EntryDate rule value cannot be parsed.
+var errInvalidDatePattern = errors.New("filter: invalid date pattern")
+
+func parseDatePattern(pattern string) (datePattern, error) {
 	if pattern == "future" {
-		return entryDate.After(time.Now())
+		return datePattern{kind: pattern}, nil
 	}
 
-	parts := strings.SplitN(pattern, ":", 2)
-	if len(parts) != 2 {
-		return false
+	ruleType, inputDate, found := strings.Cut(pattern, ":")
+	if !found {
+		return datePattern{}, errInvalidDatePattern
 	}
-
-	ruleType, inputDate := parts[0], parts[1]
 
 	switch ruleType {
-	case "before":
+	case "before", "after":
 		targetDate, err := time.Parse("2006-01-02", inputDate)
 		if err != nil {
-			return false
+			return datePattern{}, err
 		}
-		return entryDate.Before(targetDate)
-	case "after":
-		targetDate, err := time.Parse("2006-01-02", inputDate)
-		if err != nil {
-			return false
-		}
-		return entryDate.After(targetDate)
+		return datePattern{kind: ruleType, date: targetDate}, nil
 	case "between":
 		dates := strings.Split(inputDate, ",")
 		if len(dates) != 2 {
-			return false
+			return datePattern{}, errInvalidDatePattern
 		}
 		startDate, err := time.Parse("2006-01-02", dates[0])
 		if err != nil {
-			return false
+			return datePattern{}, err
 		}
 		endDate, err := time.Parse("2006-01-02", dates[1])
 		if err != nil {
-			return false
+			return datePattern{}, err
 		}
-		return entryDate.After(startDate) && entryDate.Before(endDate)
+		return datePattern{kind: ruleType, startDate: startDate, endDate: endDate}, nil
 	case "max-age":
 		duration, err := parseDuration(inputDate)
 		if err != nil {
-			return false
+			return datePattern{}, err
 		}
-		cutoffDate := time.Now().Add(-duration)
-		return entryDate.Before(cutoffDate)
+		return datePattern{kind: ruleType, maxAge: duration}, nil
+	}
+
+	return datePattern{}, errInvalidDatePattern
+}
+
+func (pattern datePattern) matches(entryDate time.Time) bool {
+	switch pattern.kind {
+	case "future":
+		return entryDate.After(time.Now())
+	case "before":
+		return entryDate.Before(pattern.date)
+	case "after":
+		return entryDate.After(pattern.date)
+	case "between":
+		return entryDate.After(pattern.startDate) && entryDate.Before(pattern.endDate)
+	case "max-age":
+		return entryDate.Before(time.Now().Add(-pattern.maxAge))
 	}
 	return false
+}
+
+func isDateMatchingPattern(pattern string, entryDate time.Time) bool {
+	parsedPattern, err := parseDatePattern(pattern)
+	if err != nil {
+		return false
+	}
+	return parsedPattern.matches(entryDate)
 }
 
 func containsRegexPattern(pattern string, items []string) bool {
