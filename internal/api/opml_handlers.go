@@ -26,15 +26,19 @@ func (h *handler) exportFeedsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handler) importFeedsHandler(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+
 	opmlHandler := opml.NewHandler(h.store)
 	result, err := opmlHandler.Import(request.UserID(r), r.Body)
-	defer r.Body.Close()
 	if err != nil {
-		if errors.Is(err, storage.ErrNoCategory) {
+		switch {
+		case errors.Is(err, opml.ErrInvalidDocument):
+			response.JSONBadRequest(w, r, err)
+		case errors.Is(err, storage.ErrNoCategory):
 			response.JSONBadRequest(w, r, locale.NewLocalizedError("error.feed_category_not_found").Error())
-			return
+		default:
+			response.JSONServerError(w, r, err)
 		}
-		response.JSONServerError(w, r, err)
 		return
 	}
 

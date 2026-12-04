@@ -5,11 +5,15 @@ package opml // import "miniflux.app/v2/internal/reader/opml"
 
 import (
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 
 	"miniflux.app/v2/internal/reader/encoding"
 )
+
+// ErrInvalidDocument is returned when the OPML document cannot be parsed.
+var ErrInvalidDocument = errors.New("opml: invalid document")
 
 // parse reads an OPML file and returns a list of subscription.
 func parse(data io.Reader) ([]subcription, error) {
@@ -19,9 +23,12 @@ func parse(data io.Reader) ([]subcription, error) {
 	decoder.Strict = false
 	decoder.CharsetReader = encoding.CharsetReader
 
-	err := decoder.Decode(opmlDocument)
-	if err != nil {
-		return nil, fmt.Errorf("opml: unable to parse document: %w", err)
+	if err := decoder.Decode(opmlDocument); err != nil {
+		// The decoder reaches the end of the input without finding the root element, e.g. for an empty body.
+		if errors.Is(err, io.EOF) {
+			err = errors.New("no opml element found")
+		}
+		return nil, fmt.Errorf("%w: %w", ErrInvalidDocument, err)
 	}
 
 	return getSubscriptionsFromOutlines(opmlDocument.Outlines, ""), nil

@@ -178,7 +178,7 @@ func (o *opmlOutline) setMinifluxAttribute(name, value string) error {
 func setMinifluxBoolAttribute(name, value string, target *bool) error {
 	parsedValue, err := strconv.ParseBool(value)
 	if err != nil {
-		return fmt.Errorf("opml: invalid miniflux attribute %q: %w", name, err)
+		return fmt.Errorf("invalid miniflux attribute %q: %w", name, err)
 	}
 
 	*target = parsedValue
