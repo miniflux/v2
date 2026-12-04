@@ -43,8 +43,8 @@ func NewFeedFixture(t testing.TB) *FeedFixture {
 
 	icon := newFixtureIcon(t)
 	mux := http.NewServeMux()
-	server := httptest.NewServer(mux)
-	t.Cleanup(server.Close)
+	server := httptest.NewTestServer(t, mux)
+	server.Start()
 
 	fixture := &FeedFixture{
 		WebsiteURL: server.URL + "/",
