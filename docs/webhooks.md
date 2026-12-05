@@ -10,7 +10,7 @@ Miniflux can send new entries and saved entries to your own HTTP endpoint. Use i
 
 - To send the events of one feed to another URL, set "Override webhook url" on the feed edit page.
 - Disabling webhooks deletes the secret. A new one is generated when you enable them again.
-- Requests to private and loopback addresses are blocked. Set `INTEGRATION_ALLOW_PRIVATE_NETWORKS=1` to send webhooks to a server on your local network.
+- Requests to private and loopback addresses are blocked. Set [`INTEGRATION_ALLOW_PRIVATE_NETWORKS=1`](configuration.md#integration_allow_private_networks) to send webhooks to a server on your local network.
 
 ## Events
 

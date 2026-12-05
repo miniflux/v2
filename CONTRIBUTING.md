@@ -87,7 +87,7 @@ Translation files are in [`internal/locale/translations`](internal/locale/transl
 - Add tests for new features and bug fixes.
 - Run `make lint` and `make test`. Run `make integration-test` if you changed the storage layer or an API.
 - Follow the existing code style. New Go files must start with the SPDX license header.
-- Update the documentation: the user docs in [`docs`](docs), the API references in `internal/api`, `internal/fever`, and `internal/googlereader`, the translation guide, and the man page `miniflux.1` for configuration options.
+- Update the documentation: the user docs in [`docs`](docs), the API references in `internal/api`, `internal/fever`, and `internal/googlereader`, the translation guide, and the man page `miniflux.1`. A new configuration option or command line flag goes in both `miniflux.1` and `docs/configuration.md` or `docs/cli.md`.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages, for example `fix(api): return 404 for unknown feeds`. Allowed types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `security`, `style`, `test`.
 - Describe what changed and why, how you tested it, and link the related issue.
 

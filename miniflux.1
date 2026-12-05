@@ -347,6 +347,11 @@ Default is empty.
 .TP
 .B HTTP_CLIENT_PROXY
 Proxy URL to use when the "Fetch via proxy" feed option is enabled.
+For example: http://127.0.0.1:8888.
+.IP
+To fetch all feeds through a proxy,
+set the environment variables \fBHTTP_PROXY\fR, \fBHTTPS_PROXY\fR,
+and \fBNO_PROXY\fR instead.
 .IP
 Default is empty.
 .TP
@@ -366,6 +371,8 @@ Default is empty.
 .TP
 .B HTTP_SERVER_MAX_BODY_SIZE
 Maximum body size for incoming HTTP requests in Mebibyte (MiB).
+Larger requests are rejected.
+Increase this value if you upload larger files, such as big OPML imports.
 .IP
 Default is 15 MiB.
 .TP
@@ -566,6 +573,9 @@ Default is empty.
 OpenID Connect discovery endpoint.
 Required when \fBOAUTH2_PROVIDER\fR is set to "oidc".
 .IP
+Miniflux appends /.well-known/openid-configuration to this URL.
+Don't include it.
+.IP
 Default is empty.
 .TP
 .B OAUTH2_OIDC_PROVIDER_NAME
@@ -667,6 +677,8 @@ Default is 5 minutes.
 .TP
 .B SCHEDULER_ROUND_ROBIN_MAX_INTERVAL
 Maximum interval in minutes for the round robin scheduler.
+It limits the interval set by the feed TTL
+or by the Retry-After, Cache-Control, and Expires headers.
 .IP
 Default is 1440 minutes (24 hours).
 .TP
@@ -757,6 +769,8 @@ miniflux \-export\-user\-feeds someone > feeds.xml
 
 .SH SEE ALSO
 Online documentation: https://miniflux.app/docs/
+.PP
+Reference documentation: https://github.com/miniflux/v2/tree/main/docs
 
 .SH AUTHORS
 Miniflux is developed and maintained by Fr\['e]d\['e]ric Guillot

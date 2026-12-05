@@ -45,7 +45,8 @@ Documentation
 -------------
 
 - [Installation](https://miniflux.app/docs/installation.html)
-- [Configuration](https://miniflux.app/docs/configuration.html)
+- [Configuration](docs/configuration.md)
+- [Command line usage](docs/cli.md)
 - [Filter, rewrite, and scraper rules](docs/rules.md)
 - [Webhooks](docs/webhooks.md)
 - [Upgrade](https://miniflux.app/docs/upgrade.html)

@@ -140,9 +140,9 @@ Rules:
 - `add_image_title`: Adds the `title` attribute of each image as a caption below the image.
 - `add_invidious_video`: Adds the video player above the content when the entry URL is an Invidious `/watch?v=` page.
 - `add_mailto_subject`: Adds the subject of `mailto:` links after the link text.
-- `add_youtube_video`: Adds the YouTube player above the content when the entry URL is a YouTube video or short. Predefined for youtube.com. The player URL can be changed with `YOUTUBE_EMBED_URL_OVERRIDE`.
+- `add_youtube_video`: Adds the YouTube player above the content when the entry URL is a YouTube video or short. Predefined for youtube.com. The player URL can be changed with [`YOUTUBE_EMBED_URL_OVERRIDE`](configuration.md#youtube_embed_url_override).
 - `add_youtube_video_from_id`: Adds a YouTube player for each `youtube_id` found in the content.
-- `add_youtube_video_using_invidious_player`: Same as `add_youtube_video`, with the Invidious instance set by `INVIDIOUS_INSTANCE`.
+- `add_youtube_video_using_invidious_player`: Same as `add_youtube_video`, with the Invidious instance set by [`INVIDIOUS_INSTANCE`](configuration.md#invidious_instance).
 - `base64_decode` or `base64_decode(".selector")`: Decodes the base64 text of the elements that match the selector, or of the whole content without a selector. Text that isn't valid base64 is kept as is.
 - `convert_text_links` or `convert_text_link`: Converts URLs in plain text to links. Useful for non-HTML content.
 - `fix_ghost_cards`: Converts [Ghost](https://ghost.org) bookmark cards to links. Consecutive cards become a list.
