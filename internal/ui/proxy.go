@@ -88,8 +88,11 @@ func (h *handler) mediaProxy(w http.ResponseWriter, r *http.Request) {
 		slog.String("media_url", mediaURL),
 	)
 
+	// The media's feed is unknown here, so MEDIA_PROXY_HTTP_CLIENT_PROXY replaces "Fetch via proxy".
 	requestBuilder := fetcher.NewRequestBuilder().
 		WithTimeout(config.Opts.MediaProxyHTTPClientTimeout()).
+		WithCustomApplicationProxyURL(config.Opts.MediaProxyHTTPClientProxyURL()).
+		UseCustomApplicationProxyURL(true).
 		WithoutCompression() // Disable compression for the media proxy requests (not implemented).
 
 	if referer := rewrite.GetRefererForURL(mediaURL); referer != "" {

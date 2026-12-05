@@ -109,3 +109,43 @@ func TestMediaProxyContentTypeHandling(t *testing.T) {
 		})
 	}
 }
+
+func TestMediaProxyUsesMediaProxyHTTPClientProxy(t *testing.T) {
+	const upstreamBody = "image bytes"
+
+	var proxiedURL string
+	forwardProxy := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A forward proxy receives the absolute URL of the requested resource.
+		proxiedURL = r.URL.String()
+		w.Header().Set("Content-Type", "image/png")
+		io.WriteString(w, upstreamBody)
+	}))
+	forwardProxy.Start()
+
+	// Private networks stay blocked: the proxy configured by the administrator is trusted
+	// even though it listens on a loopback address.
+	configureTestOptions(t, map[string]string{
+		"MEDIA_PROXY_PRIVATE_KEY":       "test-private-key",
+		"MEDIA_PROXY_HTTP_CLIENT_PROXY": forwardProxy.URL,
+	})
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /proxy/{encodedDigest}/{encodedURL}", (&handler{}).mediaProxy)
+
+	// The .invalid domain never resolves, so the media can only be fetched through the proxy.
+	const mediaURL = "http://media.invalid/image.png"
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, mediaproxy.ProxifyRelativeURL(mediaURL), nil))
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf(`Unexpected status code: got %d, want %d`, recorder.Code, http.StatusOK)
+	}
+
+	if proxiedURL != mediaURL {
+		t.Errorf(`Unexpected URL requested through the proxy: got %q, want %q`, proxiedURL, mediaURL)
+	}
+
+	if body := recorder.Body.String(); body != upstreamBody {
+		t.Errorf(`Unexpected body: got %q, want %q`, body, upstreamBody)
+	}
+}

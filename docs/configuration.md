@@ -384,6 +384,14 @@ Sets an external server to proxy media through.
 
 Default is empty, Miniflux does the proxying.
 
+### `MEDIA_PROXY_HTTP_CLIENT_PROXY`
+
+Proxy URL to use when the media proxy fetches remote media. For example: `http://127.0.0.1:8888`.
+
+The "Fetch via proxy" feed option and `HTTP_CLIENT_PROXY` don't apply to the media proxy.
+
+Default is empty.
+
 ### `MEDIA_PROXY_HTTP_CLIENT_TIMEOUT`
 
 Time limit in seconds before the media proxy HTTP client cancels the request.
