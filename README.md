@@ -47,6 +47,7 @@ Documentation
 - [Installation](https://miniflux.app/docs/installation.html)
 - [Configuration](https://miniflux.app/docs/configuration.html)
 - [Filter, rewrite, and scraper rules](docs/rules.md)
+- [Webhooks](docs/webhooks.md)
 - [Upgrade](https://miniflux.app/docs/upgrade.html)
 - [API](https://miniflux.app/docs/api.html)
 - [FAQ](https://miniflux.app/faq.html)
