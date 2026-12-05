@@ -6,7 +6,7 @@ package rewrite // import "miniflux.app/v2/internal/reader/rewrite"
 // List of predefined rewrite rules (alphabetically sorted)
 // domain => rule name
 //
-// See https://miniflux.app/docs/rules.html#rewrite-rules
+// See docs/rules.md#content-rewrite-rules
 var predefinedRules = map[string]string{
 	"abstrusegoose.com":      "add_image_title",
 	"amazingsuperpowers.com": "add_image_title",
