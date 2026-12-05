@@ -1,6 +1,6 @@
 .\" Manpage for miniflux.
 .\" Write one sentence per line and use \: to add break points in long URLs.
-.TH "MINIFLUX" "1" "October 31, 2026" "\ \&" "\ \&"
+.TH "MINIFLUX" "1" "December 5, 2026" "\ \&" "\ \&"
 .\" Left-align text, disable hyphenation, and use a single space between sentences.
 .ds AD l
 .ss 12 0
@@ -450,6 +450,14 @@ Disabled by default.
 Sets an external server to proxy media through.
 .IP
 Default is empty, Miniflux does the proxying.
+.TP
+.B MEDIA_PROXY_HTTP_CLIENT_PROXY
+Proxy URL to use when the media proxy fetches remote media.
+For example: http://127.0.0.1:8888.
+.IP
+The feed "Fetch via proxy" option and \fBHTTP_CLIENT_PROXY\fR don't apply to the media proxy.
+.IP
+Default is empty.
 .TP
 .B MEDIA_PROXY_HTTP_CLIENT_TIMEOUT
 Time limit in seconds before the media proxy HTTP client cancels the request.
