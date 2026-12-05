@@ -1,185 +1,111 @@
 # Contributing to Miniflux
 
-This document outlines how to contribute effectively to Miniflux.
+Miniflux is a minimalist and opinionated feed reader. The number of features is intentionally limited, and improving existing features is more important than adding new ones. Read [Opinionated?](https://miniflux.app/opinionated.html) and the [FAQ](https://miniflux.app/faq.html) before proposing a change.
 
-## Philosophy
+## Questions, Bugs, and Feature Requests
 
-Miniflux follows a **minimalist philosophy**. The feature set is intentionally kept limited to avoid bloatware. Before contributing, please understand that:
+- Use [GitHub Discussions](https://github.com/miniflux/v2/discussions) for questions.
+- Use the [issue templates](https://github.com/miniflux/v2/issues/new/choose) for bug reports and feature requests. Search existing issues first.
+- See [SECURITY.md](SECURITY.md) to report a security vulnerability.
 
-- **Improving existing features takes priority over adding new ones**
-- **Quality over quantity** - well-implemented, focused features are preferred
-- **Simplicity is key** - complex solutions are discouraged in favor of simple, maintainable code
+This is a volunteer project. If you need a feature, consider contributing it.
 
-## Before You Start
+## Development Environment
 
-### Feature Requests
+Requirements:
 
-Before implementing a new feature:
+- Git
+- Go (see [`go.mod`](go.mod) for the version)
+- PostgreSQL
+- Docker, only to build container images and packages
 
-- Check if it aligns with Miniflux's philosophy
-- Consider if the feature could be implemented differently to maintain simplicity
-- Remember that developing software takes significant time, and this is a volunteer-driven project
-- If you need a specific feature, the best approach is to contribute it yourself
+A [dev container](.devcontainer) is available for VS Code and GitHub Codespaces.
 
-### Bug Reports
-
-When reporting bugs:
-
-- Search existing issues first to avoid duplicates
-- Provide clear reproduction steps
-- Include relevant system information (OS, browser, Miniflux version)
-- Include error messages, screenshots, and logs when applicable
-
-## Development Setup
-
-### Requirements
-
-- **Git**
-- **Go >= 1.27**
-- **PostgreSQL**
-
-### Getting Started
-
-1. **Fork the repository** on GitHub
-2. **Clone your fork locally:**
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/miniflux.git
-   cd miniflux
-   ```
-
-3. **Build the application binary:**
-   ```bash
-   make miniflux
-   ```
-
-4. **Run locally in debug mode:**
-   ```bash
-   make run
-   ```
-
-### Database Setup
-
-For development and testing, you can run a local PostgreSQL database with Docker:
+Fork the repository and clone it:
 
 ```bash
-# Start PostgreSQL container
-docker run --rm --name miniflux2-db -p 5432:5432 \
+git clone https://github.com/YOUR_USERNAME/v2.git miniflux
+cd miniflux
+```
+
+If you don't have a PostgreSQL server, start one with Docker:
+
+```bash
+docker run -d --rm --name miniflux-db -p 5432:5432 \
   -e POSTGRES_DB=miniflux2 \
   -e POSTGRES_USER=postgres \
   -e POSTGRES_PASSWORD=postgres \
   postgres
 ```
 
-You can also use an existing PostgreSQL instance. Make sure to set the `DATABASE_URL` environment variable accordingly.
+Data is lost when the container stops. Add `-v miniflux-db:/var/lib/postgresql` to keep it.
 
-## Development Workflow
+Run Miniflux in debug mode:
 
-### Code Quality
+```bash
+make run
+```
 
-1. **Run the linter:**
-   ```bash
-   make lint
-   ```
-   Requires `staticcheck` and `golangci-lint` to be installed.
+Open <http://127.0.0.1:8080> and log in with `admin` / `test123`. Set `DATABASE_URL` to use another database.
 
-2. **Run unit tests:**
-   ```bash
-   make test
-   ```
+## Tests and Linters
 
-3. **Run integration tests:**
-   ```bash
-   make integration-test
-   make clean-integration-test
-   ```
+| Command | Description |
+| --- | --- |
+| `make test` | Unit tests, with the race detector and coverage |
+| `make lint` | `go vet`, `gofmt`, and [golangci-lint](https://golangci-lint.run/) (must be installed) |
+| `make integration-test` | Integration tests for the storage layer and the REST, Fever, and Google Reader APIs |
+| `make clean-integration-test` | Drop the integration test database |
 
-### Building
+Integration tests require `psql` and a PostgreSQL user `postgres` with the password `postgres`. They use a `miniflux_test` database. You don't need to run Miniflux, the tests start their own server.
 
-- **Current platform:** `make miniflux`
-- **All platforms:** `make build`
-- **Specific platforms:** `make linux-amd64`, `make darwin-arm64`, etc.
-- **Docker image:** `make docker-image`
+The CI also runs the unit tests on macOS and Windows, lints the JavaScript code with JSHint and ESLint, and checks commit messages.
 
-Prometheus support is included by default. To exclude it and its dependencies
-from the binary, build with `go build -tags noprometheus` or
-`GOFLAGS="-tags=noprometheus" make miniflux`. In these builds, the metrics endpoint
-and collector are unavailable, and setting `METRICS_COLLECTOR=1` causes a
-configuration error. Both variants can be tested with `go test ./...` and
-`go test -tags noprometheus ./...`.
+## Building
 
-### Cross-Platform Support
+| Command | Description |
+| --- | --- |
+| `make miniflux` | Binary for the current platform (set `VERSION` to embed a version number) |
+| `make build` | Binaries for all platforms, or one platform with `make linux-arm64`, `make darwin-arm64`, etc. |
+| `make docker-image` | Alpine image, tagged `miniflux/miniflux:dev` (set `DOCKER_IMAGE` to change the name) |
+| `make docker-image-distroless` | Distroless image, tagged `miniflux/miniflux:dev-distroless` |
+| `make docker-images VERSION=x.y.z` | Multi-platform images, built with buildx and pushed to `DOCKER_IMAGE` |
+| `make rpm` | RPM package, built in Docker |
+| `make debian` | Debian package for amd64, built in Docker |
+| `make debian-packages` | Debian packages for all architectures |
+| `make clean` | Remove binaries and packages |
 
-Miniflux supports multiple architectures. When making changes, ensure compatibility across:
-- Linux (amd64, arm64, armv7, armv6, armv5, riscv64)
-- macOS (amd64, arm64)
-- FreeBSD, OpenBSD, Windows (amd64)
+To build without Prometheus support, use the `noprometheus` build tag: `GOFLAGS=-tags=noprometheus make miniflux`. If you change the metrics code, test both variants with `go test ./...` and `go test -tags noprometheus ./...`.
 
-## Pull Request Guidelines
+## Translations
 
-### What Is Preferred
+Translation files are in [`internal/locale/translations`](internal/locale/translations). See the [translation guide](internal/locale/README.md) to update or add a language.
 
-✅ **Good Pull Requests:**
+## Pull Requests
 
-- Focus on a single issue or feature
-- Include tests for new functionality
-- Maintain or improve performance
-- Follow existing code style and patterns
-- The commit messages follow the [conventional commit format](https://www.conventionalcommits.org/) (e.g., `feat: add new feature`, `fix: resolve bug`)
-- Update documentation when necessary
+- One change per pull request. Don't create pull requests that depend on other pull requests.
+- Add tests for new features and bug fixes.
+- Run `make lint` and `make test`. Run `make integration-test` if you changed the storage layer or an API.
+- Follow the existing code style. New Go files must start with the SPDX license header.
+- Update the documentation: the API references in `internal/api`, `internal/fever`, and `internal/googlereader`, the translation guide, and the man page `miniflux.1` for configuration options.
+- Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages, for example `fix(api): return 404 for unknown feeds`. Allowed types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `security`, `style`, `test`.
+- Describe what changed and why, how you tested it, and link the related issue.
 
-### What to Avoid
+Things to avoid:
 
-❌ **Pull Requests That Cannot Be Accepted:**
+- Breaking changes, regressions, and security issues.
+- Unnecessary dependencies.
+- Slowing down the software.
+- Radical changes to the user interface.
+- Changes that don't fit the project's philosophy.
 
-- **Too many changes** - makes review difficult
-- **Breaking changes** - disrupts existing functionality
-- **New bugs or regressions** - reduces software quality
-- **Unnecessary dependencies** - conflicts with minimalist approach
-- **Performance degradation** - slows down the software
-- **Poor-quality code** - hard to maintain
-- **Dependent PRs** - creates review complexity
-- **Radical UI changes** - disrupts user experience
-- **Conflicts with philosophy** - doesn't align with minimalist approach
+### AI-Generated Pull Requests
 
-### Pull Request Template
+You can use AI tools, but you are responsible for the code you submit.
 
-When creating a pull request, please include:
+- Review and test every line. You must be able to explain your changes.
+- Keep the pull request small and easy to review.
+- Remove unnecessary abstractions, comments that repeat the code, useless tests, and unrelated changes.
+- Write the pull request description yourself, and keep it short.
 
-- **Description:** What does this PR do?
-- **Motivation:** Why is this change needed?
-- **Testing:** How was this tested?
-- **Breaking Changes:** Are there any breaking changes?
-- **Related Issues:** Link to any related issues
-
-## Code Style
-
-- Follow Go conventions and best practices
-- Use `gofmt` to format your Go code, and `jshint` for JavaScript
-- Write clear, descriptive variable and function names
-- Include comments for complex logic
-- Keep functions small and focused
-
-## Testing
-
-### Unit Tests
-- Write unit tests for new functions and methods
-- Ensure tests are fast and don't require external dependencies
-- Aim for good test coverage
-
-### Integration Tests
-- Add integration tests for new API endpoints
-- Tests run against a real PostgreSQL database
-- Ensure tests clean up after themselves
-
-## Communication
-
-- **Discussions:** Use GitHub Discussions for general questions and community interaction
-- **Issues:** Use GitHub issues for bug reports and feature requests
-- **Pull Requests:** Use PR comments for code-specific discussions
-- **Philosophy Questions:** Refer to the FAQ for common questions about project direction
-
-## Questions?
-
-- Check the [FAQ](https://miniflux.app/faq.html) for common questions
-- Review the [development documentation](https://miniflux.app/docs/development.html) and [internationalization guide](https://miniflux.app/docs/i18n.html)
-- Look at existing issues and pull requests for examples
+Pull requests that are too large, or that the author can't explain, will be closed.
