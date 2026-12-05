@@ -6,7 +6,12 @@ It's simple, fast, lightweight, and easy to install.
 
 Website: <https://miniflux.app>
 
-[![Miniflux](https://miniflux.app/images/overview.png)](https://miniflux.app/screenshots.html)
+<a href="https://miniflux.app/screenshots.html">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://miniflux.app/images/overview-dark.png">
+    <img src="https://miniflux.app/images/overview.png" alt="Miniflux">
+  </picture>
+</a>
 
 Features
 --------
