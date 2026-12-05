@@ -14,7 +14,7 @@ services:
       - CREATE_ADMIN=1
       - ADMIN_USERNAME=admin
       - ADMIN_PASSWORD=test123
-      - DEBUG=1
+      - LOG_LEVEL=debug
     # Optional health check:
     # healthcheck:
     #  test: ["CMD", "/usr/bin/miniflux", "-healthcheck", "auto"]
