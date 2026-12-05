@@ -126,7 +126,7 @@ The Miniflux documentation is available here: <https://miniflux.app/docs/> ([Man
 - [Integration with External Services](https://miniflux.app/docs/#integrations)
 - [Rewrite and Scraper Rules](https://miniflux.app/docs/rules.html)
 - [API Reference](https://miniflux.app/docs/api.html)
-- [Development](https://miniflux.app/docs/development.html)
+- [Development](CONTRIBUTING.md)
 - [Internationalization](internal/locale/README.md)
 - [Frequently Asked Questions](https://miniflux.app/faq.html)
 

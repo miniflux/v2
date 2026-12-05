@@ -1,7 +1,5 @@
 module miniflux.app/v2
 
-// When changing version here don't forget to also upgrade CONTRIBUTING.md
-
 // +heroku goVersion go1.27
 go 1.27.0
 
