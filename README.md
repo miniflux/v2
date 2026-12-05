@@ -51,7 +51,6 @@ Documentation
 - [Webhooks](docs/webhooks.md)
 - [Upgrade](https://miniflux.app/docs/upgrade.html)
 - [API](https://miniflux.app/docs/api.html)
-- [FAQ](https://miniflux.app/faq.html)
 - [All documentation](https://miniflux.app/docs/)
 
 Contributing

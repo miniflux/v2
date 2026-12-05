@@ -1,6 +1,6 @@
 # Contributing to Miniflux
 
-Miniflux is a minimalist and opinionated feed reader. The number of features is intentionally limited, and improving existing features is more important than adding new ones. Read [Opinionated?](https://miniflux.app/opinionated.html) and the [FAQ](https://miniflux.app/faq.html) before proposing a change.
+Miniflux is a minimalist and opinionated feed reader. The number of features is intentionally limited, and improving existing features is more important than adding new ones. Read [Opinionated?](https://miniflux.app/opinionated.html) before proposing a change.
 
 ## Questions, Bugs, and Feature Requests
 
