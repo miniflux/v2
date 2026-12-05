@@ -1516,6 +1516,27 @@ func TestMediaCustomProxyURLOptionParsing(t *testing.T) {
 	}
 }
 
+func TestMediaProxyHTTPClientProxyOptionParsing(t *testing.T) {
+	configParser := NewConfigParser()
+
+	if configParser.options.MediaProxyHTTPClientProxyURL() != nil {
+		t.Fatal("Expected MEDIA_PROXY_HTTP_CLIENT_PROXY to be nil by default")
+	}
+
+	if err := configParser.parseLines([]string{"MEDIA_PROXY_HTTP_CLIENT_PROXY=http://proxy.example.com:8080"}); err != nil {
+		t.Fatalf("Unexpected error: %v", err)
+	}
+
+	proxyURL := configParser.options.MediaProxyHTTPClientProxyURL()
+	if proxyURL == nil || proxyURL.String() != "http://proxy.example.com:8080" {
+		t.Fatal("Expected MEDIA_PROXY_HTTP_CLIENT_PROXY to be 'http://proxy.example.com:8080'")
+	}
+
+	if configParser.options.HTTPClientProxyURL() != nil {
+		t.Fatal("Expected HTTP_CLIENT_PROXY to stay unset")
+	}
+}
+
 func TestMediaProxyHTTPClientTimeoutOptionParsing(t *testing.T) {
 	configParser := NewConfigParser()
 
