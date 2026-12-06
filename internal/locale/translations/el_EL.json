@@ -588,6 +588,7 @@
     "page.settings.unlink_oidc_account": "Αποσύνδεση του λογαριασμού μου %s",
     "page.settings.webauthn.actions": "Ενέργειες",
     "page.settings.webauthn.added_on": "Προστέθηκε στις",
+    "page.settings.webauthn.clone_warning": "This passkey reported a possible cloning signal (its signature counter went backwards). Remove it if you do not recognize the activity.",
     "page.settings.webauthn.delete": [
         "Κατάργηση %d κωδικού πρόσβασης",
         "Κατάργηση %d κωδικών πρόσβασης"

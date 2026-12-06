@@ -588,6 +588,7 @@
     "page.settings.unlink_oidc_account": "Ontkoppel mijn %s account",
     "page.settings.webauthn.actions": "Acties",
     "page.settings.webauthn.added_on": "Toegevoegd op",
+    "page.settings.webauthn.clone_warning": "This passkey reported a possible cloning signal (its signature counter went backwards). Remove it if you do not recognize the activity.",
     "page.settings.webauthn.delete": [
         "Verwijder %d passkey",
         "Verwijder %d passkeys"

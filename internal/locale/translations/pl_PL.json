@@ -595,6 +595,7 @@
     "page.settings.unlink_oidc_account": "Odłącz moje konto %s",
     "page.settings.webauthn.actions": "Działania",
     "page.settings.webauthn.added_on": "Dodano",
+    "page.settings.webauthn.clone_warning": "This passkey reported a possible cloning signal (its signature counter went backwards). Remove it if you do not recognize the activity.",
     "page.settings.webauthn.delete": [
         "Usuń %d klucz dostępu",
         "Usuń %d klucze dostępu",

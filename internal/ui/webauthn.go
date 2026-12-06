@@ -242,6 +242,18 @@ func (h *handler) finishLogin(w http.ResponseWriter, r *http.Request) {
 		)
 	}
 
+	// Possible sign of authenticator cloning. Don't block login, but log
+	// it and display on authentication settings page for user.
+	if validatedCredential.Authenticator.CloneWarning {
+		slog.Warn("WebAuthn: possible cloned authenticator detected (signature counter regressed)",
+			slog.Bool("webauthn_clone_warning", true),
+			slog.String("client_ip", request.ClientIP(r)),
+			slog.String("user_agent", r.UserAgent()),
+			slog.Int64("user_id", user.ID),
+			slog.String("username", user.Username),
+		)
+	}
+
 	slog.Info("User authenticated successfully with webauthn",
 		slog.Bool("authentication_successful", true),
 		slog.String("client_ip", request.ClientIP(r)),

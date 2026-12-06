@@ -589,6 +589,7 @@
     "page.settings.unlink_oidc_account": "Desligar da miña conta %s",
     "page.settings.webauthn.actions": "Accións",
     "page.settings.webauthn.added_on": "Engadida o",
+    "page.settings.webauthn.clone_warning": "This passkey reported a possible cloning signal (its signature counter went backwards). Remove it if you do not recognize the activity.",
     "page.settings.webauthn.delete": [
         "Retirar %d chave de seguridade",
         "Retirar %d chaves de seguridade"
