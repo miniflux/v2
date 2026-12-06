@@ -198,6 +198,8 @@
     "form.feed.label.feed_url": "URL nguồn tin",
     "form.feed.label.feed_username": "Tên người dùng nguồn tin",
     "form.feed.label.fetch_via_proxy": "Dùng proxy được cấu hình ở cấp ứng dụng",
+    "form.feed.label.gotify_activate": "Gửi bài viết tới Gotify",
+    "form.feed.label.gotify_token": "Token Gotify (không bắt buộc)",
     "form.feed.label.hide_globally": "Ẩn bài viết khỏi danh sách chưa đọc chung",
     "form.feed.label.ignore_http_cache": "Bỏ qua bộ nhớ đệm HTTP",
     "form.feed.label.keep_filter_entry_rules": "Quy tắc cho phép bài viết",

@@ -215,6 +215,17 @@
                 <input type="text" name="apprise_service_urls" id="form-apprise-service-urls" value="{{ .form.AppriseServiceURLs }}" spellcheck="false" autocomplete="off">
             </details>
 
+            <details {{ if .form.GotifyEnabled }}open{{ end }}>
+                <summary>Gotify</summary>
+                <label><input type="checkbox" name="gotify_enabled" value="1" {{ if .form.GotifyEnabled }}checked{{ end }}> {{ t "form.feed.label.gotify_activate" }}</label>
+                <div class="form-label-row">
+                    <label for="form-gotify-token">
+                        {{ t "form.feed.label.gotify_token" }}
+                    </label>
+                </div>
+                <input type="text" name="gotify_token" id="form-gotify-token" value="{{ .form.GotifyToken }}" spellcheck="false" autocomplete="off">
+            </details>
+
             <details {{ if .form.NtfyEnabled }}open{{ end }}>
                 <summary>Ntfy</summary>
                 <label><input type="checkbox" name="ntfy_enabled" value="1" {{ if .form.NtfyEnabled }}checked{{ end }}> {{ t "form.feed.label.ntfy_activate" }}</label>

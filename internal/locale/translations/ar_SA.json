@@ -213,6 +213,8 @@
     "form.feed.label.feed_url": "رابط المصدر",
     "form.feed.label.feed_username": "اسم مستخدم المصدر",
     "form.feed.label.fetch_via_proxy": "استخدم الوكيل الذي تم تكوينه على مستوى التطبيق",
+    "form.feed.label.gotify_activate": "إرسال المقالات إلى Gotify",
+    "form.feed.label.gotify_token": "رمز Gotify (اختياري)",
     "form.feed.label.hide_globally": "إخفاء المقالات من القائمة العامة غير المقروءة",
     "form.feed.label.ignore_http_cache": "تجاهل ذاكرة التخزين المؤقت لـ HTTP",
     "form.feed.label.keep_filter_entry_rules": "قواعد السماح للمقالات",

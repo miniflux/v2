@@ -181,6 +181,8 @@ type Feed struct {
 	NtfyEnabled                 bool      `json:"ntfy_enabled"`
 	NtfyPriority                int       `json:"ntfy_priority"`
 	NtfyTopic                   string    `json:"ntfy_topic"`
+	GotifyEnabled               bool      `json:"gotify_enabled"`
+	GotifyToken                 string    `json:"gotify_token"`
 	PushoverEnabled             bool      `json:"pushover_enabled"`
 	PushoverPriority            int       `json:"pushover_priority"`
 	Icon                        *FeedIcon `json:"icon"`

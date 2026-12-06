@@ -201,6 +201,8 @@
     "form.feed.label.feed_url": "Besleme URL'si",
     "form.feed.label.feed_username": "Besleme Kullanıcı Adı",
     "form.feed.label.fetch_via_proxy": "Uygulama düzeyinde yapılandırılmış proxy'yi kullan",
+    "form.feed.label.gotify_activate": "Makaleleri Gotify'a gönder",
+    "form.feed.label.gotify_token": "Gotify token (isteğe bağlı)",
     "form.feed.label.hide_globally": "Genel okunmamış listesindeki girişleri gizle",
     "form.feed.label.ignore_http_cache": "HTTP önbelleğini yoksay",
     "form.feed.label.keep_filter_entry_rules": "Giriş İzin Kuralları",

@@ -198,6 +198,8 @@
     "form.feed.label.feed_url": "Siau-sit lâi-goân bāng-chí",
     "form.feed.label.feed_username": "Siau-sit lâi-goân kháu-chō miâ",
     "form.feed.label.fetch_via_proxy": "Iōng tī su-hāu-khì siat-tēng ê proxy",
+    "form.feed.label.gotify_activate": "Thui-sàng siau-sit kàu Gotify",
+    "form.feed.label.gotify_token": "Gotify só-sî (soán thiⁿ)",
     "form.feed.label.hide_globally": "Tī choân-he̍k ah-bōe tha̍k--ê lia̍t-pió am-khàm siau-sit",
     "form.feed.label.ignore_http_cache": "Pàng-ba̍k HTTP cache",
     "form.feed.label.keep_filter_entry_rules": "Bêng ê siau-sit hō͘-chiâⁿ kui-chek",

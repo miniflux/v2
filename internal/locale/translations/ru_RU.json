@@ -204,6 +204,8 @@
     "form.feed.label.feed_url": "Адрес подписки",
     "form.feed.label.feed_username": "Имя пользователя подписки",
     "form.feed.label.fetch_via_proxy": "Использовать прокси, настроенный на уровне приложения",
+    "form.feed.label.gotify_activate": "Отправлять статьи в Gotify",
+    "form.feed.label.gotify_token": "Токен Gotify (опционально)",
     "form.feed.label.hide_globally": "Скрыть записи в глобальном списке непрочитанных",
     "form.feed.label.ignore_http_cache": "Игнорировать HTTP-кеш",
     "form.feed.label.keep_filter_entry_rules": "Правила разрешения записей",

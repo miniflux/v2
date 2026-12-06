@@ -201,6 +201,8 @@
     "form.feed.label.feed_url": "URL des Abonnements",
     "form.feed.label.feed_username": "Benutzername des Abonnements",
     "form.feed.label.fetch_via_proxy": "Den auf Anwendungsebene konfigurierten Proxy verwenden",
+    "form.feed.label.gotify_activate": "Artikel zu Gotify pushen",
+    "form.feed.label.gotify_token": "Gotify-Token (optional)",
     "form.feed.label.hide_globally": "Artikel in der globalen Ungelesen-Liste ausblenden",
     "form.feed.label.ignore_http_cache": "Ignoriere HTTP-Cache",
     "form.feed.label.keep_filter_entry_rules": "Erlaubnisregeln",

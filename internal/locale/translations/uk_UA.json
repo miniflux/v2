@@ -204,6 +204,8 @@
     "form.feed.label.feed_url": "URL-адреса стрічки",
     "form.feed.label.feed_username": "Ім’я користувача для завантаження",
     "form.feed.label.fetch_via_proxy": "Використовувати проксі, налаштований на рівні програми",
+    "form.feed.label.gotify_activate": "Надсилати записи у Gotify",
+    "form.feed.label.gotify_token": "Токен Gotify (необов’язково)",
     "form.feed.label.hide_globally": "Приховати записи в глобальному списку непрочитаного",
     "form.feed.label.ignore_http_cache": "Ігнорувати кеш HTTP",
     "form.feed.label.keep_filter_entry_rules": "Правила дозволу записів",

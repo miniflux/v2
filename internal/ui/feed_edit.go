@@ -70,6 +70,8 @@ func (h *handler) showEditFeedPage(w http.ResponseWriter, r *http.Request) {
 		NtfyEnabled:                 feed.NtfyEnabled,
 		NtfyPriority:                feed.NtfyPriority,
 		NtfyTopic:                   feed.NtfyTopic,
+		GotifyEnabled:               feed.GotifyEnabled,
+		GotifyToken:                 feed.GotifyToken,
 		PushoverEnabled:             feed.PushoverEnabled,
 		PushoverPriority:            feed.PushoverPriority,
 		ProxyURL:                    feed.ProxyURL,

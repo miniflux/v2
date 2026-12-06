@@ -198,6 +198,8 @@
     "form.feed.label.feed_url": "フィード URL",
     "form.feed.label.feed_username": "フィードのユーザー名",
     "form.feed.label.fetch_via_proxy": "アプリケーションレベルで設定されたプロキシを使用する",
+    "form.feed.label.gotify_activate": "エントリを Gotify に送信",
+    "form.feed.label.gotify_token": "Gotify トークン（任意）",
     "form.feed.label.hide_globally": "未読一覧に記事を表示しない",
     "form.feed.label.ignore_http_cache": "HTTPキャッシュを無視",
     "form.feed.label.keep_filter_entry_rules": "エントリ許可ルール",

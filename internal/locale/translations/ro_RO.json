@@ -204,6 +204,8 @@
     "form.feed.label.feed_url": "Flux URL",
     "form.feed.label.feed_username": "Nume user Flux",
     "form.feed.label.fetch_via_proxy": "Utilizați proxy-ul configurat la nivelul aplicației",
+    "form.feed.label.gotify_activate": "Trimite intrările pe Gotify",
+    "form.feed.label.gotify_token": "Token Gotify (opțional)",
     "form.feed.label.hide_globally": "Ascunde intrările în lista globală de articole necitite",
     "form.feed.label.ignore_http_cache": "Ignoră cache HTTP",
     "form.feed.label.keep_filter_entry_rules": "Reguli de Permitere a Intrărilor",

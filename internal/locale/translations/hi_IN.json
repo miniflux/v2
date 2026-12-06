@@ -201,6 +201,8 @@
     "form.feed.label.feed_url": "फ़ीड यूआरएल",
     "form.feed.label.feed_username": "फ़ीड उपयोगकर्ता नाम",
     "form.feed.label.fetch_via_proxy": "एप्लिकेशन स्तर पर कॉन्फ़िगर किए गए प्रॉक्सी का उपयोग करें",
+    "form.feed.label.gotify_activate": "प्रविष्टियाँ Gotify पर भेजें",
+    "form.feed.label.gotify_token": "Gotify टोकन (वैकल्पिक)",
     "form.feed.label.hide_globally": "वैश्विक अपठित सूची में प्रविष्टियां छिपाएं",
     "form.feed.label.ignore_http_cache": "एचटीटीपी कैश पर ध्यान न दें",
     "form.feed.label.keep_filter_entry_rules": "प्रविष्टि अनुमति नियम",

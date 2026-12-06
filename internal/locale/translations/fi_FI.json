@@ -201,6 +201,8 @@
     "form.feed.label.feed_url": "Syötteen URL-osoite",
     "form.feed.label.feed_username": "Syötteen käyttäjätunnus",
     "form.feed.label.fetch_via_proxy": "Käytä sovellustasolla määritettyä välityspalvelinta",
+    "form.feed.label.gotify_activate": "Lähetä merkinnät Gotify-palveluun",
+    "form.feed.label.gotify_token": "Gotify-tunnus (valinnainen)",
     "form.feed.label.hide_globally": "Piilota artikkelit lukemattomien listassa",
     "form.feed.label.ignore_http_cache": "Ohita HTTP-välimuisti",
     "form.feed.label.keep_filter_entry_rules": "Merkinnän sallimissäännöt",
