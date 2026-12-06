@@ -41,6 +41,8 @@ func NewClientWithOptions(opts Options) *http.Client {
 	}
 
 	transport := &http.Transport{
+		// New transport created for each client, so idle connections would not be reused anyway.
+		DisableKeepAlives: true,
 		// The check is performed at connect time on the actual resolved IP, which eliminates TOCTOU / DNS-rebinding vulnerabilities.
 		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
 			host, port, err := net.SplitHostPort(addr)
