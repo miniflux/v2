@@ -201,6 +201,8 @@
     "form.feed.label.feed_url": "URL da fonte",
     "form.feed.label.feed_username": "Nome de usuário da fonte",
     "form.feed.label.fetch_via_proxy": "Usar o proxy configurado no nível da aplicação",
+    "form.feed.label.gotify_activate": "Enviar itens para o Gotify",
+    "form.feed.label.gotify_token": "Token do Gotify (opcional)",
     "form.feed.label.hide_globally": "Ocultar entradas na lista global não lida",
     "form.feed.label.ignore_http_cache": "Ignorar cache HTTP",
     "form.feed.label.keep_filter_entry_rules": "Regras de Permissão de Entradas",

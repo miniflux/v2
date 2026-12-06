@@ -198,6 +198,8 @@
     "form.feed.label.feed_url": "订阅源 URL",
     "form.feed.label.feed_username": "订阅源用户名",
     "form.feed.label.fetch_via_proxy": "使用在应用程序级别配置的代理",
+    "form.feed.label.gotify_activate": "推送条目到 Gotify",
+    "form.feed.label.gotify_token": "Gotify 令牌（可选）",
     "form.feed.label.hide_globally": "在全局未读列表中隐藏条目",
     "form.feed.label.ignore_http_cache": "忽略 HTTP 缓存",
     "form.feed.label.keep_filter_entry_rules": "条目允许规则",

@@ -198,6 +198,8 @@
     "form.feed.label.feed_url": "Feed 網址",
     "form.feed.label.feed_username": "Feed 使用者名稱",
     "form.feed.label.fetch_via_proxy": "使用應用程式層級設定的代理",
+    "form.feed.label.gotify_activate": "推送文章到 Gotify",
+    "form.feed.label.gotify_token": "Gotify 權杖 (選填)",
     "form.feed.label.hide_globally": "在全域未讀清單中隱藏文章",
     "form.feed.label.ignore_http_cache": "忽略 HTTP 快取",
     "form.feed.label.keep_filter_entry_rules": "條目允許規則",

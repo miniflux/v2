@@ -201,6 +201,8 @@
     "form.feed.label.feed_url": "Feed-URL",
     "form.feed.label.feed_username": "Feed gebruikersnaam",
     "form.feed.label.fetch_via_proxy": "Gebruik de proxy die op applicatieniveau is geconfigureerd",
+    "form.feed.label.gotify_activate": "Stuur artikelen naar Gotify",
+    "form.feed.label.gotify_token": "Gotify-token (optioneel)",
     "form.feed.label.hide_globally": "Verberg artikelen in de globale ongelezen lijst",
     "form.feed.label.ignore_http_cache": "Negeer HTTP-cache",
     "form.feed.label.keep_filter_entry_rules": "Toestaan Regels voor Items",

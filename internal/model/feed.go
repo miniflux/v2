@@ -61,6 +61,8 @@ type Feed struct {
 	WebhookURL                  string    `json:"webhook_url"`
 	NtfyPriority                int       `json:"ntfy_priority"`
 	NtfyTopic                   string    `json:"ntfy_topic"`
+	GotifyEnabled               bool      `json:"gotify_enabled"`
+	GotifyToken                 string    `json:"gotify_token"`
 	PushoverPriority            int       `json:"pushover_priority"`
 	ProxyURL                    string    `json:"proxy_url"`
 

@@ -201,6 +201,8 @@
     "form.feed.label.feed_url": "URL du flux",
     "form.feed.label.feed_username": "Nom d'utilisateur du flux",
     "form.feed.label.fetch_via_proxy": "Utiliser le proxy configuré au niveau de l'application",
+    "form.feed.label.gotify_activate": "Envoyer les entrées vers Gotify",
+    "form.feed.label.gotify_token": "Jeton Gotify (facultatif)",
     "form.feed.label.hide_globally": "Masquer les entrées dans la liste globale non lue",
     "form.feed.label.ignore_http_cache": "Ignorer le cache HTTP",
     "form.feed.label.keep_filter_entry_rules": "Règles d'autorisation des entrées",

@@ -1617,4 +1617,16 @@ var migrations = [...]func(tx *sql.Tx) error{
 		`)
 		return err
 	},
+	func(tx *sql.Tx) (err error) {
+		// Per-feed Gotify is opt-in like ntfy, but feeds of users who already
+		// push to Gotify stay enabled so their notifications keep arriving.
+		_, err = tx.Exec(`
+			ALTER TABLE feeds
+				ADD COLUMN gotify_enabled boolean not null default false,
+				ADD COLUMN gotify_token text not null default '';
+			UPDATE feeds SET gotify_enabled = true
+				WHERE user_id IN (SELECT user_id FROM integrations WHERE gotify_enabled);
+		`)
+		return err
+	},
 }

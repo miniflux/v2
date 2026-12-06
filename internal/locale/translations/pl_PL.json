@@ -204,6 +204,8 @@
     "form.feed.label.feed_url": "Adres URL kanału",
     "form.feed.label.feed_username": "Nazwa użytkownika subskrypcji",
     "form.feed.label.fetch_via_proxy": "Użyj serwera proxy skonfigurowanego na poziomie aplikacji",
+    "form.feed.label.gotify_activate": "Przesyłaj wpisy do Gotify",
+    "form.feed.label.gotify_token": "Token Gotify (opcjonalny)",
     "form.feed.label.hide_globally": "Ukryj wpisy na globalnej liście nieprzeczytanych",
     "form.feed.label.ignore_http_cache": "Zignoruj pamięć podręczną HTTP",
     "form.feed.label.keep_filter_entry_rules": "Reguły zachowywania wpisów",

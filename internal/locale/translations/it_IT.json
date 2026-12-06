@@ -201,6 +201,8 @@
     "form.feed.label.feed_url": "URL del feed",
     "form.feed.label.feed_username": "Nome utente del feed",
     "form.feed.label.fetch_via_proxy": "Usa il proxy configurato a livello di applicazione",
+    "form.feed.label.gotify_activate": "Invia le voci a Gotify",
+    "form.feed.label.gotify_token": "Token Gotify (opzionale)",
     "form.feed.label.hide_globally": "Nascondere le voci nella lista globale dei non letti",
     "form.feed.label.ignore_http_cache": "Ignora cache HTTP",
     "form.feed.label.keep_filter_entry_rules": "Regole di Permesso delle Voci",

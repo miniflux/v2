@@ -198,6 +198,8 @@
     "form.feed.label.feed_url": "피드 URL",
     "form.feed.label.feed_username": "피드 사용자명",
     "form.feed.label.fetch_via_proxy": "애플리케이션 수준에서 설정된 프록시 사용",
+    "form.feed.label.gotify_activate": "게시물을 Gotify로 전송",
+    "form.feed.label.gotify_token": "Gotify 토큰(선택 사항)",
     "form.feed.label.hide_globally": "읽지 않음 목록에 게시물을 표시하지 않음",
     "form.feed.label.ignore_http_cache": "HTTP 캐시 무시",
     "form.feed.label.keep_filter_entry_rules": "게시물 허용 규칙",

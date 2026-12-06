@@ -216,6 +216,8 @@ Notes:
   "ntfy_enabled": false,
   "ntfy_priority": 3,
   "ntfy_topic": "",
+  "gotify_enabled": false,
+  "gotify_token": "",
   "apprise_service_urls": "",
   "webhook_url": "",
   "category": {
@@ -237,7 +239,7 @@ Notes:
 - `username`, `password` and `cookie` are the credentials Miniflux sends when fetching the feed. They are returned as stored.
 - `parsing_error_count` and `parsing_error_message` describe the last failed refreshes
 - `icon.icon_id` is `0` when the feed has no icon
-- the Pushover, ntfy, Apprise and webhook fields are per-feed notification settings. They are read-only in this API.
+- the Pushover, ntfy, Gotify, Apprise and webhook fields are per-feed notification settings. They are read-only in this API.
 
 ### Entry
 

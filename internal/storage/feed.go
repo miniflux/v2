@@ -381,9 +381,11 @@ func (s *Storage) UpdateFeed(feed *model.Feed) (err error) {
 			pushover_priority=$37,
 			proxy_url=$38,
 			ignore_entry_updates=$39,
-			language=$40
+			language=$40,
+			gotify_enabled=$41,
+			gotify_token=$42
 		WHERE
-			id=$41 AND user_id=$42
+			id=$43 AND user_id=$44
 	`
 	_, err = s.db.Exec(query,
 		feed.FeedURL,
@@ -426,6 +428,8 @@ func (s *Storage) UpdateFeed(feed *model.Feed) (err error) {
 		feed.ProxyURL,
 		feed.IgnoreEntryUpdates,
 		feed.Language,
+		feed.GotifyEnabled,
+		feed.GotifyToken,
 		feed.ID,
 		feed.UserID,
 	)

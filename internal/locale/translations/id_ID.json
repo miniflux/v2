@@ -198,6 +198,8 @@
     "form.feed.label.feed_url": "URL Umpan",
     "form.feed.label.feed_username": "Nama Pengguna Umpan",
     "form.feed.label.fetch_via_proxy": "Gunakan proksi yang dikonfigurasi di tingkat aplikasi",
+    "form.feed.label.gotify_activate": "Kirim artikel ke Gotify",
+    "form.feed.label.gotify_token": "Token Gotify (opsional)",
     "form.feed.label.hide_globally": "Sembunyikan entri di daftar belum dibaca global",
     "form.feed.label.ignore_http_cache": "Abaikan Tembolok HTTP",
     "form.feed.label.keep_filter_entry_rules": "Aturan Izin Entri",
