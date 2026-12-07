@@ -5,6 +5,7 @@ package matrixbot // import "miniflux.app/v2/internal/integration/matrixbot"
 
 import (
 	"fmt"
+	"log/slog"
 	"strings"
 
 	"miniflux.app/v2/internal/model"
@@ -22,6 +23,13 @@ func PushEntries(feed *model.Feed, entries model.Entries, matrixBaseURL, matrixU
 	if err != nil {
 		return err
 	}
+
+	// Each login creates a new device on the homeserver, so log out to remove it.
+	defer func() {
+		if err := client.Logout(discovery.HomeServerInformation.BaseURL, loginResponse.AccessToken); err != nil {
+			slog.Warn("Unable to log out from Matrix", slog.Any("error", err))
+		}
+	}()
 
 	textMessages := make([]string, 0, len(entries))
 	formattedTextMessages := make([]string, 0, len(entries))
