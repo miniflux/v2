@@ -34,6 +34,8 @@ There are two fields:
 - "Entry Blocking Rules": entries that match one of the rules are ignored.
 - "Entry Allow Rules": only entries that match one of the rules are kept.
 
+After you remove a feed's entry blocking rule, Miniflux can retrieve previously blocked entries when it refreshes and reprocesses the feed. The source feed must still include those entries.
+
 ### Format
 
 One rule per line:
