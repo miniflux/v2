@@ -110,6 +110,18 @@ func (m *middleware) validateBasicAuth(next http.Handler) http.Handler {
 			return
 		}
 
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Header.Get("Origin") != "" {
+			slog.Warn("[API] Blocking Basic HTTP Authentication from a browser request",
+				slog.Bool("authentication_failed", true),
+				slog.String("client_ip", clientIP),
+				slog.String("user_agent", r.UserAgent()),
+				slog.String("request_uri", r.URL.Path),
+				slog.String("origin", r.Header.Get("Origin")),
+			)
+			response.JSONForbidden(w, r)
+			return
+		}
+
 		if config.Opts.DisableLocalAuth() {
 			slog.Warn("[API] Blocking Basic HTTP Authentication attempt, local auth is disabled",
 				slog.Bool("authentication_failed", true),

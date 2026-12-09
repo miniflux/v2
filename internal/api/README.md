@@ -31,6 +31,7 @@ Rules:
 - `X-Auth-Token` is checked first. When the header is present and the key is unknown, the request fails with `401`, even if valid Basic credentials are also sent.
 - Basic authentication is used only when `X-Auth-Token` is absent or empty.
 - Basic authentication is refused when local authentication is disabled with `DISABLE_LOCAL_AUTH`. API keys keep working.
+- Basic authentication is refused with `403` on requests other than `GET` and `HEAD` that carry an `Origin` header, which browsers add to every `POST`, `PUT` and `DELETE`. Browser-based clients must use an API key.
 - Each successful request updates the user's last login time. With an API key, it also updates the key's `last_used_at`.
 
 On failure, the server returns `401` with:
