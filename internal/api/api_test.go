@@ -16,6 +16,7 @@ import (
 	"runtime"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"miniflux.app/v2/internal/config"
@@ -379,6 +380,50 @@ func TestParseEntryIDsParams(t *testing.T) {
 
 			if offset != test.offset {
 				t.Errorf(`Unexpected offset: got %d, want %d`, offset, test.offset)
+			}
+		})
+	}
+}
+
+func TestDecodeJSONBodyRequiresJSONContentType(t *testing.T) {
+	testCases := []struct {
+		name        string
+		contentType string
+		body        string
+		wantDecoded bool
+		wantStatus  int
+	}{
+		{"json", "application/json", `{"title":"news"}`, true, http.StatusOK},
+		{"json with charset", "application/json; charset=utf-8", `{"title":"news"}`, true, http.StatusOK},
+		{"json in mixed case", "Application/JSON", `{"title":"news"}`, true, http.StatusOK},
+		{"missing content type", "", `{"title":"news"}`, false, http.StatusUnsupportedMediaType},
+		{"text/plain", "text/plain", `{"title":"news"}`, false, http.StatusUnsupportedMediaType},
+		{"form", "application/x-www-form-urlencoded", `{"title":"news"}`, false, http.StatusUnsupportedMediaType},
+		{"multipart", "multipart/form-data", `{"title":"news"}`, false, http.StatusUnsupportedMediaType},
+		{"malformed json", "application/json", `{"title":`, false, http.StatusBadRequest},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodPost, "/v1/categories", strings.NewReader(testCase.body))
+			if testCase.contentType != "" {
+				request.Header.Set("Content-Type", testCase.contentType)
+			}
+			recorder := httptest.NewRecorder()
+
+			var target struct {
+				Title string `json:"title"`
+			}
+			decoded := decodeJSONBody(recorder, request, &target)
+
+			if decoded != testCase.wantDecoded {
+				t.Fatalf(`Unexpected result: got %v, want %v`, decoded, testCase.wantDecoded)
+			}
+			if decoded && target.Title != "news" {
+				t.Errorf(`Unexpected title: got %q, want %q`, target.Title, "news")
+			}
+			if got := recorder.Code; got != testCase.wantStatus {
+				t.Errorf(`Unexpected status code: got %d, want %d`, got, testCase.wantStatus)
 			}
 		})
 	}

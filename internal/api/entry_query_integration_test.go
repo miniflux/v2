@@ -98,6 +98,9 @@ func newEntryQueryAPI(t *testing.T) (http.Handler, *sql.DB) {
 
 func entryQueryAPIRequest(api http.Handler, method, path, body string) *httptest.ResponseRecorder {
 	request := httptest.NewRequest(method, path, strings.NewReader(body))
+	if body != "" {
+		request.Header.Set("Content-Type", "application/json")
+	}
 	request.SetBasicAuth("entry-query-user", "entry-query-password")
 	recorder := httptest.NewRecorder()
 	api.ServeHTTP(recorder, request)
