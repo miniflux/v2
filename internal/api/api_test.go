@@ -441,3 +441,33 @@ func TestBasicAuthIsRejectedWhenLocalAuthDisabled(t *testing.T) {
 		t.Errorf(`Unexpected status code: got %d, want %d`, got, http.StatusUnauthorized)
 	}
 }
+
+func TestBasicAuthIsRejectedForBrowserRequestsThatChangeData(t *testing.T) {
+	apiHandler := NewHandler(nil, nil)
+
+	testCases := []struct {
+		method string
+		path   string
+	}{
+		{http.MethodPost, "/v1/users"},
+		{http.MethodPut, "/v1/users/1"},
+		{http.MethodDelete, "/v1/users/1"},
+	}
+
+	for _, testCase := range testCases {
+		for _, origin := range []string{"https://attacker.example", "null"} {
+			t.Run(testCase.method+" "+testCase.path+" from "+origin, func(t *testing.T) {
+				request := httptest.NewRequest(testCase.method, testCase.path, nil)
+				request.SetBasicAuth("admin", "password")
+				request.Header.Set("Origin", origin)
+				recorder := httptest.NewRecorder()
+
+				apiHandler.ServeHTTP(recorder, request)
+
+				if got := recorder.Code; got != http.StatusForbidden {
+					t.Errorf(`Unexpected status code: got %d, want %d`, got, http.StatusForbidden)
+				}
+			})
+		}
+	}
+}
