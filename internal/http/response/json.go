@@ -95,6 +95,28 @@ func JSONBadRequest(w http.ResponseWriter, r *http.Request, err error) {
 		Write()
 }
 
+// JSONUnsupportedMediaType sends an unsupported media type error to the client.
+func JSONUnsupportedMediaType(w http.ResponseWriter, r *http.Request, err error) {
+	slog.Warn(http.StatusText(http.StatusUnsupportedMediaType),
+		slog.Any("error", err),
+		slog.String("client_ip", request.ClientIP(r)),
+		slog.Group("request",
+			slog.String("method", r.Method),
+			slog.String("uri", r.URL.Path),
+			slog.String("user_agent", r.UserAgent()),
+		),
+		slog.Group("response",
+			slog.Int("status_code", http.StatusUnsupportedMediaType),
+		),
+	)
+
+	NewBuilder(w, r).
+		WithStatus(http.StatusUnsupportedMediaType).
+		WithHeader("Content-Type", jsonContentTypeHeader).
+		WithBodyAsBytes(generateJSONError(err)).
+		Write()
+}
+
 // JSONUnauthorized sends a not authorized error to the client.
 func JSONUnauthorized(w http.ResponseWriter, r *http.Request) {
 	slog.Warn(http.StatusText(http.StatusUnauthorized),

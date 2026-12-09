@@ -4,7 +4,6 @@
 package api // import "miniflux.app/v2/internal/api"
 
 import (
-	json_parser "encoding/json"
 	"errors"
 	"net/http"
 
@@ -36,8 +35,7 @@ func (h *handler) createUserHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var userCreationRequest model.UserCreationRequest
-	if err := json_parser.NewDecoder(r.Body).Decode(&userCreationRequest); err != nil {
-		response.JSONBadRequest(w, r, err)
+	if !decodeJSONBody(w, r, &userCreationRequest) {
 		return
 	}
 
@@ -63,8 +61,7 @@ func (h *handler) updateUserHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var userModificationRequest model.UserModificationRequest
-	if err := json_parser.NewDecoder(r.Body).Decode(&userModificationRequest); err != nil {
-		response.JSONBadRequest(w, r, err)
+	if !decodeJSONBody(w, r, &userModificationRequest) {
 		return
 	}
 

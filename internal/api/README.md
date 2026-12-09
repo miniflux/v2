@@ -80,6 +80,7 @@ An `OPTIONS` request to any `/v1/` path returns `204` with `Access-Control-Max-A
 - `401`: missing or invalid credentials
 - `403`: the endpoint requires an administrator
 - `404`: the resource does not exist or belongs to another user
+- `415`: a JSON body sent without `Content-Type: application/json`
 - `500`: server-side failure, including errors while fetching a remote feed or web page
 
 ### Error body
@@ -101,6 +102,7 @@ Two errors come from the Go router instead and are plain text:
 
 ### Requests
 
+- Requests with a JSON body must send `Content-Type: application/json`. Other types, or no type, get `415`. `POST /v1/import` takes the OPML document with any content type.
 - JSON bodies are decoded leniently: unknown fields are ignored.
 - Request bodies are limited by `HTTP_SERVER_MAX_BODY_SIZE` (15 MiB by default).
 - IDs in paths must be positive integers. Other values return `400`, for example `invalid feed ID`. The only exception is `GET /v1/users/{username}`.
