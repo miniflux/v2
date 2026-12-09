@@ -67,6 +67,18 @@ func TestBlockPrivateNetworksAllowsPublicIPs(t *testing.T) {
 	}
 }
 
+func TestBlockPrivateNetworksDisablesKeepAlives(t *testing.T) {
+	client := NewClientWithOptions(Options{Timeout: 5 * time.Second, BlockPrivateNetworks: true})
+
+	transport, ok := client.Transport.(*http.Transport)
+	if !ok {
+		t.Fatal("Expected custom http.Transport when blockPrivateNetworks is true")
+	}
+	if !transport.DisableKeepAlives {
+		t.Fatal("Expected keep-alives to be disabled on the per-client transport")
+	}
+}
+
 func TestNoCustomTransportWhenNotBlocking(t *testing.T) {
 	client := NewClientWithOptions(Options{Timeout: 5 * time.Second})
 	if client.Transport != nil {

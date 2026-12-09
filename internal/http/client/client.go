@@ -41,6 +41,8 @@ func NewClientWithOptions(opts Options) *http.Client {
 	}
 
 	transport := &http.Transport{
+		// Most callers create a client per request, so pooled idle connections would leak until the server closes them.
+		DisableKeepAlives: true,
 		// The check is performed at connect time on the actual resolved IP, which eliminates TOCTOU / DNS-rebinding vulnerabilities.
 		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
 			host, port, err := net.SplitHostPort(addr)
