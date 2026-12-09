@@ -67,7 +67,7 @@ func (h *handler) updateUser(w http.ResponseWriter, r *http.Request) {
 		Username: model.OptionalString(userForm.Username),
 	}
 
-	if validationErr := validator.ValidateUserModification(h.store, selectedUser.ID, userModificationRequest); validationErr != nil {
+	if validationErr := validator.ValidateUserModification(h.store, selectedUser, userModificationRequest); validationErr != nil {
 		view.Set("errorMessage", validationErr.Translate(loggedUser.Language))
 		view.HTML(w, r, "edit_user")
 		return

@@ -80,6 +80,7 @@
     ],
     "entry.unshare.label": "Chhú-siau hun-hióng",
     "error.api_key_already_exists": "Chit ê API só-sî í-keng chûn-chāi",
+    "error.auth_proxy_username_change": "Proxy giām-chèng í-keng khé-iōng, bô-hoat-tō͘ kái kháu-chō miâ.",
     "error.bad_credentials": "M̄-tio̍h ê kháu-chō miâ ah-sī bi̍t-bé.",
     "error.category_already_exists": "Lūi-pia̍t í-keng chûn-chāi.",
     "error.category_not_found": "Chit ê lūi-pia̍t bô chûn-chāi ah-sī bô sio̍k-tī lí.",

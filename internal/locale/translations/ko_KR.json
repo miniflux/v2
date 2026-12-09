@@ -80,6 +80,7 @@
     ],
     "entry.unshare.label": "공유 해제",
     "error.api_key_already_exists": "이 API 키는 이미 존재합니다.",
+    "error.auth_proxy_username_change": "프록시 인증이 활성화되어 있으면 사용자명을 변경할 수 없습니다.",
     "error.bad_credentials": "사용자명 또는 비밀번호가 잘못되었습니다.",
     "error.category_already_exists": "이 카테고리는 이미 존재합니다.",
     "error.category_not_found": "이 카테고리는 존재하지 않거나 이 사용자의 것이 아닙니다.",

@@ -95,6 +95,7 @@
     ],
     "entry.unshare.label": "إلغاء المشاركة",
     "error.api_key_already_exists": "مفتاح API هذا موجود بالفعل.",
+    "error.auth_proxy_username_change": "لا يمكن تغيير اسم المستخدم عند تفعيل المصادقة عبر الوكيل.",
     "error.bad_credentials": "اسم المستخدم أو كلمة المرور غير صالحة.",
     "error.category_already_exists": "هذه الفئة موجودة بالفعل.",
     "error.category_not_found": "هذه الفئة غير موجودة أو لا تنتمي لهذا المستخدم.",

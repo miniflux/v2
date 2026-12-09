@@ -83,6 +83,7 @@
     ],
     "entry.unshare.label": "Non compartir",
     "error.api_key_already_exists": "Xa existe esta clave da API.",
+    "error.auth_proxy_username_change": "Non se pode cambiar o identificador cando a autenticación por proxy está activada.",
     "error.bad_credentials": "Credenciais incorrectas.",
     "error.category_already_exists": "Xa existe a categoría.",
     "error.category_not_found": "Non existe a categoría ou non pertence a esta usuaria.",

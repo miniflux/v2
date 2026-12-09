@@ -1,6 +1,6 @@
 .\" Manpage for miniflux.
 .\" Write one sentence per line and use \: to add break points in long URLs.
-.TH "MINIFLUX" "1" "December 5, 2026" "\ \&" "\ \&"
+.TH "MINIFLUX" "1" "December 8, 2026" "\ \&" "\ \&"
 .\" Left-align text, disable hyphenation, and use a single space between sentences.
 .ds AD l
 .ss 12 0
@@ -142,6 +142,8 @@ Default is empty.
 Proxy authentication HTTP header.
 The option \fBTRUSTED_REVERSE_PROXY_NETWORKS\fR must be configured
 to allow the proxy to authenticate users.
+.IP
+Usernames cannot be changed while this option is set, because the proxy finds the account by username.
 .IP
 Default is empty.
 .TP

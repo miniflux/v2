@@ -80,6 +80,7 @@
     ],
     "entry.unshare.label": "Batal bagikan",
     "error.api_key_already_exists": "Kunci API ini sudah ada.",
+    "error.auth_proxy_username_change": "Nama pengguna tidak dapat diubah saat autentikasi proksi diaktifkan.",
     "error.bad_credentials": "Nama pengguna atau kata sandi tidak valid.",
     "error.category_already_exists": "Kategori ini telah ada.",
     "error.category_not_found": "Kategori ini tidak ada atau tidak dipunyai oleh pengguna ini.",

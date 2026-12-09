@@ -81,7 +81,7 @@ func (h *handler) updateAuthentication(w http.ResponseWriter, r *http.Request) {
 		Password: model.OptionalString(authSettingsForm.Password),
 	}
 
-	if validationErr := validator.ValidateUserModification(h.store, user.ID, userModificationRequest); validationErr != nil {
+	if validationErr := validator.ValidateUserModification(h.store, user, userModificationRequest); validationErr != nil {
 		view.Set("errorMessage", validationErr.Translate(user.Language))
 		view.HTML(w, r, "authentication")
 		return

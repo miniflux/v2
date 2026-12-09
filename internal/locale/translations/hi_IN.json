@@ -83,6 +83,7 @@
     ],
     "entry.unshare.label": "न साझा कारें",
     "error.api_key_already_exists": "यह एपीआई कुंजी पहले से मौजूद है।",
+    "error.auth_proxy_username_change": "प्रॉक्सी प्रमाणीकरण सक्षम होने पर उपयोगकर्ता नाम बदला नहीं जा सकता।",
     "error.bad_credentials": "अमान्य उपयोगकर्ता नाम या पासवर्ड।",
     "error.category_already_exists": "यह श्रेणी पहले से मौजूद है।",
     "error.category_not_found": "यह श्रेणी मौजूद नहीं है या इस उपयोगकर्ता से संबंधित नहीं है।",

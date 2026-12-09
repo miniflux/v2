@@ -86,6 +86,7 @@
     ],
     "entry.unshare.label": "Elimină partajarea",
     "error.api_key_already_exists": "Această cheie API există deja.",
+    "error.auth_proxy_username_change": "Numele de utilizator nu poate fi modificat când autentificarea prin proxy este activată.",
     "error.bad_credentials": "Utilizator sau parolă invalide.",
     "error.category_already_exists": "Această categorie există deja.",
     "error.category_not_found": "Această categorie nu există sau nu aparține acestui utilizator.",

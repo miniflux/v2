@@ -83,6 +83,7 @@
     ],
     "entry.unshare.label": "Paylaşma",
     "error.api_key_already_exists": "Bu API anahtarı zaten mevcut.",
+    "error.auth_proxy_username_change": "Proxy kimlik doğrulaması etkinken kullanıcı adı değiştirilemez.",
     "error.bad_credentials": "Geçersiz kullanıcı veya parola.",
     "error.category_already_exists": "Bu kategori zaten mevcut.",
     "error.category_not_found": "Bu kategori mevcut değil ya da bu kullanıcıya ait değil.",

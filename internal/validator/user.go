@@ -36,7 +36,7 @@ func ValidateUserCreationWithPassword(store *storage.Storage, request *model.Use
 }
 
 // ValidateUserModification validates user modifications.
-func ValidateUserModification(store *storage.Storage, userID int64, changes *model.UserModificationRequest) *locale.LocalizedError {
+func ValidateUserModification(store *storage.Storage, user *model.User, changes *model.UserModificationRequest) *locale.LocalizedError {
 	if changes.Username != nil {
 		if *changes.Username == "" {
 			return locale.NewLocalizedError("error.user_mandatory_fields")
@@ -46,7 +46,12 @@ func ValidateUserModification(store *storage.Storage, userID int64, changes *mod
 			return err
 		}
 
-		if store.AnotherUserExists(userID, *changes.Username) {
+		// The auth proxy finds the account by username, so a rename would let a user take another person's identity.
+		if config.Opts.AuthProxyHeader() != "" && *changes.Username != user.Username {
+			return locale.NewLocalizedError("error.auth_proxy_username_change")
+		}
+
+		if store.AnotherUserExists(user.ID, *changes.Username) {
 			return locale.NewLocalizedError("error.user_already_exists")
 		}
 	}

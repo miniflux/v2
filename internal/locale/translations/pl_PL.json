@@ -86,6 +86,7 @@
     ],
     "entry.unshare.label": "Cofnij udostępnianie",
     "error.api_key_already_exists": "Ten klucz API już istnieje.",
+    "error.auth_proxy_username_change": "Nie można zmienić nazwy użytkownika, gdy włączone jest uwierzytelnianie przez proxy.",
     "error.bad_credentials": "Nieprawidłowa nazwa użytkownika lub hasło.",
     "error.category_already_exists": "Ta kategoria już istnieje.",
     "error.category_not_found": "Ta kategoria nie istnieje lub nie należy do tego użytkownika.",
