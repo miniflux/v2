@@ -80,6 +80,7 @@
     ],
     "entry.unshare.label": "Hủy chia sẻ",
     "error.api_key_already_exists": "Khóa API này đã tồn tại.",
+    "error.auth_proxy_username_change": "Không thể đổi tên người dùng khi xác thực qua proxy đang được bật.",
     "error.bad_credentials": "Tên người dùng hoặc mật khẩu không hợp lệ.",
     "error.category_already_exists": "Danh mục này đã tồn tại.",
     "error.category_not_found": "Danh mục này không tồn tại hoặc không thuộc về người dùng này.",

@@ -83,6 +83,7 @@
     ],
     "entry.unshare.label": "Rimuovi condivisione",
     "error.api_key_already_exists": "Questa chiave API esiste già.",
+    "error.auth_proxy_username_change": "Il nome utente non può essere modificato quando l'autenticazione tramite proxy è attiva.",
     "error.bad_credentials": "Nome utente o password non validi.",
     "error.category_already_exists": "Questa categoria esiste già.",
     "error.category_not_found": "Questa categoria non esiste o non appartiene a questo utente.",

@@ -209,7 +209,7 @@ func TestValidateUserModificationAllowsClearingFilterRules(t *testing.T) {
 		KeepFilterEntryRules:  new(string),
 	}
 
-	if err := ValidateUserModification(nil, 0, req); err != nil {
+	if err := ValidateUserModification(nil, &model.User{}, req); err != nil {
 		t.Fatalf("expected empty filter rules to be accepted, got %v", err)
 	}
 }
@@ -219,7 +219,7 @@ func TestValidateUserModificationRejectsInvalidNonEmptyFilterRule(t *testing.T) 
 		BlockFilterEntryRules: new("EntryTitle=["),
 	}
 
-	if err := ValidateUserModification(nil, 0, req); err == nil {
+	if err := ValidateUserModification(nil, &model.User{}, req); err == nil {
 		t.Fatal("expected invalid non-empty filter rules to be rejected")
 	}
 }
@@ -247,7 +247,7 @@ func TestValidateUserModificationRejectsPasswordWhenLocalAuthDisabled(t *testing
 		Password: new("newpassword"),
 	}
 
-	if err := ValidateUserModification(nil, 0, req); err == nil {
+	if err := ValidateUserModification(nil, &model.User{}, req); err == nil {
 		t.Fatal("expected password modification to be rejected when local auth is disabled")
 	}
 
@@ -255,7 +255,7 @@ func TestValidateUserModificationRejectsPasswordWhenLocalAuthDisabled(t *testing
 		Theme: new("light_serif"),
 	}
 
-	if err := ValidateUserModification(nil, 0, req); err != nil {
+	if err := ValidateUserModification(nil, &model.User{}, req); err != nil {
 		t.Fatalf("expected non-password modification to be accepted, got %v", err)
 	}
 }
@@ -266,7 +266,7 @@ func TestValidateUserModificationRejectsInvalidUsername(t *testing.T) {
 			Username: new(username),
 		}
 
-		if err := ValidateUserModification(nil, 0, req); err == nil {
+		if err := ValidateUserModification(nil, &model.User{}, req); err == nil {
 			t.Errorf("expected username %q to be rejected", username)
 		}
 	}

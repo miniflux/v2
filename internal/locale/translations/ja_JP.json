@@ -80,6 +80,7 @@
     ],
     "entry.unshare.label": "共有を解除",
     "error.api_key_already_exists": "この API キーは既に存在します。",
+    "error.auth_proxy_username_change": "プロキシ認証が有効な場合、ユーザー名は変更できません。",
     "error.bad_credentials": "ユーザー名かパスワードが間違っています。",
     "error.category_already_exists": "このカテゴリは既に存在します。",
     "error.category_not_found": "このカテゴリは存在しないか、このユーザーに属していません。",

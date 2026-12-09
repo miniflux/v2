@@ -83,6 +83,7 @@
     ],
     "entry.unshare.label": "Delen ongedaan maken",
     "error.api_key_already_exists": "Deze API-sleutel bestaat al.",
+    "error.auth_proxy_username_change": "De gebruikersnaam kan niet worden gewijzigd wanneer proxy-authenticatie is ingeschakeld.",
     "error.bad_credentials": "Onjuiste gebruikersnaam of wachtwoord.",
     "error.category_already_exists": "Deze categorie bestaat al.",
     "error.category_not_found": "Deze categorie bestaat niet of hoort niet bij deze gebruiker.",

@@ -83,6 +83,7 @@
     ],
     "entry.unshare.label": "Poista jako",
     "error.api_key_already_exists": "API-avain on jo olemassa.",
+    "error.auth_proxy_username_change": "Käyttäjätunnusta ei voi vaihtaa, kun välityspalvelintodennus on käytössä.",
     "error.bad_credentials": "Virheellinen käyttäjänimi tai salasana.",
     "error.category_already_exists": "Kategoria on jo olemassa. ",
     "error.category_not_found": "Tämä kategoria ei ole olemassa tai se ei kuulu tälle käyttäjälle.",

@@ -88,7 +88,7 @@ func (h *handler) updateUserHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if validationErr := validator.ValidateUserModification(h.store, originalUser.ID, &userModificationRequest); validationErr != nil {
+	if validationErr := validator.ValidateUserModification(h.store, originalUser, &userModificationRequest); validationErr != nil {
 		response.JSONBadRequest(w, r, validationErr.Error())
 		return
 	}

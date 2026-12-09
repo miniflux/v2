@@ -26,7 +26,7 @@ func resetPassword(store *storage.Storage) {
 	userModificationRequest := &model.UserModificationRequest{
 		Password: &password,
 	}
-	if validationErr := validator.ValidateUserModification(store, user.ID, userModificationRequest); validationErr != nil {
+	if validationErr := validator.ValidateUserModification(store, user, userModificationRequest); validationErr != nil {
 		printErrorAndExit(validationErr.Error())
 	}
 

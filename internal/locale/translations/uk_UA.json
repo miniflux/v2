@@ -86,6 +86,7 @@
     ],
     "entry.unshare.label": "Не ділитися",
     "error.api_key_already_exists": "Такий ключ API вже існує.",
+    "error.auth_proxy_username_change": "Ім’я користувача не можна змінити, якщо ввімкнено автентифікацію через проксі.",
     "error.bad_credentials": "Невірне ім’я користувача або пароль.",
     "error.category_already_exists": "Така категорія вже існує.",
     "error.category_not_found": "Ця категорія не існує або не належить цьому користувачу.",

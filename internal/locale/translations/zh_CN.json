@@ -80,6 +80,7 @@
     ],
     "entry.unshare.label": "取消分享",
     "error.api_key_already_exists": "此 API 密钥已存在。",
+    "error.auth_proxy_username_change": "启用代理身份验证时，无法更改用户名。",
     "error.bad_credentials": "用户名或密码无效。",
     "error.category_already_exists": "此分类已存在。",
     "error.category_not_found": "此分类不存在或不属于此用户。",

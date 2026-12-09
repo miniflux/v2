@@ -86,6 +86,7 @@
     ],
     "entry.unshare.label": "Удалить из общедоступных",
     "error.api_key_already_exists": "Этот API-ключ уже существует.",
+    "error.auth_proxy_username_change": "Имя пользователя нельзя изменить, если включена аутентификация через прокси.",
     "error.bad_credentials": "Неверное имя пользователя или пароль.",
     "error.category_already_exists": "Эта категория уже существует.",
     "error.category_not_found": "Эта категория не существует или не принадлежит этому пользователю.",

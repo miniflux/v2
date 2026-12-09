@@ -68,6 +68,8 @@ Proxy authentication HTTP header.
 
 The option `TRUSTED_REVERSE_PROXY_NETWORKS` must be configured to allow the proxy to authenticate users.
 
+Usernames cannot be changed while this option is set, because the proxy finds the account by username.
+
 Default is empty.
 
 ### `AUTH_PROXY_USER_CREATION`
