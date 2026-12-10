@@ -176,3 +176,25 @@ func TestViewRendersInstanceCustomCSS(t *testing.T) {
 		t.Fatalf("custom CSS precedence must be theme < instance < user, theme=%d instance=%d user=%d", themeIndex, instanceIndex, userIndex)
 	}
 }
+
+func TestViewOmitsInstanceCustomCSSWhenEmpty(t *testing.T) {
+	t.Setenv("CUSTOM_CSS", "")
+	configureTestOptions(t)
+
+	engine := template.NewEngine("")
+	engine.ParseTemplates()
+
+	httpRequest, _ := webSessionRequest("/login")
+	recorder := httptest.NewRecorder()
+
+	loginView := New(engine, httpRequest)
+	loginView.Set("redirectURL", "")
+	loginView.Set("form", map[string]any{"Username": "", "Password": ""})
+	loginView.Set("countUnread", 0)
+	loginView.Set("countErrorFeeds", 0)
+	loginView.HTML(recorder, httpRequest, "login")
+
+	if strings.Contains(recorder.Body.String(), "<style") {
+		t.Fatal("login page must not contain a style tag when CUSTOM_CSS is empty")
+	}
+}
