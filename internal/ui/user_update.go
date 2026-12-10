@@ -79,6 +79,11 @@ func (h *handler) updateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if err := h.store.SetUserAdmin(selectedUser.ID, selectedUser.IsAdmin); err != nil {
+		response.HTMLServerError(w, r, err)
+		return
+	}
+
 	if userForm.Password != "" {
 		if err := h.store.RemoveUserWebSessionsExcept(selectedUser.ID, ""); err != nil {
 			response.HTMLServerError(w, r, err)

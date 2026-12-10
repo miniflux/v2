@@ -99,6 +99,14 @@ func (h *handler) updateUserHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Write the admin flag only when the request sets it, so other updates cannot revert a role change.
+	if userModificationRequest.IsAdmin != nil {
+		if err := h.store.SetUserAdmin(originalUser.ID, *userModificationRequest.IsAdmin); err != nil {
+			response.JSONServerError(w, r, err)
+			return
+		}
+	}
+
 	if userModificationRequest.Password != nil {
 		if err := h.store.RemoveUserWebSessionsExcept(originalUser.ID, ""); err != nil {
 			response.JSONServerError(w, r, err)
