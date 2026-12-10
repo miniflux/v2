@@ -40,6 +40,17 @@ func (s *Storage) SetLastLogin(userID int64) error {
 	return nil
 }
 
+// SetUserAdmin sets the admin flag of the given user.
+func (s *Storage) SetUserAdmin(userID int64, isAdmin bool) error {
+	query := `UPDATE users SET is_admin=$1 WHERE id=$2`
+	_, err := s.db.Exec(query, isAdmin, userID)
+	if err != nil {
+		return fmt.Errorf(`store: unable to update admin flag: %v`, err)
+	}
+
+	return nil
+}
+
 // UserExists returns true if a user with the given username exists.
 func (s *Storage) UserExists(username string) bool {
 	var result bool
@@ -170,8 +181,10 @@ func (s *Storage) CreateUser(userCreationRequest *model.UserCreationRequest) (*m
 	return &user, nil
 }
 
-// UpdateUser updates a user.
+// UpdateUser updates a user, except the admin flag (see SetUserAdmin).
 func (s *Storage) UpdateUser(user *model.User) error {
+	// is_admin is left out on purpose: callers pass a copy of the user read earlier,
+	// and writing it back could undo a role change made in the meantime.
 	user.ExternalFontHosts = strings.TrimSpace(user.ExternalFontHosts)
 
 	if user.Password != "" {
@@ -184,43 +197,41 @@ func (s *Storage) UpdateUser(user *model.User) error {
 			UPDATE users SET
 				username=LOWER($1),
 				password=$2,
-				is_admin=$3,
-				theme=$4,
-				language=$5,
-				timezone=$6,
-				entry_direction=$7,
-				entries_per_page=$8,
-				keyboard_shortcuts=$9,
-				show_reading_time=$10,
-				entry_swipe=$11,
-				gesture_nav=$12,
-				stylesheet=$13,
-				custom_js=$14,
-				external_font_hosts=$15,
-				google_id=$16,
-				openid_connect_id=$17,
-				display_mode=$18,
-				entry_order=$19,
-				default_reading_speed=$20,
-				cjk_reading_speed=$21,
-				default_home_page=$22,
-				categories_sorting_order=$23,
-				mark_read_on_view=$24,
-				mark_read_on_media_player_completion=$25,
-				media_playback_rate=$26,
-				block_filter_entry_rules=$27,
-				keep_filter_entry_rules=$28,
-				always_open_external_links=$29,
-				open_external_links_in_new_tab=$30
+				theme=$3,
+				language=$4,
+				timezone=$5,
+				entry_direction=$6,
+				entries_per_page=$7,
+				keyboard_shortcuts=$8,
+				show_reading_time=$9,
+				entry_swipe=$10,
+				gesture_nav=$11,
+				stylesheet=$12,
+				custom_js=$13,
+				external_font_hosts=$14,
+				google_id=$15,
+				openid_connect_id=$16,
+				display_mode=$17,
+				entry_order=$18,
+				default_reading_speed=$19,
+				cjk_reading_speed=$20,
+				default_home_page=$21,
+				categories_sorting_order=$22,
+				mark_read_on_view=$23,
+				mark_read_on_media_player_completion=$24,
+				media_playback_rate=$25,
+				block_filter_entry_rules=$26,
+				keep_filter_entry_rules=$27,
+				always_open_external_links=$28,
+				open_external_links_in_new_tab=$29
 			WHERE
-				id=$31
+				id=$30
 		`
 
 		_, err = s.db.Exec(
 			query,
 			user.Username,
 			hashedPassword,
-			user.IsAdmin,
 			user.Theme,
 			user.Language,
 			user.Timezone,
@@ -257,42 +268,40 @@ func (s *Storage) UpdateUser(user *model.User) error {
 		query := `
 			UPDATE users SET
 				username=LOWER($1),
-				is_admin=$2,
-				theme=$3,
-				language=$4,
-				timezone=$5,
-				entry_direction=$6,
-				entries_per_page=$7,
-				keyboard_shortcuts=$8,
-				show_reading_time=$9,
-				entry_swipe=$10,
-				gesture_nav=$11,
-				stylesheet=$12,
-				custom_js=$13,
-				external_font_hosts=$14,
-				google_id=$15,
-				openid_connect_id=$16,
-				display_mode=$17,
-				entry_order=$18,
-				default_reading_speed=$19,
-				cjk_reading_speed=$20,
-				default_home_page=$21,
-				categories_sorting_order=$22,
-				mark_read_on_view=$23,
-				mark_read_on_media_player_completion=$24,
-				media_playback_rate=$25,
-				block_filter_entry_rules=$26,
-				keep_filter_entry_rules=$27,
-				always_open_external_links=$28,
-				open_external_links_in_new_tab=$29
+				theme=$2,
+				language=$3,
+				timezone=$4,
+				entry_direction=$5,
+				entries_per_page=$6,
+				keyboard_shortcuts=$7,
+				show_reading_time=$8,
+				entry_swipe=$9,
+				gesture_nav=$10,
+				stylesheet=$11,
+				custom_js=$12,
+				external_font_hosts=$13,
+				google_id=$14,
+				openid_connect_id=$15,
+				display_mode=$16,
+				entry_order=$17,
+				default_reading_speed=$18,
+				cjk_reading_speed=$19,
+				default_home_page=$20,
+				categories_sorting_order=$21,
+				mark_read_on_view=$22,
+				mark_read_on_media_player_completion=$23,
+				media_playback_rate=$24,
+				block_filter_entry_rules=$25,
+				keep_filter_entry_rules=$26,
+				always_open_external_links=$27,
+				open_external_links_in_new_tab=$28
 			WHERE
-				id=$30
+				id=$29
 		`
 
 		_, err := s.db.Exec(
 			query,
 			user.Username,
-			user.IsAdmin,
 			user.Theme,
 			user.Language,
 			user.Timezone,
