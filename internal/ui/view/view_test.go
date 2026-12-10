@@ -110,3 +110,69 @@ func TestViewHTMLSetsCSPHeaderWithMatchingNonce(t *testing.T) {
 		t.Fatal("rendered HTML must not contain a meta Content-Security-Policy tag")
 	}
 }
+
+func TestNewAndNewPublicIncludeCustomCSS(t *testing.T) {
+	t.Setenv("CUSTOM_CSS", "body { color: red; }")
+	configureTestOptions(t)
+
+	httpRequest, _ := webSessionRequest("/login")
+
+	for _, v := range []*view{New(nil, httpRequest), NewPublic(nil, httpRequest)} {
+		if v.params["customCSS"] != "body { color: red; }" {
+			t.Fatalf("view params must contain the instance custom CSS, got %v", v.params["customCSS"])
+		}
+	}
+}
+
+func TestViewRendersInstanceCustomCSS(t *testing.T) {
+	t.Setenv("CUSTOM_CSS", "body { color: var(--instance-color); }")
+	configureTestOptions(t)
+
+	engine := template.NewEngine("")
+	engine.ParseTemplates()
+
+	renderLogin := func(user *model.User) (string, string) {
+		t.Helper()
+
+		httpRequest, _ := webSessionRequest("/login")
+		recorder := httptest.NewRecorder()
+
+		loginView := New(engine, httpRequest)
+		loginView.Set("redirectURL", "")
+		loginView.Set("form", map[string]any{"Username": "", "Password": ""})
+		loginView.Set("countUnread", 0)
+		loginView.Set("countErrorFeeds", 0)
+		if user != nil {
+			loginView.Set("user", user)
+		}
+		loginView.HTML(recorder, httpRequest, "login")
+
+		nonce, _ := loginView.params["cspNonce"].(string)
+		return recorder.Body.String(), nonce
+	}
+
+	// The instance CSS must also apply to the login page, which has no user.
+	body, nonce := renderLogin(nil)
+	instanceStyle := `<style nonce="` + nonce + `">body { color: var(--instance-color); }</style>`
+	if !strings.Contains(body, instanceStyle) {
+		t.Fatalf("login page must contain the instance custom CSS with the CSP nonce, got body without %q", instanceStyle)
+	}
+
+	// On authenticated pages, the instance CSS comes after the bundled theme
+	// stylesheet and before the per-user stylesheet.
+	body, nonce = renderLogin(&model.User{Stylesheet: "body { color: var(--user-color); }"})
+	instanceStyle = `<style nonce="` + nonce + `">body { color: var(--instance-color); }</style>`
+	userStyle := `<style nonce="` + nonce + `">body { color: var(--user-color); }</style>`
+
+	themeIndex := strings.Index(body, `<link rel="stylesheet"`)
+	instanceIndex := strings.Index(body, instanceStyle)
+	userIndex := strings.Index(body, userStyle)
+
+	if themeIndex == -1 || instanceIndex == -1 || userIndex == -1 {
+		t.Fatalf("page must contain the theme stylesheet and both custom stylesheets, theme=%d instance=%d user=%d", themeIndex, instanceIndex, userIndex)
+	}
+
+	if !(themeIndex < instanceIndex && instanceIndex < userIndex) {
+		t.Fatalf("custom CSS precedence must be theme < instance < user, theme=%d instance=%d user=%d", themeIndex, instanceIndex, userIndex)
+	}
+}
