@@ -25,8 +25,7 @@ func (s WebAuthnCredential) HandleEncoded() string {
 	return hex.EncodeToString(s.Handle)
 }
 
-// CloneWarning indicates if a login ever get this credentials signature
-// counter go backwards (which is a possible sign that authenticator was cloned).
+// CloneWarning reports whether the passkey's signature counter ever failed to increase.
 func (s WebAuthnCredential) CloneWarning() bool {
 	return s.Credential.Authenticator.CloneWarning
 }
