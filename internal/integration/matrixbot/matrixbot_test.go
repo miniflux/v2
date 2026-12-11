@@ -63,3 +63,71 @@ func TestPushEntriesLogsOutAfterSending(t *testing.T) {
 		t.Fatalf("expected calls %v, got %v", want, calls)
 	}
 }
+
+func TestFormatMessages(t *testing.T) {
+	testCases := []struct {
+		name              string
+		feedTitle         string
+		entries           model.Entries
+		expectedText      string
+		expectedFormatted string
+	}{
+		{
+			name:              "plain text",
+			feedTitle:         "Feed",
+			entries:           model.Entries{{Title: "Entry", URL: "https://example.org/entry"}},
+			expectedText:      "[Feed] Entry - https://example.org/entry",
+			expectedFormatted: `<ul><li><strong>Feed</strong>: <a href="https://example.org/entry">Entry</a></li></ul>`,
+		},
+		{
+			name:              "multiple entries",
+			feedTitle:         "Feed",
+			entries:           model.Entries{{Title: "First", URL: "https://example.org/1"}, {Title: "Second", URL: "https://example.org/2"}},
+			expectedText:      "[Feed] First - https://example.org/1\n[Feed] Second - https://example.org/2",
+			expectedFormatted: "<ul><li><strong>Feed</strong>: <a href=\"https://example.org/1\">First</a></li>\n<li><strong>Feed</strong>: <a href=\"https://example.org/2\">Second</a></li></ul>",
+		},
+		{
+			name:              "entry title with special characters",
+			feedTitle:         "Feed",
+			entries:           model.Entries{{Title: `Q&A: why <div> is "bad" and 'slow'`, URL: "https://example.org/entry"}},
+			expectedText:      `[Feed] Q&A: why <div> is "bad" and 'slow' - https://example.org/entry`,
+			expectedFormatted: `<ul><li><strong>Feed</strong>: <a href="https://example.org/entry">Q&amp;A: why &lt;div&gt; is &#34;bad&#34; and &#39;slow&#39;</a></li></ul>`,
+		},
+		{
+			name:              "feed title with markup",
+			feedTitle:         "<b>Feed</b>",
+			entries:           model.Entries{{Title: "Entry", URL: "https://example.org/entry"}},
+			expectedText:      "[<b>Feed</b>] Entry - https://example.org/entry",
+			expectedFormatted: `<ul><li><strong>&lt;b&gt;Feed&lt;/b&gt;</strong>: <a href="https://example.org/entry">Entry</a></li></ul>`,
+		},
+		{
+			name:              "entry URL breaking out of the attribute",
+			feedTitle:         "Feed",
+			entries:           model.Entries{{Title: "Entry", URL: `https://example.org/a?x="><img src=x>`}},
+			expectedText:      `[Feed] Entry - https://example.org/a?x="><img src=x>`,
+			expectedFormatted: `<ul><li><strong>Feed</strong>: <a href="https://example.org/a?x=&#34;&gt;&lt;img src=x&gt;">Entry</a></li></ul>`,
+		},
+		{
+			name:              "entry URL with query parameters",
+			feedTitle:         "Feed",
+			entries:           model.Entries{{Title: "Entry", URL: "https://example.org/?a=1&b=2"}},
+			expectedText:      "[Feed] Entry - https://example.org/?a=1&b=2",
+			expectedFormatted: `<ul><li><strong>Feed</strong>: <a href="https://example.org/?a=1&amp;b=2">Entry</a></li></ul>`,
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			feed := &model.Feed{Title: testCase.feedTitle}
+			textMessage, formattedMessage := formatMessages(feed, testCase.entries)
+
+			if textMessage != testCase.expectedText {
+				t.Errorf("expected text message %q, got %q", testCase.expectedText, textMessage)
+			}
+
+			if formattedMessage != testCase.expectedFormatted {
+				t.Errorf("expected formatted message %q, got %q", testCase.expectedFormatted, formattedMessage)
+			}
+		})
+	}
+}
