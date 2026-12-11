@@ -18,7 +18,7 @@ var predefinedRules = map[string]string{
 	"financialsamurai.com":   "article",
 	"francetvinfo.fr":        ".text",
 	"github.com":             "article.entry-content",
-	"heise.de":               "header .article-content__lead, header .article-image, div.article-layout__content.article-content",
+	"heise.de":               ".a-article-header__lead, header .article-image, .article-content > p, .article-content > .subheading",
 	"igen.fr":                "section.corps",
 	"ikiwiki.iki.fi":         ".page.group",
 	"ilpost.it":              ".entry-content",
