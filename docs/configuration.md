@@ -152,6 +152,20 @@ Set to 1 to create an admin user from environment variables.
 
 Disabled by default.
 
+### `CUSTOM_CSS`
+
+Instance-wide custom stylesheet applied to all pages, including the login page. It is applied after the bundled theme stylesheet and before any per-user custom CSS, so per-user custom CSS takes precedence over it.
+
+Use `CUSTOM_CSS_FILE` for multi-line stylesheets.
+
+Default is empty.
+
+### `CUSTOM_CSS_FILE`
+
+Path to a file that contains the `CUSTOM_CSS` value. The file is read at startup, and leading and trailing whitespace is removed from its content; an empty file is an error.
+
+Default is empty.
+
 ### `DATABASE_CONNECTION_LIFETIME`
 
 Maximum amount of time in minutes a connection may be reused.

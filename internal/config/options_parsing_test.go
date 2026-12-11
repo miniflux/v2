@@ -4,6 +4,8 @@
 package config // import "miniflux.app/v2/internal/config"
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 )
@@ -313,6 +315,57 @@ func TestCreateAdminOptionParsing(t *testing.T) {
 
 	if configParser.options.CreateAdmin() {
 		t.Fatalf("Expected CREATE_ADMIN to be disabled")
+	}
+}
+
+func TestCustomCSSOptionParsing(t *testing.T) {
+	configParser := NewConfigParser()
+
+	if configParser.options.CustomCSS() != "" {
+		t.Fatalf("Expected CUSTOM_CSS to be empty by default")
+	}
+
+	if err := configParser.parseLines([]string{"CUSTOM_CSS=body { color: red; }"}); err != nil {
+		t.Fatalf("Unexpected error: %v", err)
+	}
+
+	if configParser.options.CustomCSS() != "body { color: red; }" {
+		t.Fatalf("Expected CUSTOM_CSS to be 'body { color: red; }', got '%s'", configParser.options.CustomCSS())
+	}
+}
+
+func TestCustomCSSFileOptionParsing(t *testing.T) {
+	cssFilePath := filepath.Join(t.TempDir(), "custom.css")
+	if err := os.WriteFile(cssFilePath, []byte("\n\n  body {\n    color: red;\n  }\n\n"), 0600); err != nil {
+		t.Fatalf("Failed to write temporary CSS file: %v", err)
+	}
+
+	configParser := NewConfigParser()
+
+	if configParser.options.CustomCSS() != "" {
+		t.Fatalf("Expected CUSTOM_CSS to be empty by default")
+	}
+
+	if err := configParser.parseLines([]string{"CUSTOM_CSS_FILE=" + cssFilePath}); err != nil {
+		t.Fatalf("Unexpected error: %v", err)
+	}
+
+	expected := "body {\n    color: red;\n  }"
+	if configParser.options.CustomCSS() != expected {
+		t.Fatalf("Expected CUSTOM_CSS to be %q, got '%s'", expected, configParser.options.CustomCSS())
+	}
+}
+
+func TestCustomCSSFileOptionParsingWithEmptyFile(t *testing.T) {
+	cssFilePath := filepath.Join(t.TempDir(), "custom.css")
+	if err := os.WriteFile(cssFilePath, []byte("  \n\n"), 0600); err != nil {
+		t.Fatalf("Failed to write temporary CSS file: %v", err)
+	}
+
+	configParser := NewConfigParser()
+
+	if err := configParser.parseLines([]string{"CUSTOM_CSS_FILE=" + cssFilePath}); err == nil {
+		t.Fatal("Expected an error due to empty CSS file")
 	}
 }
 

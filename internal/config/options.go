@@ -159,6 +159,17 @@ func NewConfigOptions() *configOptions {
 				rawValue:        "0",
 				valueType:       boolType,
 			},
+			"CUSTOM_CSS": {
+				parsedStringValue: "",
+				rawValue:          "",
+				valueType:         stringType,
+			},
+			"CUSTOM_CSS_FILE": {
+				parsedStringValue: "",
+				rawValue:          "",
+				valueType:         secretFileType,
+				targetKey:         "CUSTOM_CSS",
+			},
 			"DATABASE_CONNECTION_LIFETIME": {
 				parsedDuration: time.Minute * 5,
 				rawValue:       "5",
@@ -716,6 +727,10 @@ func (c *configOptions) CleanupRemoveSessionsInterval() time.Duration {
 
 func (c *configOptions) CreateAdmin() bool {
 	return c.options["CREATE_ADMIN"].parsedBoolValue
+}
+
+func (c *configOptions) CustomCSS() string {
+	return c.options["CUSTOM_CSS"].parsedStringValue
 }
 
 func (c *configOptions) DatabaseConnectionLifetime() time.Duration {
