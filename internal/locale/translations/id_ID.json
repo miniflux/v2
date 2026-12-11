@@ -581,6 +581,7 @@
     "page.settings.unlink_oidc_account": "Putuskan akun %s saya",
     "page.settings.webauthn.actions": "Tindakan",
     "page.settings.webauthn.added_on": "Ditambahkan Pada",
+    "page.settings.webauthn.clone_warning": "This passkey's signature counter did not increase on a login, which can mean it was copied. To be safe, remove it and register it again.",
     "page.settings.webauthn.delete": [
         "Hapus %d passkey"
     ],

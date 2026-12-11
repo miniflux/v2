@@ -616,6 +616,7 @@
     "page.settings.unlink_oidc_account": "فك ارتباط حسابي في %s",
     "page.settings.webauthn.actions": "الإجراءات",
     "page.settings.webauthn.added_on": "أضيف في",
+    "page.settings.webauthn.clone_warning": "This passkey's signature counter did not increase on a login, which can mean it was copied. To be safe, remove it and register it again.",
     "page.settings.webauthn.delete": [
         "إزالة %d مفتاح مرور",
         "إزالة مفتاح مرور واحد",

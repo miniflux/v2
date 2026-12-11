@@ -581,6 +581,7 @@
     "page.settings.unlink_oidc_account": "解除 %s 账号关联",
     "page.settings.webauthn.actions": "操作",
     "page.settings.webauthn.added_on": "添加于",
+    "page.settings.webauthn.clone_warning": "This passkey's signature counter did not increase on a login, which can mean it was copied. To be safe, remove it and register it again.",
     "page.settings.webauthn.delete": [
         "删除 %d 个通行密钥"
     ],

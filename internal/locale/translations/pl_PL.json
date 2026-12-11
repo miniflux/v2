@@ -595,6 +595,7 @@
     "page.settings.unlink_oidc_account": "Odłącz moje konto %s",
     "page.settings.webauthn.actions": "Działania",
     "page.settings.webauthn.added_on": "Dodano",
+    "page.settings.webauthn.clone_warning": "This passkey's signature counter did not increase on a login, which can mean it was copied. To be safe, remove it and register it again.",
     "page.settings.webauthn.delete": [
         "Usuń %d klucz dostępu",
         "Usuń %d klucze dostępu",

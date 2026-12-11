@@ -595,6 +595,7 @@
     "page.settings.unlink_oidc_account": "Отвязать аккаунт %s",
     "page.settings.webauthn.actions": "Действия",
     "page.settings.webauthn.added_on": "Добавлен",
+    "page.settings.webauthn.clone_warning": "Счётчик подписей этого ключа доступа не увеличился при входе, что может означать, что ключ был скопирован. Для безопасности удалите его и зарегистрируйте заново.",
     "page.settings.webauthn.delete": [
         "Удалить %d ключ доступа",
         "Удалить %d ключа доступа",

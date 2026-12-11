@@ -89,7 +89,12 @@
         </tr>
         {{ range .webAuthnCerts }}
         <tr>
-            <td>{{ .Name }}</td>
+            <td>
+                {{ .Name }}
+                {{ if .CloneWarning }}
+                <div role="alert" class="alert alert-error passkey-warning"><small>{{ t "page.settings.webauthn.clone_warning" }}</small></div>
+                {{ end }}
+            </td>
             <td>{{ elapsed $.user.Timezone .AddedOn }}</td>
             <td>{{ elapsed $.user.Timezone .LastSeenOn }}</td>
             <td>

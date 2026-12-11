@@ -148,11 +148,12 @@ func (s *Storage) WebAuthnCredentialsByUserID(userID int64) ([]model.WebAuthnCre
 
 // WebAuthnSaveLogin writes back the per-assertion fields (sign count, clone warning, backup state, BE) the WebAuthn spec requires after every successful login.
 func (s *Storage) WebAuthnSaveLogin(handle []byte, credential *webauthn.Credential) error {
+	// OR so a concurrent login with the same passkey can't clear the flag.
 	query := `
 		UPDATE webauthn_credentials
 		SET last_seen_on = NOW(),
 			sign_count = $1,
-			clone_warning = $2,
+			clone_warning = webauthn_credentials.clone_warning OR $2,
 			backup_eligible = $3,
 			backup_state = $4
 		WHERE handle = $5

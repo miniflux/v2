@@ -683,6 +683,11 @@ fieldset .buttons {
     border-color: var(--alert-info-border-color);
 }
 
+.passkey-warning {
+    margin: 6px 0 0;
+    padding: 6px 10px;
+}
+
 /* Panel */
 .panel {
     color: var(--panel-color);

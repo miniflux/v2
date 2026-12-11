@@ -588,6 +588,7 @@
     "page.settings.unlink_oidc_account": "Desvincular mi cuenta de %s",
     "page.settings.webauthn.actions": "Acciones",
     "page.settings.webauthn.added_on": "Añadido",
+    "page.settings.webauthn.clone_warning": "This passkey's signature counter did not increase on a login, which can mean it was copied. To be safe, remove it and register it again.",
     "page.settings.webauthn.delete": [
         "Eliminar %d clave de acceso",
         "Eliminar %d claves de acceso"

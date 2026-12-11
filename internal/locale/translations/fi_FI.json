@@ -588,6 +588,7 @@
     "page.settings.unlink_oidc_account": "Poista %s -tilini linkitys",
     "page.settings.webauthn.actions": "Toiminnot",
     "page.settings.webauthn.added_on": "Lisätty",
+    "page.settings.webauthn.clone_warning": "This passkey's signature counter did not increase on a login, which can mean it was copied. To be safe, remove it and register it again.",
     "page.settings.webauthn.delete": [
         "Poista %d salasana",
         "Poista %d salasanaa"

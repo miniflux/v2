@@ -581,6 +581,7 @@
     "page.settings.unlink_oidc_account": "Hủy liên kết tài khoản %s của tôi",
     "page.settings.webauthn.actions": "Thao tác",
     "page.settings.webauthn.added_on": "Ngày thêm",
+    "page.settings.webauthn.clone_warning": "This passkey's signature counter did not increase on a login, which can mean it was copied. To be safe, remove it and register it again.",
     "page.settings.webauthn.delete": [
         "Xóa %d khóa truy cập"
     ],
