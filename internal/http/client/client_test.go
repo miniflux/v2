@@ -58,7 +58,7 @@ func TestBlockPrivateNetworksAllowsPublicIPs(t *testing.T) {
 		t.Fatal("Expected non-nil client")
 	}
 
-	transport, ok := client.Transport.(*http.Transport)
+	transport, ok := unwrapTransport(t, client).(*http.Transport)
 	if !ok {
 		t.Fatal("Expected custom http.Transport when blockPrivateNetworks is true")
 	}
@@ -70,7 +70,7 @@ func TestBlockPrivateNetworksAllowsPublicIPs(t *testing.T) {
 func TestBlockPrivateNetworksDisablesKeepAlives(t *testing.T) {
 	client := NewClientWithOptions(Options{Timeout: 5 * time.Second, BlockPrivateNetworks: true})
 
-	transport, ok := client.Transport.(*http.Transport)
+	transport, ok := unwrapTransport(t, client).(*http.Transport)
 	if !ok {
 		t.Fatal("Expected custom http.Transport when blockPrivateNetworks is true")
 	}
@@ -79,11 +79,21 @@ func TestBlockPrivateNetworksDisablesKeepAlives(t *testing.T) {
 	}
 }
 
-func TestNoCustomTransportWhenNotBlocking(t *testing.T) {
+func TestDefaultTransportWhenNotBlocking(t *testing.T) {
 	client := NewClientWithOptions(Options{Timeout: 5 * time.Second})
-	if client.Transport != nil {
-		t.Fatal("Expected nil transport when blockPrivateNetworks is false")
+	if unwrapTransport(t, client) != http.DefaultTransport {
+		t.Fatal("Expected http.DefaultTransport when blockPrivateNetworks is false")
 	}
+}
+
+func unwrapTransport(t *testing.T, client *http.Client) http.RoundTripper {
+	t.Helper()
+
+	limitedTransport, ok := client.Transport.(*limitedBodyTransport)
+	if !ok {
+		t.Fatalf("Expected *limitedBodyTransport, got %T", client.Transport)
+	}
+	return limitedTransport.transport
 }
 
 func TestBlockPrivateNetworksBlocksPrivateIP(t *testing.T) {
