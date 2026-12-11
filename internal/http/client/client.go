@@ -21,6 +21,9 @@ import (
 
 const defaultRequestTimeout = 10 * time.Second
 
+// maxResponseBodySize is the maximum size of a response body after decompression.
+const maxResponseBodySize = 1 << 20
+
 // ErrPrivateNetwork is returned when a connection to a private network is blocked.
 var ErrPrivateNetwork = errors.New("client: connection to private network is blocked")
 
@@ -30,10 +33,29 @@ type Options struct {
 	BlockPrivateNetworks bool
 }
 
+// limitedBodyTransport caps the size of response bodies returned by the wrapped transport.
+type limitedBodyTransport struct {
+	transport http.RoundTripper
+}
+
+// RoundTrip executes the request and limits the response body to maxResponseBodySize.
+func (t *limitedBodyTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	response, err := t.transport.RoundTrip(request)
+	if err != nil {
+		return nil, err
+	}
+
+	response.Body = http.MaxBytesReader(nil, response.Body, maxResponseBodySize)
+	return response, nil
+}
+
 // NewClientWithOptions creates a new HTTP client with the specified options.
 func NewClientWithOptions(opts Options) *http.Client {
 	if !opts.BlockPrivateNetworks {
-		return &http.Client{Timeout: opts.Timeout}
+		return &http.Client{
+			Timeout:   opts.Timeout,
+			Transport: &limitedBodyTransport{transport: http.DefaultTransport},
+		}
 	}
 
 	dialer := &net.Dialer{
@@ -74,7 +96,7 @@ func NewClientWithOptions(opts Options) *http.Client {
 
 	return &http.Client{
 		Timeout:   opts.Timeout,
-		Transport: transport,
+		Transport: &limitedBodyTransport{transport: transport},
 	}
 }
 
