@@ -1127,3 +1127,57 @@ func TestDeeplyNestedpage(t *testing.T) {
 		t.Errorf(`Wrong output: "%s" != "%s"`, "", output)
 	}
 }
+
+func TestCodeAndPreLanguageClass(t *testing.T) {
+	baseURL := "http://example.org/"
+	testCases := []struct {
+		name     string
+		input    string
+		expected string
+	}{
+		{
+			name:     "language class on code",
+			input:    `<pre><code class="language-rust">fn main() {}</code></pre>`,
+			expected: `<pre><code class="language-rust">fn main() {}</code></pre>`,
+		},
+		{
+			name:     "language class on pre",
+			input:    `<pre class="language-go">package main</pre>`,
+			expected: `<pre class="language-go">package main</pre>`,
+		},
+		{
+			name:     "language class with symbols",
+			input:    `<code class="language-c++">int main() {}</code>`,
+			expected: `<code class="language-c++">int main() {}</code>`,
+		},
+		{
+			name:     "other class on code is dropped",
+			input:    `<code class="hljs">fn main() {}</code>`,
+			expected: `<code>fn main() {}</code>`,
+		},
+		{
+			name:     "mixed classes keep only language tokens",
+			input:    `<pre class="hljs language-python line-numbers">print("hi")</pre>`,
+			expected: `<pre class="language-python">print(&#34;hi&#34;)</pre>`,
+		},
+		{
+			name:     "invalid language tokens are dropped",
+			input:    `<code class="language- language-rust! Language-go">fn main() {}</code>`,
+			expected: `<code>fn main() {}</code>`,
+		},
+		{
+			name:     "class on other tags is still dropped",
+			input:    `<p class="language-rust">text</p>`,
+			expected: `<p>text</p>`,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			output := sanitizeHTMLWithDefaultOptions(baseURL, tc.input)
+			if tc.expected != output {
+				t.Errorf(`Wrong output for input %q: expected %q, got %q`, tc.input, tc.expected, output)
+			}
+		})
+	}
+}
