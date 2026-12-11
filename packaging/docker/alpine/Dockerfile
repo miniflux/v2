@@ -1,10 +1,10 @@
-FROM docker.io/library/golang:alpine3.23 AS build
+FROM docker.io/library/golang:alpine3.25 AS build
 RUN apk add --no-cache build-base git make
 ADD . /go/src/app
 WORKDIR /go/src/app
 RUN make miniflux
 
-FROM docker.io/library/alpine:3.24
+FROM docker.io/library/alpine:3.25
 
 LABEL org.opencontainers.image.title=Miniflux
 LABEL org.opencontainers.image.description="Miniflux is a minimalist and opinionated feed reader"
