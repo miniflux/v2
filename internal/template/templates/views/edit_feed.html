@@ -66,6 +66,9 @@
             <label for="form-description">{{ t "form.feed.label.description" }}</label>
             <textarea name="description" id="form-description" cols="40" rows="10" >{{ .form.Description }}</textarea>
 
+            <label for="form-max-entries">{{ t "form.feed.label.max_entries" }}</label>
+            <input type="number" name="max_entries" id="form-max-entries" value="{{ .form.MaxEntries }}" min="0">
+
             {{ if not .form.CategoryHidden }}
             <label><input type="checkbox" name="hide_globally" value="1"{{ if .form.HideGlobally }} checked{{ end }}> {{ t "form.feed.label.hide_globally" }}</label>
             {{ end }}

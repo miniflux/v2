@@ -185,6 +185,7 @@ type Feed struct {
 	GotifyToken                 string    `json:"gotify_token"`
 	PushoverEnabled             bool      `json:"pushover_enabled"`
 	PushoverPriority            int       `json:"pushover_priority"`
+	MaxEntries                  int       `json:"max_entries"`
 	Icon                        *FeedIcon `json:"icon"`
 }
 
@@ -243,6 +244,7 @@ type FeedModificationRequest struct {
 	HideGlobally                *bool   `json:"hide_globally"`
 	DisableHTTP2                *bool   `json:"disable_http2"`
 	ProxyURL                    *string `json:"proxy_url"`
+	MaxEntries                  *int    `json:"max_entries"`
 }
 
 // FeedIcon represents the feed icon.

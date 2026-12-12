@@ -205,6 +205,7 @@ Notes:
   "username": "",
   "password": "",
   "proxy_url": "",
+  "max_entries": 0,
   "disabled": false,
   "no_media_player": false,
   "ignore_http_cache": false,
@@ -702,7 +703,7 @@ Errors:
 
 Updates a feed. Returns `201` with the updated feed object.
 
-The request accepts the same fields as `POST /v1/feeds`, plus `site_url`, `title` and `description`. Every field is optional.
+The request accepts the same fields as `POST /v1/feeds`, plus `site_url`, `title`, `description` and `max_entries`. Every field is optional.
 
 ```json
 {
@@ -717,6 +718,7 @@ Rules:
 - `feed_url`, `site_url` and `title` cannot be set to an empty string. URLs must be absolute.
 - an empty `description` is ignored and keeps the current value
 - `category_id` must be one of the user's categories
+- `max_entries` is the number of entries the cleanup job keeps for this feed, newest first. Starred and shared entries are always kept and don't count. `0` means no limit, and negative values are rejected.
 - a successful update resets `parsing_error_count` and `parsing_error_message`
 
 #### `DELETE /v1/feeds/{feedID}`

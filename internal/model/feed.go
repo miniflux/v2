@@ -65,6 +65,7 @@ type Feed struct {
 	GotifyToken                 string    `json:"gotify_token"`
 	PushoverPriority            int       `json:"pushover_priority"`
 	ProxyURL                    string    `json:"proxy_url"`
+	MaxEntries                  int       `json:"max_entries"`
 
 	// Non-persisted attributes
 	Category *Category `json:"category,omitempty"`
@@ -214,6 +215,7 @@ type FeedModificationRequest struct {
 	HideGlobally                *bool   `json:"hide_globally"`
 	DisableHTTP2                *bool   `json:"disable_http2"`
 	ProxyURL                    *string `json:"proxy_url"`
+	MaxEntries                  *int    `json:"max_entries"`
 }
 
 // Patch updates a feed with modified values.
@@ -320,6 +322,10 @@ func (f *FeedModificationRequest) Patch(feed *Feed) {
 
 	if f.ProxyURL != nil {
 		feed.ProxyURL = *f.ProxyURL
+	}
+
+	if f.MaxEntries != nil {
+		feed.MaxEntries = *f.MaxEntries
 	}
 }
 
