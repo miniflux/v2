@@ -29,7 +29,7 @@ var (
 		"br":         {},
 		"caption":    {},
 		"cite":       {},
-		"code":       {},
+		"code":       {"class"},
 		"dd":         {"id"},
 		"del":        {},
 		"dfn":        {},
@@ -54,7 +54,7 @@ var (
 		"ol":         {"id"},
 		"p":          {},
 		"picture":    {},
-		"pre":        {},
+		"pre":        {"class"},
 		"q":          {"cite"},
 		"rp":         {},
 		"rt":         {},
@@ -345,6 +345,22 @@ func isHidden(n *html.Node) bool {
 	return false
 }
 
+func isLanguageClassToken(token string) bool {
+	suffix, ok := strings.CutPrefix(token, "language-")
+	if !ok || suffix == "" {
+		return false
+	}
+	for _, r := range suffix {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9':
+		case r == '_' || r == '+' || r == '#' || r == '.' || r == '-':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 func isPixelTracker(tagName string, attributes []html.Attribute) bool {
 	if tagName != "img" {
 		return false
@@ -517,6 +533,13 @@ func sanitizeAttributes(parsedBaseUrl *url.URL, tagName string, attributes []htm
 					continue
 				}
 			}
+		case "code", "pre":
+			if attribute.Key == "class" {
+				value = sanitizeCodeClass(value)
+				if value == "" {
+					continue
+				}
+			}
 		case "source":
 			if attribute.Key == "srcset" {
 				value = sanitizeSrcsetAttr(parsedBaseUrl, value)
@@ -605,6 +628,16 @@ func sanitizeAttributes(parsedBaseUrl *url.URL, tagName string, attributes []htm
 	}
 
 	return strings.TrimLeft(htmlAttrs.String(), " "), true
+}
+
+func sanitizeCodeClass(value string) string {
+	var kept []string
+	for _, token := range strings.Fields(value) {
+		if isLanguageClassToken(token) {
+			kept = append(kept, token)
+		}
+	}
+	return strings.Join(kept, " ")
 }
 
 func sanitizeSrcsetAttr(parsedBaseURL *url.URL, value string) string {
