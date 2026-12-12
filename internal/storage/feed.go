@@ -383,9 +383,10 @@ func (s *Storage) UpdateFeed(feed *model.Feed) (err error) {
 			ignore_entry_updates=$39,
 			language=$40,
 			gotify_enabled=$41,
-			gotify_token=$42
+			gotify_token=$42,
+			max_entries=$43
 		WHERE
-			id=$43 AND user_id=$44
+			id=$44 AND user_id=$45
 	`
 	_, err = s.db.Exec(query,
 		feed.FeedURL,
@@ -430,6 +431,7 @@ func (s *Storage) UpdateFeed(feed *model.Feed) (err error) {
 		feed.Language,
 		feed.GotifyEnabled,
 		feed.GotifyToken,
+		feed.MaxEntries,
 		feed.ID,
 		feed.UserID,
 	)

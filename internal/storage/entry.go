@@ -411,6 +411,59 @@ func (s *Storage) ArchiveEntries(status string, interval time.Duration, limit in
 	return count, nil
 }
 
+// ArchiveEntriesAboveFeedLimit deletes the oldest entries of feeds that keep a maximum number of entries.
+func (s *Storage) ArchiveEntriesAboveFeedLimit(limit int) (int64, error) {
+	if limit <= 0 {
+		return 0, nil
+	}
+
+	query := `
+		WITH ranked AS (
+			SELECT
+				e.id,
+				f.max_entries,
+				row_number() OVER (PARTITION BY e.feed_id ORDER BY e.published_at DESC, e.id DESC) AS position
+			FROM entries e
+			JOIN feeds f ON f.id = e.feed_id
+			WHERE
+				f.max_entries > 0 AND
+				e.starred is false AND
+				e.share_code=''
+		), to_delete AS (
+			SELECT entries.id, entries.feed_id, entries.hash
+			FROM entries
+			JOIN ranked ON ranked.id = entries.id
+			WHERE
+				ranked.position > ranked.max_entries AND
+				entries.starred is false AND
+				entries.share_code=''
+			ORDER BY entries.published_at ASC
+			FOR UPDATE OF entries SKIP LOCKED
+			LIMIT $1
+		), deleted AS (
+			DELETE FROM entries
+			USING to_delete
+			WHERE entries.id = to_delete.id
+			RETURNING entries.feed_id, entries.hash
+		)
+		INSERT INTO entry_tombstones (feed_id, hash)
+		SELECT feed_id, hash FROM deleted WHERE hash <> ''
+		ON CONFLICT (feed_id, hash) DO NOTHING
+	`
+
+	result, err := s.db.Exec(query, limit)
+	if err != nil {
+		return 0, fmt.Errorf(`store: unable to archive entries above the feed limit: %v`, err)
+	}
+
+	count, err := result.RowsAffected()
+	if err != nil {
+		return 0, fmt.Errorf(`store: unable to get the number of rows affected: %v`, err)
+	}
+
+	return count, nil
+}
+
 // SetEntriesStatus update the status of the given list of entries.
 func (s *Storage) SetEntriesStatus(userID int64, entryIDs []int64, status string) error {
 	query := `
