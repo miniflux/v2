@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"miniflux.app/v2/internal/config"
 	"miniflux.app/v2/internal/http/client"
@@ -52,7 +53,12 @@ func (c *Client) CreateBookmark(entryURL, entryTitle, entryContent string) error
 
 	description := entryContent
 	if len(description) > maxDescriptionLength {
-		description = description[:maxDescriptionLength]
+		// Cut before a character that crosses the limit rather than through it.
+		end := maxDescriptionLength
+		for end > 0 && !utf8.RuneStart(description[end]) {
+			end--
+		}
+		description = description[:end]
 	}
 
 	// tags (limit to 10)

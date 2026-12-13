@@ -191,6 +191,35 @@ func TestCreateBookmark(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name:         "content truncation keeps whole characters",
+			apiToken:     "test-token",
+			orgSlug:      "test-org",
+			entryURL:     "https://example.com",
+			entryTitle:   "Test",
+			entryContent: "a" + strings.Repeat("é", 300), // The limit falls inside a two-byte character
+			serverResponse: func(w http.ResponseWriter, r *http.Request) {
+				body, _ := io.ReadAll(r.Body)
+				var req map[string]any
+				json.Unmarshal(body, &req)
+
+				variables := req["variables"].(map[string]any)
+				input := variables["input"].(map[string]any)
+				description := input["description"].(string)
+
+				if want := "a" + strings.Repeat("é", 249); description != want {
+					t.Errorf("Expected description %q, got %q", want, description)
+				}
+
+				w.WriteHeader(http.StatusOK)
+				json.NewEncoder(w).Encode(map[string]any{
+					"data": map[string]any{
+						"addLink": map[string]any{"id": "123"},
+					},
+				})
+			},
+			wantErr: false,
+		},
+		{
 			name:         "tag limiting",
 			apiToken:     "test-token",
 			orgSlug:      "test-org",
