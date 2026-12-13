@@ -135,11 +135,17 @@ func NewConfigOptions() *configOptions {
 				parsedDuration: time.Hour * 24 * 60,
 				rawValue:       "60",
 				valueType:      dayType,
+				validator: func(rawValue string) error {
+					return validateGreaterOrEqualThan(rawValue, -1)
+				},
 			},
 			"CLEANUP_ARCHIVE_UNREAD_DAYS": {
 				parsedDuration: time.Hour * 24 * 180,
 				rawValue:       "180",
 				valueType:      dayType,
+				validator: func(rawValue string) error {
+					return validateGreaterOrEqualThan(rawValue, -1)
+				},
 			},
 			"CLEANUP_FREQUENCY_HOURS": {
 				parsedDuration: time.Hour * 24,
@@ -153,6 +159,9 @@ func NewConfigOptions() *configOptions {
 				parsedDuration: time.Hour * 24 * 30,
 				rawValue:       "30",
 				valueType:      dayType,
+				validator: func(rawValue string) error {
+					return validateGreaterOrEqualThan(rawValue, 1)
+				},
 			},
 			"CREATE_ADMIN": {
 				parsedBoolValue: false,

@@ -1249,6 +1249,18 @@ func TestCleanupArchiveReadIntervalOptionParsing(t *testing.T) {
 	if configParser.options.CleanupArchiveReadInterval().Hours() != 24*30 {
 		t.Fatalf("Expected CLEANUP_ARCHIVE_READ_DAYS to be 30 days")
 	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_ARCHIVE_READ_DAYS=-1"}); err != nil {
+		t.Fatalf("Unexpected error: %v", err)
+	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_ARCHIVE_READ_DAYS=never"}); err == nil {
+		t.Fatalf("Expected an error for CLEANUP_ARCHIVE_READ_DAYS=never")
+	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_ARCHIVE_READ_DAYS=-2"}); err == nil {
+		t.Fatalf("Expected an error for CLEANUP_ARCHIVE_READ_DAYS=-2")
+	}
 }
 
 func TestCleanupArchiveUnreadIntervalOptionParsing(t *testing.T) {
@@ -1264,6 +1276,18 @@ func TestCleanupArchiveUnreadIntervalOptionParsing(t *testing.T) {
 
 	if configParser.options.CleanupArchiveUnreadInterval().Hours() != 24*90 {
 		t.Fatalf("Expected CLEANUP_ARCHIVE_UNREAD_DAYS to be 90 days")
+	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_ARCHIVE_UNREAD_DAYS=-1"}); err != nil {
+		t.Fatalf("Unexpected error: %v", err)
+	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_ARCHIVE_UNREAD_DAYS=never"}); err == nil {
+		t.Fatalf("Expected an error for CLEANUP_ARCHIVE_UNREAD_DAYS=never")
+	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_ARCHIVE_UNREAD_DAYS=-2"}); err == nil {
+		t.Fatalf("Expected an error for CLEANUP_ARCHIVE_UNREAD_DAYS=-2")
 	}
 }
 
@@ -1296,6 +1320,14 @@ func TestCleanupRemoveSessionsIntervalOptionParsing(t *testing.T) {
 
 	if configParser.options.CleanupRemoveSessionsInterval().Hours() != 24*14 {
 		t.Fatalf("Expected CLEANUP_REMOVE_SESSIONS_DAYS to be 14 days")
+	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_REMOVE_SESSIONS_DAYS=never"}); err == nil {
+		t.Fatalf("Expected an error for CLEANUP_REMOVE_SESSIONS_DAYS=never")
+	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_REMOVE_SESSIONS_DAYS=0"}); err == nil {
+		t.Fatalf("Expected an error for CLEANUP_REMOVE_SESSIONS_DAYS=0")
 	}
 }
 
