@@ -681,7 +681,7 @@ Fields:
 - `category_id`: optional. Defaults to the user's first category.
 - `crawler`: fetch the original web page of each entry
 - `user_agent`, `cookie`: sent when fetching the feed
-- `accept_language`: optional HTTP `Accept-Language` value for feed and article downloads, for example `it-IT,it;q=0.9,en;q=0.8`. Defaults to empty (no header). Only printable ASCII is accepted.
+- `accept_language`: optional HTTP `Accept-Language` value, for example `it-IT,it;q=0.9,en;q=0.8`. Defaults to empty (no header). Only printable ASCII is accepted. Discovery and feed requests send it only to the site of the respective request URL. Article downloads can also send it to the site of `site_url`. Each request, including redirects, must match an allowed host or share its registrable domain.
 - `username`, `password`: HTTP Basic credentials for the feed
 - `proxy_url`: proxy for this feed, with an `http`, `https`, `socks5` or `socks5h` scheme
 - `fetch_via_proxy`: use the proxy configured with `HTTP_CLIENT_PROXY`
@@ -951,7 +951,7 @@ Returns `400` `no third-party integration enabled` when no such service is enabl
 
 #### `GET /v1/entries/{entryID}/fetch-content`
 
-Downloads the original web page of the entry and extracts its content, using the feed's scraper rules, user agent, `Accept-Language` setting and cookie.
+Downloads the original web page of the entry and extracts its content, using the feed's scraper rules, user agent, `Accept-Language` setting and cookie. The configured `Accept-Language` is omitted for destinations outside the sites of the feed URL and `site_url`.
 
 Optional query parameters:
 

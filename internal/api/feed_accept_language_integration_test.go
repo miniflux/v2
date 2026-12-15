@@ -94,16 +94,42 @@ func TestFeedRefreshUsesUpdatedAcceptLanguage(t *testing.T) {
 	}
 }
 
-func TestArticleDownloadsSendAcceptLanguage(t *testing.T) {
+func TestArticleDownloadsScopeAcceptLanguage(t *testing.T) {
 	t.Parallel()
 
 	const preference = "it-IT,it;q=0.9"
+	for _, scenario := range []struct {
+		name                               string
+		differentSiteURL, differentArticle bool
+		want                               string
+	}{
+		{"feed site", false, false, preference},
+		{"publisher site", true, true, preference},
+		{"unrelated site", false, true, ""},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			testArticleDownloadAcceptLanguage(t, preference, scenario.want, scenario.differentSiteURL, scenario.differentArticle)
+		})
+	}
+}
+
+func testArticleDownloadAcceptLanguage(t *testing.T, preference, want string, differentSiteURL, differentArticle bool) {
+	t.Helper()
+
 	observed := make(chan http.Header, 4)
 	site := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/feed":
+			siteHost, articleHost := r.Host, r.Host
+			// Use a second host without relying on DNS outside the test machine.
+			if differentSiteURL {
+				siteHost = strings.Replace(r.Host, "127.0.0.1", "localhost", 1)
+			}
+			if differentArticle {
+				articleHost = strings.Replace(r.Host, "127.0.0.1", "localhost", 1)
+			}
 			w.Header().Set("Content-Type", "application/rss+xml")
-			fmt.Fprintf(w, `<rss version="2.0"><channel><title>Test</title><link>http://%[1]s/</link><item><guid>article</guid><title>Test article</title><link>http://%[1]s/article</link><description>Summary</description></item></channel></rss>`, r.Host)
+			fmt.Fprintf(w, `<rss version="2.0"><channel><title>Test</title><link>http://%s/</link><item><guid>article</guid><title>Test article</title><link>http://%s/article</link><description>Summary</description></item></channel></rss>`, siteHost, articleHost)
 		case "/article":
 			observed <- r.Header
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -122,7 +148,7 @@ func TestArticleDownloadsSendAcceptLanguage(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Run("automatic", func(t *testing.T) {
-		checkAcceptLanguage(t, observed, preference)
+		checkAcceptLanguage(t, observed, want)
 	})
 	t.Run("manual", func(t *testing.T) {
 		result, err := client.FeedEntries(feedID, nil)
@@ -135,7 +161,7 @@ func TestArticleDownloadsSendAcceptLanguage(t *testing.T) {
 		if _, err := client.FetchEntryOriginalContent(result.Entries[0].ID); err != nil {
 			t.Fatal(err)
 		}
-		checkAcceptLanguage(t, observed, preference)
+		checkAcceptLanguage(t, observed, want)
 	})
 }
 
