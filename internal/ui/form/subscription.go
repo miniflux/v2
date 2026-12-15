@@ -17,6 +17,7 @@ type SubscriptionForm struct {
 	CategoryID                  int64
 	URL                         string
 	UserAgent                   string
+	AcceptLanguage              string
 	Cookie                      string
 	Username                    string
 	Password                    string
@@ -81,7 +82,7 @@ func (s *SubscriptionForm) Validate() *locale.LocalizedError {
 		}
 	}
 
-	return nil
+	return validator.ValidateAcceptLanguage(s.AcceptLanguage)
 }
 
 // NewSubscriptionForm returns a new SubscriptionForm.
@@ -99,6 +100,7 @@ func NewSubscriptionForm(r *http.Request) *SubscriptionForm {
 		AllowSelfSignedCertificates: r.FormValue("allow_self_signed_certificates") == "1",
 		FetchViaProxy:               r.FormValue("fetch_via_proxy") == "1",
 		UserAgent:                   r.FormValue("user_agent"),
+		AcceptLanguage:              r.FormValue("accept_language"),
 		Cookie:                      r.FormValue("cookie"),
 		Username:                    r.FormValue("feed_username"),
 		Password:                    r.FormValue("feed_password"),

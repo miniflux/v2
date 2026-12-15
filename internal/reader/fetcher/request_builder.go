@@ -105,6 +105,13 @@ func (r *RequestBuilder) WithUserAgent(userAgent string, defaultUserAgent string
 	return r
 }
 
+func (r *RequestBuilder) WithAcceptLanguage(value string) *RequestBuilder {
+	if strings.TrimSpace(value) != "" {
+		r.headers.Set("Accept-Language", value)
+	}
+	return r
+}
+
 // WithCookie sets the Cookie header for requests to the website of siteURL,
 // that is its host or any host sharing its registrable domain. A cookie
 // configured for a feed must not be sent to the other websites it links to.

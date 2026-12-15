@@ -24,6 +24,7 @@ type FeedForm struct {
 	BlockFilterEntryRules       string
 	KeepFilterEntryRules        string
 	UserAgent                   string
+	AcceptLanguage              string
 	Cookie                      string
 	CategoryID                  int64
 	Username                    string
@@ -71,6 +72,7 @@ func (f FeedForm) Merge(feed *model.Feed) *model.Feed {
 	feed.Crawler = f.Crawler
 	feed.IgnoreEntryUpdates = f.IgnoreEntryUpdates
 	feed.UserAgent = f.UserAgent
+	feed.SetAcceptLanguage(f.AcceptLanguage)
 	feed.Cookie = f.Cookie
 	feed.ParsingErrorCount = 0
 	feed.ParsingErrorMsg = ""
@@ -120,6 +122,7 @@ func NewFeedForm(r *http.Request) *FeedForm {
 		Description:                 r.FormValue("description"),
 		ScraperRules:                r.FormValue("scraper_rules"),
 		UserAgent:                   r.FormValue("user_agent"),
+		AcceptLanguage:              r.FormValue("accept_language"),
 		Cookie:                      r.FormValue("cookie"),
 		RewriteRules:                r.FormValue("rewrite_rules"),
 		UrlRewriteRules:             r.FormValue("urlrewrite_rules"),

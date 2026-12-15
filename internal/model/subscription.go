@@ -7,6 +7,7 @@ package model // import "miniflux.app/v2/internal/model"
 type SubscriptionDiscoveryRequest struct {
 	URL                         string `json:"url"`
 	UserAgent                   string `json:"user_agent"`
+	AcceptLanguage              string `json:"accept_language"`
 	Cookie                      string `json:"cookie"`
 	Username                    string `json:"username"`
 	Password                    string `json:"password"`

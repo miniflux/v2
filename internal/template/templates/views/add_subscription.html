@@ -46,6 +46,9 @@
                 <label for="form-user-agent">{{ t "form.feed.label.user_agent" }}</label>
                 <input type="text" name="user_agent" id="form-user-agent" placeholder="{{ .defaultUserAgent }}" value="{{ .form.UserAgent }}"  spellcheck="false" autocomplete="off">
 
+                <label for="form-accept-language">Accept-Language</label>
+                <input type="text" name="accept_language" id="form-accept-language" placeholder="it-IT,it;q=0.9,en;q=0.8" value="{{ .form.AcceptLanguage }}" spellcheck="false" autocomplete="off">
+
                 <label for="form-cookie">{{ t "form.feed.label.cookie" }}</label>
                 <input type="text" name="cookie" id="form-cookie" value="{{ .form.Cookie }}"  spellcheck="false" autocomplete="off">
 

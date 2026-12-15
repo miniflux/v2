@@ -53,6 +53,7 @@ func (h *handler) showEditFeedPage(w http.ResponseWriter, r *http.Request) {
 		Crawler:                     feed.Crawler,
 		IgnoreEntryUpdates:          feed.IgnoreEntryUpdates,
 		UserAgent:                   feed.UserAgent,
+		AcceptLanguage:              feed.AcceptLanguage,
 		Cookie:                      feed.Cookie,
 		CategoryID:                  feed.Category.ID,
 		Username:                    feed.Username,

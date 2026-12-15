@@ -190,6 +190,8 @@ rewrite("(.*?\.html)"|"$1?seite=all")
 
 ## Scraper Rules
 
+When adding or editing a feed, set **Accept-Language** to request a language from the source website, for example `it-IT,it;q=0.9,en;q=0.8`. Miniflux sends this header when downloading the feed and original articles, whether the articles are downloaded automatically or manually. Leave it empty to omit the header. This setting does not change the interface language or the User-Agent.
+
 When a feed contains only a summary, Miniflux can fetch the original web page and extract the content. This happens for new entries when "Fetch original content" is enabled on the feed, or when you click "Download" on an entry.
 
 Without a scraper rule, Miniflux uses its readability algorithm to find the content. With a rule, it keeps the elements that match the CSS selectors, in the order of the page.
