@@ -4,7 +4,13 @@
 
 Only the **latest stable release** receives security fixes.
 
-Before reporting, please check that the issue still happens on the latest version.
+## Before Reporting
+
+- Check that the issue still happens on the latest release and on the `main` branch. Many reports are about issues that are already fixed.
+- Search the [published advisories](https://github.com/miniflux/v2/security/advisories) and the [commit history](https://github.com/miniflux/v2/commits/main).
+- Reproduce the issue on a running Miniflux instance. Reading the code is not enough.
+
+Duplicates and issues already fixed on `main` will be closed without reply.
 
 ## Reporting a Vulnerability
 
@@ -19,9 +25,16 @@ If you are not familiar with this feature, read the [GitHub documentation](https
 ## What to Include
 
 - Affected version and configuration
-- Description of the issue and its impact
-- Steps to reproduce, or a proof of concept
+- Who can exploit it (anyone, a logged-in user, a feed author) and what they get
+- Steps to reproduce on a running instance, or a proof of concept
 
-Keep your report short and to the point, and verify the issue yourself before submitting it. Please do not submit long, AI-generated reports.
+One issue per report. Keep it short.
+
+## AI Tools
+
+You can use AI tools, but you are responsible for the report.
+
+- Verify the issue yourself before submitting it. You must be able to explain it.
+- Write the report yourself. Don't paste AI output.
 
 Reports that are vague, speculative, or that cannot be reproduced will be closed without further discussion.
