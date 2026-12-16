@@ -99,13 +99,18 @@ Things to avoid:
 - Radical changes to the user interface.
 - Changes that don't fit the project's philosophy.
 
-### AI-Generated Pull Requests
+## AI Tools
 
-You can use AI tools, but you are responsible for the code you submit.
+You can use AI tools, but you are responsible for everything you submit: code, tests, documentation, commit messages, issues, and comments. How it was written doesn't matter.
 
-- Review and test every line. You must be able to explain your changes.
+- Review and test every line before asking for a review. You must be able to explain every change.
+- Follow the existing code and documentation style.
 - Keep the pull request small and easy to review.
 - Remove unnecessary abstractions, comments that repeat the code, useless tests, and unrelated changes.
-- Write the pull request description yourself, and keep it short.
+- Write the pull request description yourself. Start with a short summary of what changed and why. If writing it is too much work, the change is probably not worth submitting.
+- For a bug report or a bug fix, explain who is affected and how. Say if the problem happens in practice or is only theoretical. Not every bug is worth fixing.
+- Don't list AI tools as co-authors in commit messages. Only people can be responsible for a change.
+- Don't post unreviewed AI output in issues, discussions, or review comments.
+- To get early feedback on unfinished work, open a draft pull request and say so.
 
-Pull requests that are too large, or that the author can't explain, will be closed.
+Pull requests and issues that don't follow these rules, are too large, or that the author can't explain will be closed without review.
