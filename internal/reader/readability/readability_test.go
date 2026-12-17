@@ -441,6 +441,16 @@ func TestRemoveUnlikelyCandidates(t *testing.T) {
 			html:     `<html><body><div class="banner article">should be preserved</div><div class="comment main">should be preserved</div><div class="sidebar body">should be preserved</div><div class="footer column">should be preserved</div><div class="header and">should be preserved</div><div class="menu shadow">should be preserved</div><div class="pure-banner">should be removed</div></body></html>`,
 			expected: `<html><head></head><body><div class="banner article">should be preserved</div><div class="comment main">should be preserved</div><div class="sidebar body">should be preserved</div><div class="footer column">should be preserved</div><div class="header and">should be preserved</div><div class="menu shadow">should be preserved</div></body></html>`,
 		},
+		{
+			name:     "preserves elements inside a table",
+			html:     `<html><body><table><thead class="table-header"><tr><th>Name</th><th>Notes</th></tr></thead><tbody><tr><td>foo</td><td class="comment">bar</td></tr></tbody></table><div class="banner">banner</div></body></html>`,
+			expected: `<html><head></head><body><table><thead class="table-header"><tr><th>Name</th><th>Notes</th></tr></thead><tbody><tr><td>foo</td><td class="comment">bar</td></tr></tbody></table></body></html>`,
+		},
+		{
+			name:     "removes elements nested deeper inside a layout table",
+			html:     `<html><body><table><tbody><tr><td><div id="wrap"><div class="comments">comments</div><div class="sidebar">sidebar</div><p>text</p></div></td></tr></tbody></table></body></html>`,
+			expected: `<html><head></head><body><table><tbody><tr><td><div id="wrap"><p>text</p></div></td></tr></tbody></table></body></html>`,
+		},
 	}
 
 	for _, tc := range testCases {

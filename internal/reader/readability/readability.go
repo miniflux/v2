@@ -13,6 +13,7 @@ import (
 
 	"github.com/PuerkitoBio/goquery"
 	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
 const defaultTagsToScore = "section,h2,h3,h4,h5,h6,p,td,pre,div"
@@ -223,8 +224,8 @@ func removeUnlikelyCandidates(document *goquery.Document) {
 			continue
 		}
 
-		// Don't remove elements within code blocks (pre or code tags)
-		if s.Closest("pre,code").Length() > 0 {
+		// Don't remove elements within code blocks (pre or code tags) or tables
+		if s.Closest("pre,code").Length() > 0 || hasTableAncestor(s.Get(0)) {
 			continue
 		}
 
@@ -234,6 +235,19 @@ func removeUnlikelyCandidates(document *goquery.Document) {
 			s.Remove()
 		}
 	}
+}
+
+// hasTableAncestor reports whether one of the four closest ancestors is a table.
+// The lookup is bounded, as in Mozilla Readability, so that pages laid out with
+// a table still get their unlikely candidates removed.
+func hasTableAncestor(node *html.Node) bool {
+	for depth := 0; node.Parent != nil && depth < 4; depth++ {
+		node = node.Parent
+		if node.DataAtom == atom.Table {
+			return true
+		}
+	}
+	return false
 }
 
 func getTopCandidate(document *goquery.Document, candidates candidateList) *candidate {
