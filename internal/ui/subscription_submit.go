@@ -64,6 +64,7 @@ func (h *handler) submitSubscription(w http.ResponseWriter, r *http.Request) {
 		WithCustomApplicationProxyURL(config.Opts.HTTPClientProxyURL()).
 		UseCustomApplicationProxyURL(subscriptionForm.FetchViaProxy).
 		WithUserAgent(subscriptionForm.UserAgent, config.Opts.HTTPClientUserAgent()).
+		WithAcceptLanguage(subscriptionForm.AcceptLanguage, subscriptionForm.URL).
 		WithCookie(subscriptionForm.Cookie, subscriptionForm.URL).
 		WithUsernameAndPassword(subscriptionForm.Username, subscriptionForm.Password).
 		IgnoreTLSErrors(subscriptionForm.AllowSelfSignedCertificates).
@@ -99,6 +100,7 @@ func (h *handler) submitSubscription(w http.ResponseWriter, r *http.Request) {
 			Crawler:                     subscriptionForm.Crawler,
 			IgnoreEntryUpdates:          subscriptionForm.IgnoreEntryUpdates,
 			UserAgent:                   subscriptionForm.UserAgent,
+			AcceptLanguage:              subscriptionForm.AcceptLanguage,
 			Cookie:                      subscriptionForm.Cookie,
 			Username:                    subscriptionForm.Username,
 			Password:                    subscriptionForm.Password,
@@ -129,6 +131,7 @@ func (h *handler) submitSubscription(w http.ResponseWriter, r *http.Request) {
 			IgnoreEntryUpdates:          subscriptionForm.IgnoreEntryUpdates,
 			AllowSelfSignedCertificates: subscriptionForm.AllowSelfSignedCertificates,
 			UserAgent:                   subscriptionForm.UserAgent,
+			AcceptLanguage:              subscriptionForm.AcceptLanguage,
 			Cookie:                      subscriptionForm.Cookie,
 			Username:                    subscriptionForm.Username,
 			Password:                    subscriptionForm.Password,

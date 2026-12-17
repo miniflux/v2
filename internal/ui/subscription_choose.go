@@ -53,6 +53,7 @@ func (h *handler) showChooseSubscriptionPage(w http.ResponseWriter, r *http.Requ
 		IgnoreEntryUpdates:          subscriptionForm.IgnoreEntryUpdates,
 		AllowSelfSignedCertificates: subscriptionForm.AllowSelfSignedCertificates,
 		UserAgent:                   subscriptionForm.UserAgent,
+		AcceptLanguage:              subscriptionForm.AcceptLanguage,
 		Cookie:                      subscriptionForm.Cookie,
 		Username:                    subscriptionForm.Username,
 		Password:                    subscriptionForm.Password,

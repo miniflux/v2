@@ -47,18 +47,20 @@ const (
 )
 
 type RequestBuilder struct {
-	headers            http.Header
-	cookie             string
-	cookieSiteHost     string
-	clientProxyURL     *url.URL
-	clientTimeout      time.Duration
-	useClientProxy     bool
-	withoutRedirects   bool
-	ignoreTLSErrors    bool
-	disableHTTP2       bool
-	disableCompression bool
-	proxyRotator       *proxyrotator.ProxyRotator
-	feedProxyURL       string
+	headers                 http.Header
+	acceptLanguage          string
+	acceptLanguageSiteHosts []string
+	cookie                  string
+	cookieSiteHost          string
+	clientProxyURL          *url.URL
+	clientTimeout           time.Duration
+	useClientProxy          bool
+	withoutRedirects        bool
+	ignoreTLSErrors         bool
+	disableHTTP2            bool
+	disableCompression      bool
+	proxyRotator            *proxyrotator.ProxyRotator
+	feedProxyURL            string
 }
 
 func NewRequestBuilder() *RequestBuilder {
@@ -101,6 +103,22 @@ func (r *RequestBuilder) WithUserAgent(userAgent string, defaultUserAgent string
 		r.headers.Set("User-Agent", userAgent)
 	} else {
 		r.headers.Set("User-Agent", defaultUserAgent)
+	}
+	return r
+}
+
+// WithAcceptLanguage sets the language preference for the given sites only.
+func (r *RequestBuilder) WithAcceptLanguage(value string, siteURLs ...string) *RequestBuilder {
+	r.acceptLanguage = ""
+	r.acceptLanguageSiteHosts = nil
+	if strings.TrimSpace(value) == "" {
+		return r
+	}
+	r.acceptLanguage = value
+	for _, siteURL := range siteURLs {
+		if parsed, err := url.Parse(siteURL); err == nil && parsed.Hostname() != "" {
+			r.acceptLanguageSiteHosts = append(r.acceptLanguageSiteHosts, parsed.Hostname())
+		}
 	}
 	return r
 }
@@ -204,8 +222,10 @@ func (r *RequestBuilder) ExecuteRequest(requestURL string) (*http.Response, erro
 	// The environment proxy is resolved with httpproxy rather than
 	// http.ProxyFromEnvironment, which caches the environment on first use.
 	routingTransport := &proxyRoutingTransport{
-		selectProxy: httpproxy.FromEnvironment().ProxyFunc(),
-		trustProxy:  true,
+		selectProxy:             httpproxy.FromEnvironment().ProxyFunc(),
+		trustProxy:              true,
+		acceptLanguage:          r.acceptLanguage,
+		acceptLanguageSiteHosts: r.acceptLanguageSiteHosts,
 	}
 
 	if clientProxyURL != nil {
@@ -429,11 +449,13 @@ type proxyRoute struct {
 	err                error
 }
 
-// proxyRoutingTransport selects the proxy of each request and records it in the request context.
+// proxyRoutingTransport selects the proxy and applies the scoped language preference for each hop.
 type proxyRoutingTransport struct {
-	transport   *http.Transport
-	selectProxy func(*url.URL) (*url.URL, error)
-	trustProxy  bool
+	transport               *http.Transport
+	selectProxy             func(*url.URL) (*url.URL, error)
+	trustProxy              bool
+	acceptLanguage          string
+	acceptLanguageSiteHosts []string
 }
 
 func (t *proxyRoutingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -443,5 +465,14 @@ func (t *proxyRoutingTransport) RoundTrip(req *http.Request) (*http.Response, er
 		route.trustedDialAddress = normalizeProxyDialAddress(proxyURL)
 	}
 
-	return t.transport.RoundTrip(req.WithContext(context.WithValue(req.Context(), proxyRouteContextKey{}, route)))
+	ctx := context.WithValue(req.Context(), proxyRouteContextKey{}, route)
+	// Set the preference on a copy so net/http never forwards it itself.
+	if slices.ContainsFunc(t.acceptLanguageSiteHosts, func(siteHost string) bool {
+		return isSameSite(req.URL.Hostname(), siteHost)
+	}) {
+		req = req.Clone(ctx)
+		req.Header.Set("Accept-Language", t.acceptLanguage)
+		return t.transport.RoundTrip(req)
+	}
+	return t.transport.RoundTrip(req.WithContext(ctx))
 }
