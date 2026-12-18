@@ -224,8 +224,14 @@ func removeUnlikelyCandidates(document *goquery.Document) {
 			continue
 		}
 
-		// Don't remove elements within code blocks (pre or code tags) or tables
-		if s.Closest("pre,code").Length() > 0 || hasTableAncestor(s.Get(0)) {
+		// Don't remove table elements (rows, cells, sections and caption)
+		switch s.Get(0).DataAtom {
+		case atom.Tr, atom.Th, atom.Td, atom.Thead, atom.Tbody, atom.Tfoot, atom.Caption:
+			continue
+		}
+
+		// Don't remove elements within code blocks (pre or code tags)
+		if s.Closest("pre,code").Length() > 0 {
 			continue
 		}
 
@@ -235,19 +241,6 @@ func removeUnlikelyCandidates(document *goquery.Document) {
 			s.Remove()
 		}
 	}
-}
-
-// hasTableAncestor reports whether one of the four closest ancestors is a table.
-// The lookup is bounded, as in Mozilla Readability, so that pages laid out with
-// a table still get their unlikely candidates removed.
-func hasTableAncestor(node *html.Node) bool {
-	for depth := 0; node.Parent != nil && depth < 4; depth++ {
-		node = node.Parent
-		if node.DataAtom == atom.Table {
-			return true
-		}
-	}
-	return false
 }
 
 func getTopCandidate(document *goquery.Document, candidates candidateList) *candidate {
