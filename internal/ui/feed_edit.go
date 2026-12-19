@@ -75,6 +75,7 @@ func (h *handler) showEditFeedPage(w http.ResponseWriter, r *http.Request) {
 		PushoverEnabled:             feed.PushoverEnabled,
 		PushoverPriority:            feed.PushoverPriority,
 		ProxyURL:                    feed.ProxyURL,
+		MaxEntries:                  feed.MaxEntries,
 	}
 
 	view := view.New(h.tpl, r)
