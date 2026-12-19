@@ -435,6 +435,7 @@ func (s *Storage) ArchiveEntriesAboveFeedLimit(limit int) (int64, error) {
 			JOIN ranked ON ranked.id = entries.id
 			WHERE
 				ranked.position > ranked.max_entries AND
+				entries.status=$2 AND
 				entries.starred is false AND
 				entries.share_code=''
 			ORDER BY entries.published_at ASC
@@ -451,7 +452,7 @@ func (s *Storage) ArchiveEntriesAboveFeedLimit(limit int) (int64, error) {
 		ON CONFLICT (feed_id, hash) DO NOTHING
 	`
 
-	result, err := s.db.Exec(query, limit)
+	result, err := s.db.Exec(query, limit, model.EntryStatusRead)
 	if err != nil {
 		return 0, fmt.Errorf(`store: unable to archive entries above the feed limit: %v`, err)
 	}

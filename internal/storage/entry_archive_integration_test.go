@@ -25,15 +25,16 @@ func newFeedLimitTestStorage(t *testing.T) *Storage {
 			(22, 1, 1, 'Unlimited feed', 'https://example.org/22', 'https://example.org', 0),
 			(23, 1, 1, 'Single entry feed', 'https://example.org/23', 'https://example.org', 1);
 		INSERT INTO entries (id, user_id, feed_id, hash, title, url, status, starred, share_code, published_at, changed_at) VALUES
-			(1, 1, 21, '1', 'Oldest', 'https://example.org/1', 'unread', false, '', '2025-01-01', '2025-01-01'),
+			(1, 1, 21, '1', 'Oldest', 'https://example.org/1', 'read', false, '', '2025-01-01', '2025-01-01'),
 			(2, 1, 21, '2', 'Starred', 'https://example.org/2', 'read', true, '', '2025-01-02', '2025-01-02'),
 			(3, 1, 21, '3', 'Shared', 'https://example.org/3', 'read', false, 'abc', '2025-01-03', '2025-01-03'),
 			(4, 1, 21, '4', 'Recent', 'https://example.org/4', 'unread', false, '', '2025-01-04', '2025-01-04'),
 			(5, 1, 21, '5', 'Newest', 'https://example.org/5', 'read', false, '', '2025-01-05', '2025-01-05'),
 			(6, 1, 22, '6', 'Old', 'https://example.org/6', 'read', false, '', '2020-01-01', '2020-01-01'),
 			(7, 1, 22, '7', 'Older', 'https://example.org/7', 'unread', false, '', '2019-01-01', '2019-01-01'),
-			(8, 1, 23, '8', 'Replaced', 'https://example.org/8', 'unread', false, '', '2024-12-31', '2024-12-31'),
-			(9, 1, 23, '', 'Kept', 'https://example.org/9', 'unread', false, '', '2025-01-02', '2025-01-02');
+			(8, 1, 23, '8', 'Replaced', 'https://example.org/8', 'read', false, '', '2024-12-31', '2024-12-31'),
+			(9, 1, 23, '', 'Kept', 'https://example.org/9', 'unread', false, '', '2025-01-02', '2025-01-02'),
+			(10, 1, 23, '10', 'Unread', 'https://example.org/10', 'unread', false, '', '2024-12-30', '2024-12-30');
 	`)
 	if err != nil {
 		t.Fatal(err)
@@ -76,7 +77,7 @@ func TestArchiveEntriesAboveFeedLimit(t *testing.T) {
 		t.Fatalf("Got %d archived entries, want 2", count)
 	}
 
-	if ids, want := remainingEntryIDs(t, store), []int64{2, 3, 4, 5, 6, 7, 9}; !slices.Equal(ids, want) {
+	if ids, want := remainingEntryIDs(t, store), []int64{2, 3, 4, 5, 6, 7, 9, 10}; !slices.Equal(ids, want) {
 		t.Fatalf("Got remaining entries %v, want %v", ids, want)
 	}
 
@@ -108,7 +109,7 @@ func TestArchiveEntriesAboveFeedLimitRespectsBatchSize(t *testing.T) {
 	}
 
 	// The oldest entry above a limit goes first.
-	if ids, want := remainingEntryIDs(t, store), []int64{1, 2, 3, 4, 5, 6, 7, 9}; !slices.Equal(ids, want) {
+	if ids, want := remainingEntryIDs(t, store), []int64{1, 2, 3, 4, 5, 6, 7, 9, 10}; !slices.Equal(ids, want) {
 		t.Fatalf("Got remaining entries %v, want %v", ids, want)
 	}
 
