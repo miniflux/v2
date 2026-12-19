@@ -5,7 +5,6 @@ package storage
 
 import (
 	"bytes"
-	"database/sql"
 	"encoding/hex"
 	"strings"
 	"testing"
@@ -92,20 +91,4 @@ func TestUserByAPIKeyFindsKeysHashedByTheMigration(t *testing.T) {
 	if !lastUsedAtIsSet {
 		t.Errorf(`Expected SetAPIKeyUsedTimestamp to update last_used_at`)
 	}
-}
-
-func createTestUser(t *testing.T, db *sql.DB) int64 {
-	t.Helper()
-
-	var userID int64
-	username := "storage_test_user_" + crypto.GenerateRandomStringHex(10)
-	if err := db.QueryRow(`INSERT INTO users (username) VALUES ($1) RETURNING id`, username).Scan(&userID); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if _, err := db.Exec(`DELETE FROM users WHERE id=$1`, userID); err != nil {
-			t.Errorf(`Unable to remove user %d: %v`, userID, err)
-		}
-	})
-	return userID
 }
