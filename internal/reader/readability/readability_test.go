@@ -441,6 +441,16 @@ func TestRemoveUnlikelyCandidates(t *testing.T) {
 			html:     `<html><body><div class="banner article">should be preserved</div><div class="comment main">should be preserved</div><div class="sidebar body">should be preserved</div><div class="footer column">should be preserved</div><div class="header and">should be preserved</div><div class="menu shadow">should be preserved</div><div class="pure-banner">should be removed</div></body></html>`,
 			expected: `<html><head></head><body><div class="banner article">should be preserved</div><div class="comment main">should be preserved</div><div class="sidebar body">should be preserved</div><div class="footer column">should be preserved</div><div class="header and">should be preserved</div><div class="menu shadow">should be preserved</div></body></html>`,
 		},
+		{
+			name:     "preserves table elements",
+			html:     `<html><body><table><caption class="header">Caption</caption><thead class="table-header"><tr class="header"><th class="comment">Notes</th></tr></thead><tbody class="related"><tr><td class="comment">bar</td></tr></tbody><tfoot class="footer"><tr><td>total</td></tr></tfoot></table><div class="banner">banner</div></body></html>`,
+			expected: `<html><head></head><body><table><caption class="header">Caption</caption><thead class="table-header"><tr class="header"><th class="comment">Notes</th></tr></thead><tbody class="related"><tr><td class="comment">bar</td></tr></tbody><tfoot class="footer"><tr><td>total</td></tr></tfoot></table></body></html>`,
+		},
+		{
+			name:     "removes elements directly inside a layout table cell",
+			html:     `<html><body><table><tr><td><div class="header">header</div><p>text</p><div class="footer">footer</div></td></tr></table></body></html>`,
+			expected: `<html><head></head><body><table><tbody><tr><td><p>text</p></td></tr></tbody></table></body></html>`,
+		},
 	}
 
 	for _, tc := range testCases {

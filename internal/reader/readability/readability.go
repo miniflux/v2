@@ -13,6 +13,7 @@ import (
 
 	"github.com/PuerkitoBio/goquery"
 	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
 const defaultTagsToScore = "section,h2,h3,h4,h5,h6,p,td,pre,div"
@@ -220,6 +221,12 @@ func removeUnlikelyCandidates(document *goquery.Document) {
 
 	for _, s := range document.Find(selector).EachIter() {
 		if s.Length() == 0 {
+			continue
+		}
+
+		// Don't remove table elements (rows, cells, sections and caption)
+		switch s.Get(0).DataAtom {
+		case atom.Tr, atom.Th, atom.Td, atom.Thead, atom.Tbody, atom.Tfoot, atom.Caption:
 			continue
 		}
 
