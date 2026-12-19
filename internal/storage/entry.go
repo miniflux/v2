@@ -185,11 +185,19 @@ func (s *Storage) updateEntry(tx *sql.Tx, entry *model.Entry) error {
 			tags=$12,
 			language=$13
 		WHERE
-			user_id=$9 AND feed_id=$10 AND hash=$11
-		RETURNING
-			id
+			user_id=$9 AND feed_id=$10 AND hash=$11 AND
+			(
+				title IS DISTINCT FROM $1 OR
+				url IS DISTINCT FROM $2 OR
+				comments_url IS DISTINCT FROM $3 OR
+				content IS DISTINCT FROM $4 OR
+				author IS DISTINCT FROM $5 OR
+				reading_time IS DISTINCT FROM $6 OR
+				tags IS DISTINCT FROM $12 OR
+				language IS DISTINCT FROM $13
+			)
 	`
-	err := tx.QueryRow(
+	_, err := tx.Exec(
 		query,
 		entry.Title,
 		entry.URL,
@@ -204,7 +212,7 @@ func (s *Storage) updateEntry(tx *sql.Tx, entry *model.Entry) error {
 		entry.Hash,
 		pq.Array(entry.Tags),
 		entry.Language,
-	).Scan(&entry.ID)
+	)
 	if err != nil {
 		return fmt.Errorf(`store: unable to update entry %q: %v`, entry.URL, err)
 	}
@@ -330,7 +338,7 @@ func (s *Storage) RefreshFeedEntries(userID, feedID int64, entries model.Entries
 			return nil, fmt.Errorf(`store: unable to start transaction: %v`, err)
 		}
 
-		entryExists, err := s.entryExists(tx, entry)
+		entryID, err := s.getEntryIDByHash(tx, entry.FeedID, entry.Hash)
 		if err != nil {
 			if rollbackErr := tx.Rollback(); rollbackErr != nil {
 				return nil, fmt.Errorf(`store: unable to rollback transaction: %v (rolled back due to: %v)`, rollbackErr, err)
@@ -338,8 +346,9 @@ func (s *Storage) RefreshFeedEntries(userID, feedID int64, entries model.Entries
 			return nil, err
 		}
 
-		if entryExists {
+		if entryID > 0 {
 			if updateExistingEntries {
+				entry.ID = entryID
 				err = s.updateEntry(tx, entry)
 			}
 		} else {
