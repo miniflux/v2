@@ -17,7 +17,7 @@ func TestStoreFeedIconWhenAnotherTransactionCreatesTheSameIcon(t *testing.T) {
 	store := NewStorage(db)
 
 	suffix := crypto.GenerateRandomStringHex(10)
-	feedID := createIconTestFeed(t, db, "icon_test_user_"+suffix)
+	_, feedID := createTestFeed(t, db)
 
 	icon := &model.Icon{Hash: "icon-test-" + suffix, MimeType: "image/png", Content: []byte(suffix)}
 	t.Cleanup(func() {
@@ -66,34 +66,6 @@ func TestStoreFeedIconWhenAnotherTransactionCreatesTheSameIcon(t *testing.T) {
 	if feedIconID != concurrentIconID {
 		t.Errorf(`Expected feed %d to use icon %d, got %d`, feedID, concurrentIconID, feedIconID)
 	}
-}
-
-// createIconTestFeed creates a user with a feed, removed with the user when the test ends, and returns the feed ID.
-func createIconTestFeed(t *testing.T, db *sql.DB, username string) int64 {
-	t.Helper()
-
-	var userID, categoryID, feedID int64
-	if err := db.QueryRow(`INSERT INTO users (username) VALUES ($1) RETURNING id`, username).Scan(&userID); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if _, err := db.Exec(`DELETE FROM users WHERE id=$1`, userID); err != nil {
-			t.Errorf(`Unable to remove user %d: %v`, userID, err)
-		}
-	})
-
-	if err := db.QueryRow(`INSERT INTO categories (user_id, title) VALUES ($1, 'Icons') RETURNING id`, userID).Scan(&categoryID); err != nil {
-		t.Fatal(err)
-	}
-
-	err := db.QueryRow(
-		`INSERT INTO feeds (user_id, category_id, title, feed_url, site_url) VALUES ($1, $2, 'Icons', 'https://example.org/feed.xml', 'https://example.org/') RETURNING id`,
-		userID, categoryID,
-	).Scan(&feedID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return feedID
 }
 
 // waitForQueryBlockedOnLock waits until a query that contains the given text waits for a lock.
