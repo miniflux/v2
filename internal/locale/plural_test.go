@@ -126,6 +126,13 @@ func TestPluralRules(t *testing.T) {
 			11: 2, // n%10 == 1 but n%100 == 11, so default case
 			21: 0, // n%10 == 1 && n%100 != 11
 		},
+		// Swedish (sv_SE) - n != 1
+		"sv_SE": {
+			0: 1, // n != 1
+			1: 0, // n == 1
+			2: 1, // n != 1
+			5: 1, // n != 1
+		},
 		// Turkish (tr_TR) - uses default rule
 		"tr_TR": {
 			0: 0, // n <= 1

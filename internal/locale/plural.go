@@ -31,7 +31,7 @@ func getPluralForm(lang string, n int) int {
 		default:
 			return 2
 		}
-	case "gl_ES":
+	case "gl_ES", "sv_SE":
 		if n != 1 {
 			return 1
 		}
