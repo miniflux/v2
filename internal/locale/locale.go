@@ -24,6 +24,7 @@ var AvailableLanguages = map[string]string{
 	"pt_BR":            "Português Brasileiro",
 	"ro_RO":            "Română",
 	"ru_RU":            "Русский",
+	"sv_SE":            "Svenska",
 	"tr_TR":            "Türkçe",
 	"uk_UA":            "Українська",
 	"vi_VN":            "Tiếng Việt",

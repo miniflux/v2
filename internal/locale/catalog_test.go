@@ -148,6 +148,7 @@ func TestTranslationFilePluralForms(t *testing.T) {
 		"pt_BR":            2,
 		"ro_RO":            3,
 		"ru_RU":            3,
+		"sv_SE":            2,
 		"tr_TR":            2,
 		"uk_UA":            3,
 		"vi_VN":            1,
