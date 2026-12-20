@@ -6,6 +6,7 @@ package config // import "miniflux.app/v2/internal/config"
 import (
 	"errors"
 	"maps"
+	"math"
 	"net"
 	"net/url"
 	"slices"
@@ -161,6 +162,13 @@ func NewConfigOptions() *configOptions {
 				valueType:      dayType,
 				validator: func(rawValue string) error {
 					return validateGreaterOrEqualThan(rawValue, 1)
+				},
+			},
+			"CLEANUP_REMOVE_TOMBSTONES_DAYS": {
+				rawValue:  "0",
+				valueType: dayType,
+				validator: func(rawValue string) error {
+					return validateRange(rawValue, 0, int(math.MaxInt64/(24*time.Hour)))
 				},
 			},
 			"CREATE_ADMIN": {
@@ -721,6 +729,10 @@ func (c *configOptions) CleanupFrequency() time.Duration {
 
 func (c *configOptions) CleanupRemoveSessionsInterval() time.Duration {
 	return c.options["CLEANUP_REMOVE_SESSIONS_DAYS"].parsedDuration
+}
+
+func (c *configOptions) CleanupRemoveTombstonesInterval() time.Duration {
+	return c.options["CLEANUP_REMOVE_TOMBSTONES_DAYS"].parsedDuration
 }
 
 func (c *configOptions) CreateAdmin() bool {
