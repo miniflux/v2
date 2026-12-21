@@ -46,11 +46,11 @@
     {{ end }}
     {{ if hasOAuth2Provider "google" }}
     <div class="oauth2">
-        <a href="{{ routePath "/oauth2/%s/redirect" "google" }}">{{ t "page.login.google_signin" }}</a>
+        <a href="{{ routePath "/oauth2/%s/redirect" "google" }}{{ if .redirectURL }}?redirect_url={{ .redirectURL }}{{ end }}">{{ t "page.login.google_signin" }}</a>
     </div>
     {{ else if hasOAuth2Provider "oidc" }}
     <div class="oauth2">
-        <a href="{{ routePath "/oauth2/%s/redirect" "oidc" }}">{{ t "page.login.oidc_signin" oidcProviderName }}</a>
+        <a href="{{ routePath "/oauth2/%s/redirect" "oidc" }}{{ if .redirectURL }}?redirect_url={{ .redirectURL }}{{ end }}">{{ t "page.login.oidc_signin" oidcProviderName }}</a>
     </div>
     {{ end }}
 </section>

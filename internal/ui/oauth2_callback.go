@@ -15,6 +15,7 @@ import (
 	"miniflux.app/v2/internal/http/response"
 	"miniflux.app/v2/internal/locale"
 	"miniflux.app/v2/internal/model"
+	"miniflux.app/v2/internal/urllib"
 )
 
 func (h *handler) oauth2Callback(w http.ResponseWriter, r *http.Request) {
@@ -45,6 +46,7 @@ func (h *handler) oauth2Callback(w http.ResponseWriter, r *http.Request) {
 	}
 
 	codeVerifier := sess.OAuth2CodeVerifier()
+	redirectURL := sess.OAuth2RedirectURL()
 	sess.ClearOAuth2Flow()
 
 	authProvider, err := getOAuth2Manager(r.Context()).FindProvider(provider)
@@ -169,6 +171,11 @@ func (h *handler) oauth2Callback(w http.ResponseWriter, r *http.Request) {
 	h.store.SetLastLogin(user.ID)
 	if err := authenticateWebSession(w, r, h.store, user); err != nil {
 		response.HTMLServerError(w, r, err)
+		return
+	}
+
+	if urllib.IsRelativePath(redirectURL) {
+		response.HTMLRedirect(w, r, redirectURL)
 		return
 	}
 
