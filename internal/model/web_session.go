@@ -49,6 +49,7 @@ type webSessionState struct {
 type WebSessionOAuth2 struct {
 	State        string `json:"state,omitempty"`
 	CodeVerifier string `json:"code_verifier,omitempty"`
+	RedirectURL  string `json:"redirect_url,omitempty"`
 }
 
 // NewWebSession builds an unauthenticated browser session with a fresh
@@ -167,6 +168,15 @@ func (s *WebSession) OAuth2CodeVerifier() string {
 	return ""
 }
 
+// OAuth2RedirectURL returns the page to return to once the OAuth2 flow completes,
+// or empty if no such page was recorded.
+func (s *WebSession) OAuth2RedirectURL() string {
+	if s.state.OAuth2 != nil {
+		return s.state.OAuth2.RedirectURL
+	}
+	return ""
+}
+
 // ConsumeWebAuthnSession returns and clears the pending WebAuthn session data.
 func (s *WebSession) ConsumeWebAuthnSession() *webauthn.SessionData {
 	data := s.state.WebAuthn
@@ -221,12 +231,14 @@ func (s *WebSession) SetErrorMessage(message string) {
 	s.state.ErrorMessage = message
 }
 
-// StartOAuth2Flow stores the OAuth2 state parameter and PKCE code verifier.
-func (s *WebSession) StartOAuth2Flow(state, codeVerifier string) {
+// StartOAuth2Flow stores the OAuth2 state parameter, PKCE code verifier, and the
+// page to return to after the flow completes.
+func (s *WebSession) StartOAuth2Flow(state, codeVerifier, redirectURL string) {
 	s.dirty = true
 	s.state.OAuth2 = &WebSessionOAuth2{
 		State:        state,
 		CodeVerifier: codeVerifier,
+		RedirectURL:  redirectURL,
 	}
 }
 

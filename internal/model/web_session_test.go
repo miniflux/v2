@@ -261,14 +261,20 @@ func TestWebSession_OAuth2FlowLifecycle(t *testing.T) {
 	if session.OAuth2CodeVerifier() != "" {
 		t.Error("OAuth2CodeVerifier() must be empty by default")
 	}
+	if session.OAuth2RedirectURL() != "" {
+		t.Error("OAuth2RedirectURL() must be empty by default")
+	}
 
-	session.StartOAuth2Flow("state-token", "code-verifier")
+	session.StartOAuth2Flow("state-token", "code-verifier", "/feeds")
 
 	if got := session.OAuth2State(); got != "state-token" {
 		t.Errorf("OAuth2State() = %q, want %q", got, "state-token")
 	}
 	if got := session.OAuth2CodeVerifier(); got != "code-verifier" {
 		t.Errorf("OAuth2CodeVerifier() = %q, want %q", got, "code-verifier")
+	}
+	if got := session.OAuth2RedirectURL(); got != "/feeds" {
+		t.Errorf("OAuth2RedirectURL() = %q, want %q", got, "/feeds")
 	}
 	if !session.IsDirty() {
 		t.Error("StartOAuth2Flow must mark the session dirty")
@@ -281,6 +287,9 @@ func TestWebSession_OAuth2FlowLifecycle(t *testing.T) {
 	}
 	if session.OAuth2CodeVerifier() != "" {
 		t.Errorf("OAuth2CodeVerifier() after Clear = %q, want empty", session.OAuth2CodeVerifier())
+	}
+	if session.OAuth2RedirectURL() != "" {
+		t.Errorf("OAuth2RedirectURL() after Clear = %q, want empty", session.OAuth2RedirectURL())
 	}
 }
 
@@ -373,7 +382,7 @@ func TestWebSession_StateRoundTrip(t *testing.T) {
 	original.SeedPreferences("de_DE", "light_sans_serif")
 	original.SetSuccessMessage("saved")
 	original.SetErrorMessage("oops")
-	original.StartOAuth2Flow("state-token", "code-verifier")
+	original.StartOAuth2Flow("state-token", "code-verifier", "")
 	original.MarkForceRefreshed()
 	originalRefreshAt := original.LastForceRefresh()
 
@@ -415,7 +424,7 @@ func TestWebSession_StateRoundTrip(t *testing.T) {
 func TestWebSession_UnmarshalState_EmptyDataResetsState(t *testing.T) {
 	session := &WebSession{}
 	session.SeedPreferences("fr_FR", "")
-	session.StartOAuth2Flow("s", "v")
+	session.StartOAuth2Flow("s", "v", "")
 
 	if err := session.UnmarshalState(nil); err != nil {
 		t.Fatalf("UnmarshalState(nil) error: %v", err)

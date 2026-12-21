@@ -10,6 +10,7 @@ import (
 	"miniflux.app/v2/internal/http/request"
 	"miniflux.app/v2/internal/http/response"
 	"miniflux.app/v2/internal/oauth2"
+	"miniflux.app/v2/internal/urllib"
 )
 
 func (h *handler) oauth2Redirect(w http.ResponseWriter, r *http.Request) {
@@ -30,9 +31,14 @@ func (h *handler) oauth2Redirect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	redirectURL := request.QueryStringParam(r, "redirect_url", "")
+	if !urllib.IsRelativePath(redirectURL) {
+		redirectURL = ""
+	}
+
 	auth := oauth2.GenerateAuthorization(authProvider.Config())
 
-	request.WebSession(r).StartOAuth2Flow(auth.State(), auth.CodeVerifier())
+	request.WebSession(r).StartOAuth2Flow(auth.State(), auth.CodeVerifier(), redirectURL)
 
 	response.HTMLRedirect(w, r, auth.RedirectURL())
 }
