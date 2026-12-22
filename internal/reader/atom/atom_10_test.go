@@ -2042,3 +2042,32 @@ func TestParseFeedWithUnqualifiedLangAttribute(t *testing.T) {
 		t.Errorf("Expected empty language for unqualified lang attribute, got: %q", feed.Language)
 	}
 }
+
+func TestParseAtom10EntryLinkPrefersHTMLAlternate(t *testing.T) {
+	data := `<?xml version="1.0" encoding="utf-8"?>
+	<feed xmlns="http://www.w3.org/2005/Atom">
+	  <title>Example Feed</title>
+	  <link rel="alternate" type="text/html" href="https://example.org/"/>
+	  <updated>2026-12-22T10:00:00Z</updated>
+	  <entry>
+		<title>Post</title>
+		<id>https://example.org/posts/1</id>
+		<link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/>
+		<link rel="alternate" type="text/html" href="https://example.org/posts/1.html"/>
+		<updated>2026-12-22T10:00:00Z</updated>
+	  </entry>
+	</feed>`
+
+	feed, err := Parse("https://example.org/feed.atom", bytes.NewReader([]byte(data)), "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(feed.Entries) != 1 {
+		t.Fatalf("Expected 1 entry, got %d", len(feed.Entries))
+	}
+
+	if feed.Entries[0].URL != "https://example.org/posts/1.html" {
+		t.Errorf(`Unexpected entry URL, got %q instead of %q`, feed.Entries[0].URL, "https://example.org/posts/1.html")
+	}
+}
