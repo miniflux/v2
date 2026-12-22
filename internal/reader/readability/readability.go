@@ -188,7 +188,7 @@ func getArticle(topCandidate *candidate, candidates candidateList) string {
 	return output.String()
 }
 
-func shouldRemoveCandidate(str string) bool {
+func shouldRemoveCandidate(str string, strongOnly bool) bool {
 	str = strings.ToLower(str)
 
 	// Those candidates have no false-positives, no need to check against `maybeCandidate`
@@ -196,6 +196,10 @@ func shouldRemoveCandidate(str string) bool {
 		if strings.Contains(str, strongCandidateToRemove) {
 			return true
 		}
+	}
+
+	if strongOnly {
+		return false
 	}
 
 	isFalsePositive := false
@@ -214,7 +218,24 @@ func shouldRemoveCandidate(str string) bool {
 	return false
 }
 
+func closestTable(node *html.Node) *html.Node {
+	for parent := node.Parent; parent != nil; parent = parent.Parent {
+		if parent.DataAtom == atom.Table {
+			return parent
+		}
+	}
+	return nil
+}
+
 func removeUnlikelyCandidates(document *goquery.Document) {
+	// A table with its own th, thead or caption is a data table, other tables are likely used for layout.
+	dataTables := make(map[*html.Node]bool)
+	for _, node := range document.Find("th,thead,caption").Nodes {
+		if table := closestTable(node); table != nil {
+			dataTables[table] = true
+		}
+	}
+
 	// Only select tags with either a class or an id attribute,
 	// and never the html nor body tags, as we don't want to ever remove them.
 	selector := "[class]:not(body,html)" + "," + "[id]:not(body,html)"
@@ -224,20 +245,21 @@ func removeUnlikelyCandidates(document *goquery.Document) {
 			continue
 		}
 
-		// Don't remove table elements (rows, cells, sections and caption)
-		switch s.Get(0).DataAtom {
-		case atom.Tr, atom.Th, atom.Td, atom.Thead, atom.Tbody, atom.Tfoot, atom.Caption:
-			continue
-		}
-
 		// Don't remove elements within code blocks (pre or code tags)
 		if s.Closest("pre,code").Length() > 0 {
 			continue
 		}
 
-		if class, ok := s.Attr("class"); ok && shouldRemoveCandidate(class) {
+		// Only remove strong candidates among the rows, cells, sections and caption of a data table
+		strongOnly := false
+		switch node := s.Get(0); node.DataAtom {
+		case atom.Tr, atom.Th, atom.Td, atom.Thead, atom.Tbody, atom.Tfoot, atom.Caption:
+			strongOnly = dataTables[closestTable(node)]
+		}
+
+		if class, ok := s.Attr("class"); ok && shouldRemoveCandidate(class, strongOnly) {
 			s.Remove()
-		} else if id, ok := s.Attr("id"); ok && shouldRemoveCandidate(id) {
+		} else if id, ok := s.Attr("id"); ok && shouldRemoveCandidate(id, strongOnly) {
 			s.Remove()
 		}
 	}
