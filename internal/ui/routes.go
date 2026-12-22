@@ -70,12 +70,12 @@ func isSessionStartRoute(r *http.Request) bool {
 	return false
 }
 
-// loginRedirectURL builds the login page URL with the given request URI
-// stored in the redirect_url query parameter.
-func loginRedirectURL(basePath, requestURI string) string {
-	loginURL, _ := url.Parse(basePath + "/")
-	values := loginURL.Query()
-	values.Set("redirect_url", requestURI)
-	loginURL.RawQuery = values.Encode()
-	return loginURL.String()
+// loginRedirectURL builds the login page URL, storing the request URI in the
+// redirect_url query parameter for GET requests only.
+func loginRedirectURL(basePath string, r *http.Request) string {
+	loginURL := basePath + "/"
+	if r.Method != http.MethodGet {
+		return loginURL
+	}
+	return loginURL + "?" + url.Values{"redirect_url": {r.RequestURI}}.Encode()
 }
