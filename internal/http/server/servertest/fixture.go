@@ -69,6 +69,10 @@ func NewFeedFixture(t testing.TB) *FeedFixture {
 		fmt.Fprint(w, fixture.feedDocument())
 	})
 
+	mux.HandleFunc("GET /feed-redirect.xml", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/feed.xml", http.StatusFound)
+	})
+
 	mux.HandleFunc("GET /icon.png", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/png")
 		w.Write(icon)

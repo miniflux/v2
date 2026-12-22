@@ -144,7 +144,23 @@ func (h *handler) updateFeedHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	previousFeedURL := originalFeed.FeedURL
 	feedModificationRequest.Patch(originalFeed)
+	if originalFeed.FeedURL != previousFeedURL {
+		effectiveURL, localizedError := feedHandler.ResolveFeedURL(originalFeed)
+		if localizedError != nil {
+			response.JSONBadRequest(w, r, localizedError.Error())
+			return
+		}
+
+		if h.store.AnotherFeedURLExists(userID, originalFeed.ID, effectiveURL) {
+			response.JSONBadRequest(w, r, locale.NewLocalizedError("error.feed_already_exists").Error())
+			return
+		}
+
+		originalFeed.FeedURL = effectiveURL
+	}
+
 	originalFeed.ResetErrorCounter()
 	if err := h.store.UpdateFeed(originalFeed); err != nil {
 		response.JSONServerError(w, r, err)
