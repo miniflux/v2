@@ -41,7 +41,7 @@ func (m *webSessionMiddleware) handle(next http.Handler) http.Handler {
 			// Visitors without a session are sent to the login page and have
 			// nothing to remember yet, so don't persist a session for them.
 			if !isPublicRoute(r) {
-				response.HTMLRedirect(w, r, loginRedirectURL(m.basePath, r.RequestURI))
+				response.HTMLRedirect(w, r, loginRedirectURL(m.basePath, r))
 				return
 			}
 
@@ -67,7 +67,7 @@ func (m *webSessionMiddleware) handle(next http.Handler) http.Handler {
 		r = r.WithContext(ctx)
 
 		if !request.IsAuthenticated(r) && !isPublicRoute(r) {
-			response.HTMLRedirect(w, r, loginRedirectURL(m.basePath, r.RequestURI))
+			response.HTMLRedirect(w, r, loginRedirectURL(m.basePath, r))
 			return
 		}
 
