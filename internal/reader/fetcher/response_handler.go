@@ -4,7 +4,7 @@
 package fetcher // import "miniflux.app/v2/internal/reader/fetcher"
 
 import (
-	"crypto/x509"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
@@ -262,17 +262,6 @@ func isNetworkError(err error) bool {
 }
 
 func isSSLError(err error) bool {
-	if _, ok := errors.AsType[x509.UnknownAuthorityError](err); ok {
-		return true
-	}
-
-	if _, ok := errors.AsType[x509.HostnameError](err); ok {
-		return true
-	}
-
-	if _, ok := errors.AsType[x509.InsecureAlgorithmError](err); ok {
-		return true
-	}
-
-	return false
+	_, ok := errors.AsType[*tls.CertificateVerificationError](err)
+	return ok
 }
