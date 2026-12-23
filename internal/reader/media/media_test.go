@@ -85,6 +85,15 @@ func TestDescription(t *testing.T) {
 		{"plain", "a\nhttp://www.example.org/", `a<br><a href="http://www.example.org/">http://www.example.org/</a>`},
 		{"plain", "Link: https://example.com/path\n\nAnother: https://example.org",
 			`Link: <a href="https://example.com/path">https://example.com/path</a><br><br>Another: <a href="https://example.org">https://example.org</a>`},
+		{"plain", `See https://example.org/path.`, `See <a href="https://example.org/path">https://example.org/path</a>.`},
+		{"plain", `Made with Example (https://example.org), thanks`, `Made with Example (<a href="https://example.org">https://example.org</a>), thanks`},
+		{"plain", `https://example.org/item-(new)`, `<a href="https://example.org/item-(new)">https://example.org/item-(new)</a>`},
+		{"plain", `(https://example.org/item_(new))`, `(<a href="https://example.org/item_(new)">https://example.org/item_(new)</a>)`},
+		{"plain", `https://example.org/search?q=(a(b))&page=2`, `<a href="https://example.org/search?q=(a(b))&page=2">https://example.org/search?q=(a(b))&page=2</a>`},
+		{"plain", `(see https://example.org/search?q=(a(b))&page=2).`, `(see <a href="https://example.org/search?q=(a(b))&page=2">https://example.org/search?q=(a(b))&page=2</a>).`},
+		{"plain", `https://example.org/a,b;c:d!e.html`, `<a href="https://example.org/a,b;c:d!e.html">https://example.org/a,b;c:d!e.html</a>`},
+		{"plain", `Read "https://example.org/a?b=c"`, `Read "<a href="https://example.org/a?b=c">https://example.org/a?b=c</a>"`},
+		{"plain", `https://example.org/café/`, `<a href="https://example.org/café/">https://example.org/café/</a>`},
 	}
 
 	for _, scenario := range scenarios {

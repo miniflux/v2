@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-var textLinkRegex = regexp.MustCompile(`(?mi)(\bhttps?://[^\s]+)`)
+var textLinkRegex = regexp.MustCompile(`(?i)\bhttps?://[^\s<>"().,;:!?'][^\s<>"]*`)
 
 // Specs: https://www.rssboard.org/media-rss
 type MediaItemElement struct {
@@ -155,8 +155,25 @@ func (d *Description) HTML() string {
 		return d.Description
 	}
 
-	content := textLinkRegex.ReplaceAllString(d.Description, `<a href="${1}">${1}</a>`)
+	content := textLinkRegex.ReplaceAllStringFunc(d.Description, func(match string) string {
+		link := trimLinkPunctuation(match)
+		return `<a href="` + link + `">` + link + `</a>` + match[len(link):]
+	})
 	return strings.ReplaceAll(content, "\n", "<br>")
+}
+
+// trimLinkPunctuation removes the punctuation that follows a link. A closing
+// parenthesis is removed only when the link does not contain its opening one.
+func trimLinkPunctuation(link string) string {
+	unopened := strings.Count(link, ")") - strings.Count(link, "(")
+	for {
+		link = strings.TrimRight(link, ".,;:!?'")
+		if unopened <= 0 || !strings.HasSuffix(link, ")") {
+			return link
+		}
+		link = link[:len(link)-1]
+		unopened--
+	}
 }
 
 // DescriptionList represents a list of "media:description" XML elements.
