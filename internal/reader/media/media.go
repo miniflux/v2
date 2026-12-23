@@ -10,7 +10,9 @@ import (
 	"strings"
 )
 
-var textLinkRegex = regexp.MustCompile(`(?mi)(\bhttps?://[^\s]+)`)
+// textLinkRegex leaves out the punctuation that follows a link. A closing
+// parenthesis is part of the link only when the link also contains the opening one.
+var textLinkRegex = regexp.MustCompile(`(?i)(\bhttps?://(?:\([^\s()<>"]*\)|[^\s()<>"])*(?:\([^\s()<>"]*\)|[^\s()<>".,;:!?']))`)
 
 // Specs: https://www.rssboard.org/media-rss
 type MediaItemElement struct {
