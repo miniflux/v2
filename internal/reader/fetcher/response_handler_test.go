@@ -4,9 +4,13 @@
 package fetcher // import "miniflux.app/v2/internal/reader/fetcher"
 
 import (
+	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"io"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -290,5 +294,39 @@ func TestResponseHandlerCloseClosesBodyOnClientError(t *testing.T) {
 
 	if !body.closed {
 		t.Error("Expected response body to be closed")
+	}
+}
+
+func TestLocalizedErrorWithInvalidCertificate(t *testing.T) {
+	server := httptest.NewTLSServer(http.NotFoundHandler())
+	defer server.Close()
+
+	trustedCertificates := x509.NewCertPool()
+	trustedCertificates.AddCert(server.Certificate())
+
+	tests := map[string]*tls.Config{
+		"expired certificate": {
+			RootCAs: trustedCertificates,
+			Time:    func() time.Time { return server.Certificate().NotAfter.Add(time.Hour) },
+		},
+		"unknown authority": {RootCAs: x509.NewCertPool()},
+		"wrong hostname":    {RootCAs: trustedCertificates, ServerName: "miniflux.app"},
+	}
+
+	for name, tlsConfig := range tests {
+		t.Run(name, func(t *testing.T) {
+			client := &http.Client{Transport: &http.Transport{TLSClientConfig: tlsConfig}}
+			responseHandler := NewResponseHandler(client.Get(server.URL))
+			defer responseHandler.Close()
+
+			localizedError := responseHandler.LocalizedError()
+			if localizedError == nil {
+				t.Fatal("Expected an error, got nil")
+			}
+
+			if message := localizedError.Translate("en_US"); !strings.HasPrefix(message, "TLS error:") {
+				t.Errorf("Expected a TLS error, got %q", message)
+			}
+		})
 	}
 }
