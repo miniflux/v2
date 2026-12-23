@@ -23,7 +23,7 @@ func Parse(rawInput string) (time.Time, error) {
 		return time.Unix(timestamp, 0), nil
 	}
 
-	value, wallClockLocation := replaceIANATimezone(input)
+	value, wallClockLocation := replaceIANATimezone(stripComment(input))
 	value = padShortOffset(normalizeRFC3339Separators(replacer.Replace(value)))
 
 	parsed, ok := parseLayouts(value)
@@ -36,6 +36,21 @@ func Parse(rawInput string) (time.Time, error) {
 	}
 
 	return checkTimezoneRange(parsed), nil
+}
+
+// stripComment removes a trailing comment, such as the time zone name some
+// feeds put in parentheses after the offset: RFC 822 allows comments anywhere
+// in a date, and no layout accepts them.
+func stripComment(value string) string {
+	if !strings.HasSuffix(value, ")") {
+		return value
+	}
+
+	if index := strings.LastIndexByte(value, '('); index > 0 {
+		return strings.TrimSpace(value[:index])
+	}
+
+	return value
 }
 
 // parseLayouts parses the value with the first layout that matches it.
