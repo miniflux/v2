@@ -5,6 +5,7 @@ package storage
 
 import (
 	"testing"
+	"time"
 
 	"miniflux.app/v2/internal/model"
 )
@@ -73,6 +74,42 @@ func TestRefreshFeedEntriesUpdatesEnclosuresOfUnchangedEntries(t *testing.T) {
 	}
 	if enclosureCount != 0 {
 		t.Errorf(`Expected the removed enclosure to be deleted, got %d enclosures`, enclosureCount)
+	}
+}
+
+func TestCleanOldEntryTombstones(t *testing.T) {
+	db := openTestDatabase(t)
+	store := NewStorage(db)
+	_, feedID := createTestFeed(t, db)
+	_, otherFeedID := createTestFeed(t, db)
+
+	_, err := db.Exec(`
+		INSERT INTO entry_tombstones (feed_id, hash, deleted_at) VALUES
+			($1, 'first', now() - interval '40 days'),
+			($1, 'second', now() - interval '31 days'),
+			($2, 'first', now() - interval '29 days')
+	`, feedID, otherFeedID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if count, err := store.CleanOldEntryTombstones(0, 1); err != nil || count != 0 {
+		t.Fatalf("Expected disabled cleanup to remove nothing, got %d, err=%v", count, err)
+	}
+
+	const retention = 30 * 24 * time.Hour
+	if count, err := store.CleanOldEntryTombstones(retention, 1); err != nil || count != 1 {
+		t.Fatalf("Expected one tombstone to be removed, got %d, err=%v", count, err)
+	}
+	if !store.IsNewEntry(feedID, "first") || store.IsNewEntry(feedID, "second") {
+		t.Fatal("Expected only the oldest entry to be eligible for import again")
+	}
+
+	if count, err := store.CleanOldEntryTombstones(retention, 10); err != nil || count != 1 {
+		t.Fatalf("Expected one remaining expired tombstone, got %d, err=%v", count, err)
+	}
+	if !store.IsNewEntry(feedID, "second") || store.IsNewEntry(otherFeedID, "first") {
+		t.Fatal("Expected the recent tombstone in the other feed to be preserved")
 	}
 }
 

@@ -110,9 +110,10 @@ Default is empty.
 
 ### `CLEANUP_ARCHIVE_BATCH_SIZE`
 
-Number of entries to archive for each job interval.
+Each cleanup job archives up to this many read entries and as many unread entries.
+The same limit applies separately to tombstone removal when enabled.
 
-Default is 10000 entries.
+Default is 10000.
 
 ### `CLEANUP_ARCHIVE_READ_DAYS`
 
@@ -136,7 +137,7 @@ Default is 180 days.
 
 ### `CLEANUP_FREQUENCY_HOURS`
 
-Interval in hours between cleanup jobs (remove old sessions and archive entries).
+Interval in hours between cleanup jobs.
 
 Default is 24 hours.
 
@@ -145,6 +146,15 @@ Default is 24 hours.
 Number of days after which sessions are removed from the database.
 
 Default is 30 days.
+
+### `CLEANUP_REMOVE_TOMBSTONES_DAYS`
+
+Number of days to keep entry tombstones after an entry is deleted.
+Each cleanup job removes up to `CLEANUP_ARCHIVE_BATCH_SIZE` expired tombstones, oldest first.
+
+Once a tombstone is removed, Miniflux may import the entry again if it is still present in the feed.
+
+Default is `0` (keep tombstones indefinitely).
 
 ### `CREATE_ADMIN`
 

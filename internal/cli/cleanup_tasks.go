@@ -48,6 +48,16 @@ func runCleanupTasks(store *storage.Storage) {
 		}
 	}
 
+	if interval := config.Opts.CleanupRemoveTombstonesInterval(); interval > 0 {
+		if rowsAffected, err := store.CleanOldEntryTombstones(interval, config.Opts.CleanupArchiveBatchSize()); err != nil {
+			slog.Error("Unable to clean old entry tombstones", slog.Any("error", err))
+		} else {
+			slog.Info("Entry tombstones cleanup completed",
+				slog.Int64("entry_tombstones_removed", rowsAffected),
+			)
+		}
+	}
+
 	if nbIcons, err := store.CleanupOrphanIcons(); err != nil {
 		slog.Error("Unable to clean orphan icons", slog.Any("error", err))
 	} else {

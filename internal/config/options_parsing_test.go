@@ -1331,6 +1331,34 @@ func TestCleanupRemoveSessionsIntervalOptionParsing(t *testing.T) {
 	}
 }
 
+func TestCleanupRemoveTombstonesIntervalOptionParsing(t *testing.T) {
+	configParser := NewConfigParser()
+
+	if configParser.options.CleanupRemoveTombstonesInterval() != 0 {
+		t.Fatal("Expected tombstone cleanup to be disabled by default")
+	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_REMOVE_TOMBSTONES_DAYS=30"}); err != nil {
+		t.Fatal(err)
+	}
+	if configParser.options.CleanupRemoveTombstonesInterval().Hours() != 24*30 {
+		t.Fatal("Expected CLEANUP_REMOVE_TOMBSTONES_DAYS to be 30 days")
+	}
+
+	if err := configParser.parseLines([]string{"CLEANUP_REMOVE_TOMBSTONES_DAYS=0"}); err != nil {
+		t.Fatal(err)
+	}
+	if configParser.options.CleanupRemoveTombstonesInterval() != 0 {
+		t.Fatal("Expected zero to disable tombstone cleanup")
+	}
+
+	for _, value := range []string{"-1", "never", "106752"} {
+		if err := configParser.parseLines([]string{"CLEANUP_REMOVE_TOMBSTONES_DAYS=" + value}); err == nil {
+			t.Errorf("Expected an error for CLEANUP_REMOVE_TOMBSTONES_DAYS=%s", value)
+		}
+	}
+}
+
 func TestDatabaseConnectionLifetimeOptionParsing(t *testing.T) {
 	configParser := NewConfigParser()
 

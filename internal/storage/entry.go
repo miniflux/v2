@@ -420,6 +420,35 @@ func (s *Storage) ArchiveEntries(status string, interval time.Duration, limit in
 	return count, nil
 }
 
+// CleanOldEntryTombstones removes one batch of expired tombstones, oldest first.
+func (s *Storage) CleanOldEntryTombstones(interval time.Duration, limit int) (int64, error) {
+	if interval <= 0 || limit <= 0 {
+		return 0, nil
+	}
+
+	query := `
+		WITH to_delete AS (
+			SELECT feed_id, hash
+			FROM entry_tombstones
+			WHERE deleted_at < now() - $1::interval
+			ORDER BY deleted_at ASC
+			FOR UPDATE SKIP LOCKED
+			LIMIT $2
+		)
+		DELETE FROM entry_tombstones AS t
+		USING to_delete
+		WHERE t.feed_id = to_delete.feed_id AND t.hash = to_delete.hash
+	`
+
+	days := max(int(interval/(24*time.Hour)), 1)
+	result, err := s.db.Exec(query, fmt.Sprintf("%d days", days), limit)
+	if err != nil {
+		return 0, fmt.Errorf("store: unable to remove old entry tombstones: %v", err)
+	}
+
+	return result.RowsAffected()
+}
+
 // SetEntriesStatus update the status of the given list of entries.
 func (s *Storage) SetEntriesStatus(userID int64, entryIDs []int64, status string) error {
 	query := `
