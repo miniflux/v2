@@ -114,13 +114,14 @@ func (j *JSONAdapter) BuildFeed(baseURL string) *model.Feed {
 		// Populate the entry content. content_html is HTML, but content_text
 		// and summary are plain text (JSON Feed 1.1), so they must be escaped
 		// before being stored as HTML, otherwise the sanitizer drops any
-		// markup-like characters they contain.
+		// markup-like characters they contain. Line breaks are converted too,
+		// as browsers would show them as spaces.
 		if contentHTML := strings.TrimSpace(item.ContentHTML); contentHTML != "" {
 			entry.Content = contentHTML
 		} else if contentText := strings.TrimSpace(item.ContentText); contentText != "" {
-			entry.Content = html.EscapeString(contentText)
+			entry.Content = plainTextToHTML(contentText)
 		} else if summary := strings.TrimSpace(item.Summary); summary != "" {
-			entry.Content = html.EscapeString(summary)
+			entry.Content = plainTextToHTML(summary)
 		}
 
 		// Populate the entry date.
@@ -223,4 +224,8 @@ func appendSorted[I any, O cmp.Ordered](sorted []O, fn func(I) O, values ...I) [
 	}
 
 	return sorted
+}
+
+func plainTextToHTML(text string) string {
+	return strings.ReplaceAll(html.EscapeString(text), "\n", "<br>")
 }
