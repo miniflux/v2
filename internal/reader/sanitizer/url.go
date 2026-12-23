@@ -35,6 +35,7 @@ var validURISchemes = []string{
 	"itms",
 	"magnet",
 	"mailto",
+	"nano",
 	"news",
 	"nntp",
 	"rtmp",

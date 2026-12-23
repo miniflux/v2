@@ -645,6 +645,11 @@ func TestURISchemes(t *testing.T) {
 			expected: `<p>This link is <a href="mailto:jsmith@example.com?subject=A%20Test&amp;body=My%20idea%20is%3A%20%0A" rel="noopener noreferrer" referrerpolicy="no-referrer" target="_blank">valid</a></p>`,
 		},
 		{
+			name:     "nano",
+			input:    `<p>This link is <a href="nano:nano_3wm37qz19zhei7nzscjcopbrbnnachs4p1gnwo5oroi3qonw6inwgoeuufdp?amount=1000">valid</a></p>`,
+			expected: `<p>This link is <a href="nano:nano_3wm37qz19zhei7nzscjcopbrbnnachs4p1gnwo5oroi3qonw6inwgoeuufdp?amount=1000" rel="noopener noreferrer" referrerpolicy="no-referrer" target="_blank">valid</a></p>`,
+		},
+		{
 			name:     "news-double-slash",
 			input:    `<p>This link is <a href="news://news.server.example/*">valid</a></p>`,
 			expected: `<p>This link is <a href="news://news.server.example/*" rel="noopener noreferrer" referrerpolicy="no-referrer" target="_blank">valid</a></p>`,
