@@ -12,6 +12,13 @@ Only the **latest stable release** receives security fixes.
 
 Duplicates and issues already fixed on `main` will be closed without reply.
 
+## Out of Scope
+
+Miniflux intentionally delegates rate limiting for incoming HTTP requests to the reverse proxy.
+
+- Missing rate limiting, brute-force protection, or account lockout is out of scope for all endpoints, including the login page and the APIs.
+- Resource exhaustion is out of scope when it results solely from a high volume of requests, including the expected CPU cost of password verification.
+
 ## Reporting a Vulnerability
 
 Use **[GitHub Security Advisories](https://github.com/miniflux/v2/security/advisories/new)** to report vulnerabilities privately.
