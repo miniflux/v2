@@ -428,7 +428,7 @@
     "menu.edit_feed": "編輯",
     "menu.export": "匯出",
     "menu.feed_entries": "文章",
-    "menu.feeds": "Feeds",
+    "menu.feeds": "訂閱源",
     "menu.flush_history": "清理歷史",
     "menu.history": "歷史",
     "menu.home_page": "主頁",
@@ -503,7 +503,7 @@
     "page.feeds.last_check": "最後檢查時間：",
     "page.feeds.next_check": "下次檢查時間：",
     "page.feeds.read_counter": "已讀文章數",
-    "page.feeds.title": "Feeds",
+    "page.feeds.title": "訂閱源",
     "page.footer.elevator": "返回頂部",
     "page.history.title": "歷史",
     "page.import.title": "匯入",
@@ -581,7 +581,7 @@
     "page.settings.unlink_oidc_account": "解除 %s 帳號關聯",
     "page.settings.webauthn.actions": "操作",
     "page.settings.webauthn.added_on": "新增時間",
-    "page.settings.webauthn.clone_warning": "This passkey's signature counter did not increase on a login, which can mean it was copied. To be safe, remove it and register it again.",
+    "page.settings.webauthn.clone_warning": "此 Passkey 在登入時簽章計數器沒有增加，可能代表它已被複製。為安全起見，請將它移除並重新註冊。",
     "page.settings.webauthn.delete": [
         "刪除 %d 個 Passkey"
     ],
