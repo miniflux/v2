@@ -315,3 +315,31 @@ func TestGetEntryIDsCompatibilityQueries(t *testing.T) {
 		t.Fatalf("Got IDs %v, want [3]", ids)
 	}
 }
+
+func TestGetEntriesNormalizesNullTags(t *testing.T) {
+	store := newEntryQueryTestStorage(t)
+
+	_, err := store.db.Exec(`
+		INSERT INTO entries (id, user_id, feed_id, hash, title, url, author, content, status, starred,
+			published_at, created_at, changed_at, document_vectors, tags) VALUES
+			(8, 1, 11, '8', 'Untagged entry', 'https://example.org/8', '', 'content', 'unread', false,
+				'2025-01-01', '2025-01-01', '2025-01-01', to_tsvector('untagged'), NULL)
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	entries, err := store.NewEntryQueryBuilder(1).WithEntryIDs(8).GetEntries()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("Got %d entries, want 1", len(entries))
+	}
+	if entries[0].Tags == nil {
+		t.Fatal("Got nil tags, want an empty slice")
+	}
+	if len(entries[0].Tags) != 0 {
+		t.Fatalf("Got tags %v, want none", entries[0].Tags)
+	}
+}

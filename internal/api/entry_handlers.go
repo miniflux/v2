@@ -400,7 +400,9 @@ func (h *handler) importFeedEntryHandler(w http.ResponseWriter, r *http.Request)
 	entry.URL = importRequest.URL
 	entry.CommentsURL = importRequest.CommentsURL
 	entry.Author = importRequest.Author
-	entry.Tags = importRequest.Tags
+	if importRequest.Tags != nil {
+		entry.Tags = importRequest.Tags
+	}
 
 	if importRequest.PublishedAt > 0 {
 		entry.Date = time.Unix(importRequest.PublishedAt, 0).UTC()

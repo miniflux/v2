@@ -851,4 +851,23 @@ func TestImportFeedEntryEndpoint(t *testing.T) {
 	if secondID != firstID {
 		t.Errorf(`Unexpected entry ID on re-import: got %d, want %d`, secondID, firstID)
 	}
+
+	entries, err := client.FeedEntries(feedID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var imported *miniflux.Entry
+	for _, entry := range entries.Entries {
+		if entry.ID == firstID {
+			imported = entry
+			break
+		}
+	}
+	if imported == nil {
+		t.Fatalf(`Imported entry %d not found in feed entries`, firstID)
+	}
+	if imported.Tags == nil {
+		t.Errorf(`Expected imported entry tags to be an empty array, got null`)
+	}
 }
