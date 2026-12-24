@@ -110,33 +110,37 @@ Default is empty.
 
 ### `CLEANUP_ARCHIVE_BATCH_SIZE`
 
-Number of entries to archive for each job interval.
+Number of entries to delete for each job interval.
 
 Default is 10000 entries.
 
 ### `CLEANUP_ARCHIVE_READ_DAYS`
 
-Number of days before the cleanup job archives read entries.
+Number of days to keep read entries, counted from when Miniflux first saved them.
 
-Archiving deletes non-bookmarked, non-shared read entries from the database and records a tombstone to prevent the same entry from being imported again during a later feed refresh.
+After that, the cleanup job permanently deletes them from the database. Despite the option name, no archived copy is kept.
 
-Set to `-1` to disable automatic archiving of read entries.
+Bookmarked and shared entries are not deleted. Deleted entries are not imported again during later feed refreshes.
+
+Set to `-1` to disable automatic deletion of read entries.
 
 Default is 60 days.
 
 ### `CLEANUP_ARCHIVE_UNREAD_DAYS`
 
-Number of days before the cleanup job archives unread entries.
+Number of days to keep unread entries, counted from when Miniflux first saved them.
 
-Archiving deletes non-bookmarked, non-shared unread entries from the database and records a tombstone to prevent the same entry from being imported again during a later feed refresh.
+After that, the cleanup job permanently deletes them from the database. Despite the option name, no archived copy is kept.
 
-Set to `-1` to disable automatic archiving of unread entries.
+Bookmarked and shared entries are not deleted. Deleted entries are not imported again during later feed refreshes.
+
+Set to `-1` to disable automatic deletion of unread entries.
 
 Default is 180 days.
 
 ### `CLEANUP_FREQUENCY_HOURS`
 
-Interval in hours between cleanup jobs (remove old sessions and archive entries).
+Interval in hours between cleanup jobs (delete old sessions and entries).
 
 Default is 24 hours.
 
