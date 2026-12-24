@@ -23,7 +23,7 @@ func Parse(rawInput string) (time.Time, error) {
 		return time.Unix(timestamp, 0), nil
 	}
 
-	value, wallClockLocation := replaceIANATimezone(input)
+	value, wallClockLocation := replaceIANATimezone(stripComment(input))
 	value = padShortOffset(normalizeRFC3339Separators(replacer.Replace(value)))
 
 	parsed, ok := parseLayouts(value)
@@ -36,6 +36,77 @@ func Parse(rawInput string) (time.Time, error) {
 	}
 
 	return checkTimezoneRange(parsed), nil
+}
+
+// stripComment removes a trailing comment, such as the time zone name some
+// feeds put in parentheses after the offset: RFC 822 allows comments anywhere
+// in a date, and no layout accepts them. The comment is only dropped when the
+// date already carries a time zone of its own. Otherwise a time zone name in
+// the comment is what the date means, so the parentheses are dropped and the
+// name is kept.
+func stripComment(value string) string {
+	if !strings.HasSuffix(value, ")") {
+		return value
+	}
+
+	index := strings.LastIndexByte(value, '(')
+	if index < 1 {
+		return value
+	}
+
+	date := strings.TrimSpace(value[:index])
+	comment := strings.TrimSpace(value[index+1 : len(value)-1])
+
+	if hasTimezone(date) {
+		return date
+	}
+
+	if hasTimezone(comment) {
+		return date + " " + comment
+	}
+
+	return value
+}
+
+// hasTimezone reports whether a date ends with a time zone: a numeric offset
+// such as "+0200", "-07:00" or "-700", or a time zone abbreviation such as
+// "GMT" or "PST".
+func hasTimezone(value string) bool {
+	if value == "" {
+		return false
+	}
+
+	field := value[strings.LastIndexByte(value, ' ')+1:]
+	if field == "" {
+		return false
+	}
+
+	if field[0] == '+' || field[0] == '-' {
+		digits := strings.ReplaceAll(field[1:], ":", "")
+		if len(digits) < 3 {
+			return false
+		}
+
+		for _, digit := range digits {
+			if digit < '0' || digit > '9' {
+				return false
+			}
+		}
+
+		return true
+	}
+
+	if len(field) > 5 {
+		return false
+	}
+
+	for _, letter := range field {
+		if letter < 'A' || letter > 'Z' {
+			return false
+		}
+	}
+
+	return true
 }
 
 // parseLayouts parses the value with the first layout that matches it.
