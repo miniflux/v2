@@ -26,7 +26,7 @@ Without a command flag, Miniflux starts the daemon: the HTTP server, the feed sc
 | `-reset-feed-errors` | Clear the errors of all feeds and exit. |
 | `-reset-feed-next-check-at` | Schedule all feeds to be checked now and exit. |
 | `-reset-password` | Ask for a username and a new password, change the password, and exit. |
-| `-run-cleanup-tasks` | Delete old sessions, archive old entries, and exit. |
+| `-run-cleanup-tasks` | Delete old sessions and old entries, and exit. |
 | `-v`, `-version` | Show the version and exit. |
 
 ## Health Check
