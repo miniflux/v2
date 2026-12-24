@@ -45,6 +45,11 @@ func TestRemoveTrackingParams(t *testing.T) {
 			expected: "https://example.com/page",
 		},
 		{
+			name:     "URL with a camel case tracking parameter",
+			input:    "https://example.com/page?id=123&__readwiseLocation=",
+			expected: "https://example.com/page?id=123",
+		},
+		{
 			name:     "URL with tracking parameters and fragments",
 			input:    "https://example.com/page?id=123&utm_source=newsletter#section1",
 			expected: "https://example.com/page?id=123#section1",

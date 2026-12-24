@@ -103,7 +103,7 @@ var trackingParams = map[string]bool{
 	"_branch_referrer": true,
 
 	// Readwise
-	"__readwiseLocation": true,
+	"__readwiselocation": true,
 }
 
 // Outbound tracking parameters are appending the website's url to outbound links.
