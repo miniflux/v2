@@ -438,6 +438,10 @@ func (e *EntryQueryBuilder) fetchEntries(withCount bool) (model.Entries, int, er
 			return nil, 0, fmt.Errorf("store: unable to fetch entry row: %v", err)
 		}
 
+		if entry.Tags == nil {
+			entry.Tags = make([]string, 0)
+		}
+
 		if iconID.Valid && externalIconID.Valid && externalIconID.String != "" {
 			entry.Feed.Icon.FeedID = entry.FeedID
 			entry.Feed.Icon.IconID = iconID.Int64
