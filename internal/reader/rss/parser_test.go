@@ -207,6 +207,53 @@ func TestParseFeedWithRelativeSiteURL(t *testing.T) {
 	}
 }
 
+func TestParseFeedImageURLWithSurroundingWhitespace(t *testing.T) {
+	data := `<?xml version="1.0"?>
+		<rss version="2.0">
+		<channel>
+			<title>Example</title>
+			<link>https://example.org/</link>
+			<image>
+				<url>
+					https://example.org/icon.png
+				</url>
+			</image>
+		</channel>
+		</rss>`
+
+	feed, err := Parse("https://example.org/", bytes.NewReader([]byte(data)))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if feed.IconURL != "https://example.org/icon.png" {
+		t.Errorf("Incorrect icon URL, got: %q", feed.IconURL)
+	}
+}
+
+func TestParseFeedImageWithoutURL(t *testing.T) {
+	data := `<?xml version="1.0"?>
+		<rss version="2.0">
+		<channel>
+			<title>Example</title>
+			<link>https://example.org/</link>
+			<image>
+				<title>Example</title>
+				<link>https://example.org/</link>
+			</image>
+		</channel>
+		</rss>`
+
+	feed, err := Parse("https://example.org/", bytes.NewReader([]byte(data)))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if feed.IconURL != "" {
+		t.Errorf("Incorrect icon URL, got: %q", feed.IconURL)
+	}
+}
+
 func TestParseFeedWithoutTitle(t *testing.T) {
 	data := `<?xml version="1.0" encoding="utf-8"?>
 		<rss version="2.0">

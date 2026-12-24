@@ -73,8 +73,11 @@ func (r *rssAdapter) buildFeed(baseURL string) *model.Feed {
 
 	// Get the feed icon URL if defined.
 	if r.rss.Channel.Image != nil {
-		if absoluteIconURL, err := urllib.ResolveToAbsoluteURL(feed.SiteURL, r.rss.Channel.Image.URL); err == nil {
-			feed.IconURL = absoluteIconURL
+		// An empty URL would resolve to the site URL.
+		if iconURL := strings.TrimSpace(r.rss.Channel.Image.URL); iconURL != "" {
+			if absoluteIconURL, err := urllib.ResolveToAbsoluteURL(feed.SiteURL, iconURL); err == nil {
+				feed.IconURL = absoluteIconURL
+			}
 		}
 	}
 
