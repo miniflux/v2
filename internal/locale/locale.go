@@ -14,6 +14,7 @@ var AvailableLanguages = map[string]string{
 	"fr_FR":            "Français",
 	"gl_ES":            "Galego",
 	"hi_IN":            "हिन्दी",
+	"hu_HU":            "Magyar",
 	"id_ID":            "Bahasa Indonesia",
 	"it_IT":            "Italiano",
 	"ja_JP":            "日本語",
