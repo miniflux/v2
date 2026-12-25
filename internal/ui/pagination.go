@@ -3,6 +3,8 @@
 
 package ui // import "miniflux.app/v2/internal/ui"
 
+import "miniflux.app/v2/internal/model"
+
 type pagination struct {
 	Route        string
 	SearchQuery  string
@@ -18,6 +20,18 @@ type pagination struct {
 	ShowLast     bool
 	ShowFirst    bool
 	ShowPrev     bool
+}
+
+func getEntryPage(offset int, fetch func(int) (model.Entries, int, error)) (model.Entries, int, int, error) {
+	entries, count, err := fetch(offset)
+
+	// Reading or unstarring entries can leave the requested page past the end.
+	if err == nil && offset >= count && count > 0 {
+		offset = 0
+		entries, count, err = fetch(offset)
+	}
+
+	return entries, count, offset, err
 }
 
 func getPagination(route string, total, offset, nbItemsPerPage int) pagination {

@@ -8,6 +8,7 @@ import (
 
 	"miniflux.app/v2/internal/http/request"
 	"miniflux.app/v2/internal/http/response"
+	"miniflux.app/v2/internal/model"
 	"miniflux.app/v2/internal/ui/view"
 )
 
@@ -32,15 +33,19 @@ func (h *handler) showCategoryEntriesStarredPage(w http.ResponseWriter, r *http.
 
 	offset := request.QueryIntParam(r, "offset", 0)
 
-	entries, count, err := h.store.NewEntryQueryBuilder(user.ID).
-		WithCategoryID(category.ID).
-		WithSorting(user.EntryOrder, user.EntryDirection).
-		WithSorting("id", user.EntryDirection).
-		WithStarred(true).
-		WithoutContent().
-		WithOffset(offset).
-		WithLimit(user.EntriesPerPage).
-		GetEntriesWithCount()
+	starredEntries := func(offset int) (model.Entries, int, error) {
+		return h.store.NewEntryQueryBuilder(user.ID).
+			WithCategoryID(category.ID).
+			WithSorting(user.EntryOrder, user.EntryDirection).
+			WithSorting("id", user.EntryDirection).
+			WithStarred(true).
+			WithoutContent().
+			WithOffset(offset).
+			WithLimit(user.EntriesPerPage).
+			GetEntriesWithCount()
+	}
+
+	entries, count, offset, err := getEntryPage(offset, starredEntries)
 	if err != nil {
 		response.HTMLServerError(w, r, err)
 		return

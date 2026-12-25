@@ -27,17 +27,21 @@ func (h *handler) showSearchPage(w http.ResponseWriter, r *http.Request) {
 	var entriesCount int
 
 	if searchQuery != "" {
-		builder := h.store.NewEntryQueryBuilder(user.ID).
-			WithSearchQuery(searchQuery).
-			WithoutContent().
-			WithOffset(offset).
-			WithLimit(user.EntriesPerPage)
+		searchEntries := func(offset int) (model.Entries, int, error) {
+			builder := h.store.NewEntryQueryBuilder(user.ID).
+				WithSearchQuery(searchQuery).
+				WithoutContent().
+				WithOffset(offset).
+				WithLimit(user.EntriesPerPage)
 
-		if unreadOnly {
-			builder = builder.WithStatuses(model.EntryStatusUnread)
+			if unreadOnly {
+				builder = builder.WithStatuses(model.EntryStatusUnread)
+			}
+
+			return builder.GetEntriesWithCount()
 		}
 
-		entries, entriesCount, err = builder.GetEntriesWithCount()
+		entries, entriesCount, offset, err = getEntryPage(offset, searchEntries)
 		if err != nil {
 			response.HTMLServerError(w, r, err)
 			return
