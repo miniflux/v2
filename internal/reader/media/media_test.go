@@ -89,11 +89,13 @@ func TestDescription(t *testing.T) {
 		{"plain", `Made with Example (https://example.org), thanks`, `Made with Example (<a href="https://example.org">https://example.org</a>), thanks`},
 		{"plain", `https://example.org/item-(new)`, `<a href="https://example.org/item-(new)">https://example.org/item-(new)</a>`},
 		{"plain", `(https://example.org/item_(new))`, `(<a href="https://example.org/item_(new)">https://example.org/item_(new)</a>)`},
-		{"plain", `https://example.org/search?q=(a(b))&page=2`, `<a href="https://example.org/search?q=(a(b))&page=2">https://example.org/search?q=(a(b))&page=2</a>`},
-		{"plain", `(see https://example.org/search?q=(a(b))&page=2).`, `(see <a href="https://example.org/search?q=(a(b))&page=2">https://example.org/search?q=(a(b))&page=2</a>).`},
+		{"plain", `https://example.org/search?q=(a(b))&page=2`, `<a href="https://example.org/search?q=(a(b))&amp;page=2">https://example.org/search?q=(a(b))&amp;page=2</a>`},
+		{"plain", `(see https://example.org/search?q=(a(b))&page=2).`, `(see <a href="https://example.org/search?q=(a(b))&amp;page=2">https://example.org/search?q=(a(b))&amp;page=2</a>).`},
 		{"plain", `https://example.org/a,b;c:d!e.html`, `<a href="https://example.org/a,b;c:d!e.html">https://example.org/a,b;c:d!e.html</a>`},
-		{"plain", `Read "https://example.org/a?b=c"`, `Read "<a href="https://example.org/a?b=c">https://example.org/a?b=c</a>"`},
+		{"plain", `Read "https://example.org/a?b=c"`, `Read &#34;<a href="https://example.org/a?b=c">https://example.org/a?b=c</a>&#34;`},
 		{"plain", `https://example.org/café/`, `<a href="https://example.org/café/">https://example.org/café/</a>`},
+		{"plain", "When to use the <style> tag.\nThen Q&A", `When to use the &lt;style&gt; tag.<br>Then Q&amp;A`},
+		{"plain", `<https://example.org/?a=1&b=2>`, `&lt;<a href="https://example.org/?a=1&amp;b=2">https://example.org/?a=1&amp;b=2</a>&gt;`},
 	}
 
 	for _, scenario := range scenarios {
