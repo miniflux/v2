@@ -69,8 +69,9 @@ func stripComment(value string) string {
 }
 
 // hasTimezone reports whether a date ends with a time zone: a numeric offset
-// such as "+0200", "-07:00" or "-700", or a time zone abbreviation such as
-// "GMT" or "PST".
+// such as "+0200", "-07:00" or "-700", or one of the abbreviations that can be
+// resolved to a location. Any other short word at the end of a date, such as
+// the "PM" of a 12-hour clock, is not a time zone.
 func hasTimezone(value string) bool {
 	if value == "" {
 		return false
@@ -96,17 +97,12 @@ func hasTimezone(value string) bool {
 		return true
 	}
 
-	if len(field) > 5 {
-		return false
+	switch field {
+	case "GMT", "UTC", "UT", "Z", "PST", "PDT", "EST", "EDT":
+		return true
 	}
 
-	for _, letter := range field {
-		if letter < 'A' || letter > 'Z' {
-			return false
-		}
-	}
-
-	return true
+	return false
 }
 
 // parseLayouts parses the value with the first layout that matches it.
