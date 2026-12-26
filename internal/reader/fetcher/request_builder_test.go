@@ -168,12 +168,17 @@ func TestRequestBuilder_WithCookie(t *testing.T) {
 	}
 }
 
-func TestRequestBuilder_WithCookieOnlySentToSameSite(t *testing.T) {
+func TestRequestBuilder_CredentialsOnlySentToSameSite(t *testing.T) {
+	const (
+		cookie    = "session=secret"
+		basicAuth = "Basic dGVzdDpwYXNzd29yZA==" // base64 of "test:password"
+	)
+
 	// The proxy receives the requests sent to any host, so no DNS is needed.
-	receivedCookies := make(chan string, 1)
+	receivedHeaders := make(chan http.Header, 1)
 	proxyServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
-		case receivedCookies <- r.Header.Get("Cookie"):
+		case receivedHeaders <- r.Header.Clone():
 		default:
 		}
 		w.WriteHeader(http.StatusOK)
@@ -189,18 +194,20 @@ func TestRequestBuilder_WithCookieOnlySentToSameSite(t *testing.T) {
 	builder := NewRequestBuilder().
 		WithCustomApplicationProxyURL(proxyURL).
 		UseCustomApplicationProxyURL(true).
-		WithCookie("session=secret", "https://feeds.example.org/rss.xml")
+		WithCookie(cookie, "https://feeds.example.org/rss.xml").
+		WithUsernameAndPassword("test", "password", "https://feeds.example.org/rss.xml")
 
 	tests := []struct {
-		requestURL string
-		expected   string
+		requestURL        string
+		expectedCookie    string
+		expectedBasicAuth string
 	}{
-		{"http://feeds.example.org/rss.xml", "session=secret"},
-		{"http://www.example.org/article.html", "session=secret"},
-		{"http://example.org/favicon.ico", "session=secret"},
-		{"http://example.net/article.html", ""},
-		{"http://feeds.example.org.example.net/rss.xml", ""},
-		{"http://cdn.example.com/icon.png", ""},
+		{"http://feeds.example.org/rss.xml", cookie, basicAuth},
+		{"http://www.example.org/article.html", cookie, basicAuth},
+		{"http://example.org/favicon.ico", cookie, basicAuth},
+		{"http://example.net/article.html", "", ""},
+		{"http://feeds.example.org.example.net/rss.xml", "", ""},
+		{"http://cdn.example.com/icon.png", "", ""},
 	}
 
 	for _, tt := range tests {
@@ -211,9 +218,12 @@ func TestRequestBuilder_WithCookieOnlySentToSameSite(t *testing.T) {
 		resp.Body.Close()
 
 		select {
-		case cookie := <-receivedCookies:
-			if cookie != tt.expected {
-				t.Errorf("Expected Cookie for %q to be %q, got %q", tt.requestURL, tt.expected, cookie)
+		case headers := <-receivedHeaders:
+			if got := headers.Get("Cookie"); got != tt.expectedCookie {
+				t.Errorf("Expected Cookie for %q to be %q, got %q", tt.requestURL, tt.expectedCookie, got)
+			}
+			if got := headers.Get("Authorization"); got != tt.expectedBasicAuth {
+				t.Errorf("Expected Authorization for %q to be %q, got %q", tt.requestURL, tt.expectedBasicAuth, got)
 			}
 		default:
 			t.Fatalf("Expected request to %q to be sent through the proxy", tt.requestURL)
@@ -221,16 +231,22 @@ func TestRequestBuilder_WithCookieOnlySentToSameSite(t *testing.T) {
 	}
 }
 
-func TestRequestBuilder_WithCookieNotForwardedOnRedirectToAnotherSite(t *testing.T) {
+func TestRequestBuilder_CredentialsNotForwardedOnRedirectToAnotherSite(t *testing.T) {
+	const (
+		cookie    = "session=secret"
+		basicAuth = "Basic dGVzdDpwYXNzd29yZA==" // base64 of "test:password"
+	)
+
 	type receivedRequest struct {
-		host   string
-		cookie string
+		host      string
+		cookie    string
+		basicAuth string
 	}
 
 	receivedRequests := make(chan receivedRequest, 2)
 	proxyServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
-		case receivedRequests <- receivedRequest{r.Host, r.Header.Get("Cookie")}:
+		case receivedRequests <- receivedRequest{r.Host, r.Header.Get("Cookie"), r.Header.Get("Authorization")}:
 		default:
 		}
 
@@ -250,7 +266,8 @@ func TestRequestBuilder_WithCookieNotForwardedOnRedirectToAnotherSite(t *testing
 	builder := NewRequestBuilder().
 		WithCustomApplicationProxyURL(proxyURL).
 		UseCustomApplicationProxyURL(true).
-		WithCookie("session=secret", "https://feeds.example.org/rss.xml")
+		WithCookie(cookie, "https://feeds.example.org/rss.xml").
+		WithUsernameAndPassword("test", "password", "https://feeds.example.org/rss.xml")
 
 	resp, err := builder.ExecuteRequest("http://www.example.org/article.html")
 	if err != nil {
@@ -262,12 +279,12 @@ func TestRequestBuilder_WithCookieNotForwardedOnRedirectToAnotherSite(t *testing
 		t.Fatalf("Expected the redirect to be followed, got %d requests", len(receivedRequests))
 	}
 
-	if request := <-receivedRequests; request.cookie != "session=secret" {
-		t.Errorf("Expected Cookie for %q to be %q, got %q", request.host, "session=secret", request.cookie)
+	if request := <-receivedRequests; request.cookie != cookie || request.basicAuth != basicAuth {
+		t.Errorf("Expected both credentials to be sent to %q, got Cookie %q and Authorization %q", request.host, request.cookie, request.basicAuth)
 	}
 
-	if request := <-receivedRequests; request.host != "example.net" || request.cookie != "" {
-		t.Errorf("Expected no Cookie to be forwarded to example.net, got %q for %q", request.cookie, request.host)
+	if request := <-receivedRequests; request.host != "example.net" || request.cookie != "" || request.basicAuth != "" {
+		t.Errorf("Expected no credentials to be forwarded to example.net, got Cookie %q and Authorization %q for %q", request.cookie, request.basicAuth, request.host)
 	}
 }
 
@@ -331,7 +348,7 @@ func TestRequestBuilder_WithUsernameAndPassword(t *testing.T) {
 			defer server.Close()
 
 			builder := NewRequestBuilder()
-			resp, err := builder.WithUsernameAndPassword(tt.username, tt.password).ExecuteRequest(server.URL)
+			resp, err := builder.WithUsernameAndPassword(tt.username, tt.password, server.URL).ExecuteRequest(server.URL)
 			if err != nil {
 				t.Fatalf("Expected no error, got %v", err)
 			}
@@ -364,7 +381,7 @@ func TestRequestBuilder_CredentialsNotLogged(t *testing.T) {
 	t.Cleanup(func() { slog.SetDefault(previousLogger) })
 
 	resp, err := NewRequestBuilder().
-		WithUsernameAndPassword("test", "password").
+		WithUsernameAndPassword("test", "password", server.URL).
 		WithCookie(credentialHeaders["Cookie"], server.URL).
 		WithHeader("Proxy-Authorization", credentialHeaders["Proxy-Authorization"]).
 		WithHeader("X-Goog-Api-Key", credentialHeaders["X-Goog-Api-Key"]).

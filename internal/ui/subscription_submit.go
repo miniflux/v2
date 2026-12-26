@@ -65,7 +65,7 @@ func (h *handler) submitSubscription(w http.ResponseWriter, r *http.Request) {
 		UseCustomApplicationProxyURL(subscriptionForm.FetchViaProxy).
 		WithUserAgent(subscriptionForm.UserAgent, config.Opts.HTTPClientUserAgent()).
 		WithCookie(subscriptionForm.Cookie, subscriptionForm.URL).
-		WithUsernameAndPassword(subscriptionForm.Username, subscriptionForm.Password).
+		WithUsernameAndPassword(subscriptionForm.Username, subscriptionForm.Password, subscriptionForm.URL).
 		IgnoreTLSErrors(subscriptionForm.AllowSelfSignedCertificates).
 		DisableHTTP2(subscriptionForm.DisableHTTP2)
 

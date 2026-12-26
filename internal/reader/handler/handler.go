@@ -122,7 +122,7 @@ func CreateFeed(store *storage.Storage, userID int64, feedCreationRequest *model
 	}
 
 	requestBuilder := fetcher.NewRequestBuilder().
-		WithUsernameAndPassword(feedCreationRequest.Username, feedCreationRequest.Password).
+		WithUsernameAndPassword(feedCreationRequest.Username, feedCreationRequest.Password, feedCreationRequest.FeedURL).
 		WithUserAgent(feedCreationRequest.UserAgent, config.Opts.HTTPClientUserAgent()).
 		WithCookie(feedCreationRequest.Cookie, feedCreationRequest.FeedURL).
 		WithTimeout(config.Opts.HTTPClientTimeout()).
@@ -231,7 +231,7 @@ func RefreshFeed(store *storage.Storage, userID, feedID int64, forceRefresh bool
 	originalFeed.ScheduleNextCheck(weeklyEntryCount, time.Duration(0))
 
 	requestBuilder := fetcher.NewRequestBuilder().
-		WithUsernameAndPassword(originalFeed.Username, originalFeed.Password).
+		WithUsernameAndPassword(originalFeed.Username, originalFeed.Password, originalFeed.FeedURL).
 		WithUserAgent(originalFeed.UserAgent, config.Opts.HTTPClientUserAgent()).
 		WithCookie(originalFeed.Cookie, originalFeed.FeedURL).
 		WithTimeout(config.Opts.HTTPClientTimeout()).
