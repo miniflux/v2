@@ -52,6 +52,7 @@ type FeedForm struct {
 	PushoverEnabled  bool
 	PushoverPriority int
 	ProxyURL         string
+	MaxEntries       int
 }
 
 // Merge updates the fields of the given feed.
@@ -93,6 +94,7 @@ func (f FeedForm) Merge(feed *model.Feed) *model.Feed {
 	feed.PushoverEnabled = f.PushoverEnabled
 	feed.PushoverPriority = f.PushoverPriority
 	feed.ProxyURL = f.ProxyURL
+	feed.MaxEntries = f.MaxEntries
 	return feed
 }
 
@@ -111,6 +113,11 @@ func NewFeedForm(r *http.Request) *FeedForm {
 	pushoverPriority, err := strconv.Atoi(r.FormValue("pushover_priority"))
 	if err != nil {
 		pushoverPriority = 0
+	}
+
+	maxEntries, err := strconv.Atoi(r.FormValue("max_entries"))
+	if err != nil {
+		maxEntries = 0
 	}
 
 	return &FeedForm{
@@ -149,5 +156,6 @@ func NewFeedForm(r *http.Request) *FeedForm {
 		PushoverEnabled:             r.FormValue("pushover_enabled") == "1",
 		PushoverPriority:            pushoverPriority,
 		ProxyURL:                    r.FormValue("proxy_url"),
+		MaxEntries:                  maxEntries,
 	}
 }
