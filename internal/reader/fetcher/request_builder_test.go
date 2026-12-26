@@ -288,6 +288,36 @@ func TestRequestBuilder_CredentialsNotForwardedOnRedirectToAnotherSite(t *testin
 	}
 }
 
+func TestRequestBuilder_FeedURLAfterRedirect(t *testing.T) {
+	const requestedURL = "https://example.org/feed"
+
+	withoutCredentials := NewRequestBuilder()
+	withCookie := NewRequestBuilder().WithCookie("session=secret", requestedURL)
+	withPassword := NewRequestBuilder().WithUsernameAndPassword("test", "password", requestedURL)
+
+	tests := []struct {
+		name         string
+		builder      *RequestBuilder
+		effectiveURL string
+		expected     string
+	}{
+		{"no redirect", withPassword, requestedURL, requestedURL},
+		{"same site with cookie", withCookie, "https://www.example.org/rss.xml", "https://www.example.org/rss.xml"},
+		{"same site with password", withPassword, "https://www.example.org/rss.xml", "https://www.example.org/rss.xml"},
+		{"other site with cookie", withCookie, "https://example.net/rss.xml", requestedURL},
+		{"other site with password", withPassword, "https://example.net/rss.xml", requestedURL},
+		{"other site without credentials", withoutCredentials, "https://example.net/rss.xml", "https://example.net/rss.xml"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.builder.FeedURLAfterRedirect(requestedURL, tt.effectiveURL); got != tt.expected {
+				t.Errorf("Expected feed URL to be %q, got %q", tt.expected, got)
+			}
+		})
+	}
+}
+
 func TestIsSameSite(t *testing.T) {
 	tests := []struct {
 		host     string

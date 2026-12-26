@@ -362,6 +362,32 @@ func redactedHeaders(headers http.Header) http.Header {
 	return redacted
 }
 
+// FeedURLAfterRedirect returns the URL to store for a feed requested at
+// requestedURL and served by effectiveURL. Credentials are bound to the website
+// of the stored URL, so they must not follow a redirect to another website.
+func (r *RequestBuilder) FeedURLAfterRedirect(requestedURL, effectiveURL string) string {
+	hasCredentials := r.cookie != "" || r.basicAuth != ""
+	if hasCredentials && !isSameSiteURL(effectiveURL, requestedURL) {
+		return requestedURL
+	}
+	return effectiveURL
+}
+
+// isSameSiteURL reports whether the hosts of both URLs are on the same website.
+func isSameSiteURL(rawURL, siteURL string) bool {
+	parsedURL, err := url.Parse(rawURL)
+	if err != nil {
+		return false
+	}
+
+	parsedSiteURL, err := url.Parse(siteURL)
+	if err != nil {
+		return false
+	}
+
+	return isSameSite(parsedURL.Hostname(), parsedSiteURL.Hostname())
+}
+
 // isSameSite reports whether host and siteHost are the same host, or share the
 // same registrable domain, like "www.example.org" and "feeds.example.org".
 // Hosts under a public suffix, like "alice.github.io" and "bob.github.io", are

@@ -64,8 +64,10 @@ func (f *subscriptionFinder) FindSubscriptions(websiteURL, rssBridgeURL string, 
 
 	// Step 1) Check if the website URL is already a feed.
 	if feedFormat, _ := parser.DetectFeedFormat(f.feedResponseInfo.Content); feedFormat != parser.FormatUnknown {
-		f.feedDownloaded = true
-		return Subscriptions{NewSubscription(responseHandler.EffectiveURL(), responseHandler.EffectiveURL(), feedFormat)}, nil
+		feedURL := f.requestBuilder.FeedURLAfterRedirect(websiteURL, responseHandler.EffectiveURL())
+		// The downloaded content can only be reused with the URL it was served from.
+		f.feedDownloaded = feedURL == responseHandler.EffectiveURL()
+		return Subscriptions{NewSubscription(feedURL, feedURL, feedFormat)}, nil
 	}
 
 	// It's not a feed, so we have to process its HTML.

@@ -147,7 +147,8 @@ func CreateFeed(store *storage.Storage, userID int64, feedCreationRequest *model
 		return nil, localizedError
 	}
 
-	if store.FeedURLExists(userID, responseHandler.EffectiveURL()) {
+	feedURL := requestBuilder.FeedURLAfterRedirect(feedCreationRequest.FeedURL, responseHandler.EffectiveURL())
+	if store.FeedURLExists(userID, feedURL) || store.FeedURLExists(userID, responseHandler.EffectiveURL()) {
 		return nil, locale.NewLocalizedErrorWrapper(ErrDuplicatedFeed, "error.duplicated_feed")
 	}
 
@@ -179,7 +180,7 @@ func CreateFeed(store *storage.Storage, userID int64, feedCreationRequest *model
 	subscription.NoMediaPlayer = feedCreationRequest.NoMediaPlayer
 	subscription.EtagHeader = responseHandler.ETag()
 	subscription.LastModifiedHeader = responseHandler.LastModified()
-	subscription.FeedURL = responseHandler.EffectiveURL()
+	subscription.FeedURL = feedURL
 	subscription.ProxyURL = feedCreationRequest.ProxyURL
 	subscription.WithCategoryID(feedCreationRequest.CategoryID)
 	subscription.CheckedNow()
