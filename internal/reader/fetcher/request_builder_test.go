@@ -271,6 +271,60 @@ func TestRequestBuilder_WithCookieNotForwardedOnRedirectToAnotherSite(t *testing
 	}
 }
 
+func TestRequestBuilder_AcceptLanguageOnRedirects(t *testing.T) {
+	const preference = "it-IT,it;q=0.9,en;q=0.8"
+	type request struct {
+		url      string
+		language string
+	}
+	want := []request{
+		{"http://feeds.example.org/rss.xml", preference},
+		{"http://feeds.example.org/latest.xml", preference},
+		{"http://www.example.org/feed.xml", preference},
+		{"http://example.net/feed.xml", ""},
+		{"http://feeds.example.org/final.xml", preference},
+	}
+	received := make(chan request, len(want))
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case received <- request{r.URL.String(), r.Header.Get("Accept-Language")}:
+		default:
+		}
+		switch r.URL.Path {
+		case "/rss.xml":
+			http.Redirect(w, r, "/latest.xml", http.StatusFound)
+		case "/latest.xml":
+			http.Redirect(w, r, want[2].url, http.StatusFound)
+		case "/feed.xml":
+			next := want[3].url
+			if r.Host == "example.net" {
+				next = want[4].url
+			}
+			http.Redirect(w, r, next, http.StatusFound)
+		default:
+			w.WriteHeader(http.StatusOK)
+		}
+	}))
+	defer proxy.Close()
+
+	response, err := NewRequestBuilder().
+		WithCustomFeedProxyURL(proxy.URL).
+		WithAcceptLanguage(preference, want[0].url).
+		ExecuteRequest(want[0].url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer response.Body.Close()
+	if len(received) != len(want) {
+		t.Fatalf("Got %d requests, want %d", len(received), len(want))
+	}
+	for _, expected := range want {
+		if got := <-received; got != expected {
+			t.Errorf("Got request %+v, want %+v", got, expected)
+		}
+	}
+}
+
 func TestIsSameSite(t *testing.T) {
 	tests := []struct {
 		host     string
@@ -291,6 +345,8 @@ func TestIsSameSite(t *testing.T) {
 		{"attacker.CO.UK", "www.example.CO.UK", false},
 		{"bob.github.io", "alice.github.io", false},
 		{"127.0.0.1", "127.0.0.1", true},
+		{"127.0.0.1", "10.20.0.1", false},
+		{"127.0.0.1", "example.0.1", false},
 		{"10.0.0.1", "192.168.0.1", false},
 		{"::1", "::1", true},
 		{"localhost", "localhost", true},

@@ -12,6 +12,16 @@ import (
 	"miniflux.app/v2/internal/urllib"
 )
 
+// ValidateAcceptLanguage allows printable ASCII, including an empty field.
+func ValidateAcceptLanguage(value string) *locale.LocalizedError {
+	for _, c := range value {
+		if c < ' ' || c > '~' {
+			return locale.NewLocalizedError("error.invalid_language")
+		}
+	}
+	return nil
+}
+
 // ValidateFeedCreation validates feed creation.
 func ValidateFeedCreation(store *storage.Storage, userID int64, request *model.FeedCreationRequest) *locale.LocalizedError {
 	if request.FeedURL == "" || request.CategoryID <= 0 {
@@ -51,6 +61,10 @@ func ValidateFeedCreation(store *storage.Storage, userID int64, request *model.F
 
 // ValidateFeedSettings validates the feed creation settings that do not depend on stored data.
 func ValidateFeedSettings(request *model.FeedCreationRequest) *locale.LocalizedError {
+	if err := ValidateAcceptLanguage(request.AcceptLanguage); err != nil {
+		return err
+	}
+
 	if !IsValidRegex(request.BlocklistRules) {
 		return locale.NewLocalizedError("error.feed_invalid_blocklist_rule")
 	}
@@ -92,6 +106,12 @@ func ValidateFeedSettings(request *model.FeedCreationRequest) *locale.LocalizedE
 
 // ValidateFeedModification validates feed modification.
 func ValidateFeedModification(store *storage.Storage, userID, feedID int64, request *model.FeedModificationRequest) *locale.LocalizedError {
+	if request.AcceptLanguage != nil {
+		if err := ValidateAcceptLanguage(*request.AcceptLanguage); err != nil {
+			return err
+		}
+	}
+
 	if request.FeedURL != nil {
 		if *request.FeedURL == "" {
 			return locale.NewLocalizedError("error.feed_url_not_empty")

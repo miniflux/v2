@@ -201,6 +201,7 @@ Notes:
   "block_filter_entry_rules": "",
   "keep_filter_entry_rules": "",
   "user_agent": "",
+  "accept_language": "",
   "cookie": "",
   "username": "",
   "password": "",
@@ -680,6 +681,7 @@ Fields:
 - `category_id`: optional. Defaults to the user's first category.
 - `crawler`: fetch the original web page of each entry
 - `user_agent`, `cookie`: sent when fetching the feed
+- `accept_language`: optional HTTP `Accept-Language` value, for example `it-IT,it;q=0.9,en;q=0.8`. Defaults to empty (no header). Only printable ASCII is accepted. Discovery and feed requests send it only to the site of the respective request URL. Article downloads can also send it to the site of `site_url`. Each request, including redirects, must match an allowed host or share its registrable domain.
 - `username`, `password`: HTTP Basic credentials for the feed
 - `proxy_url`: proxy for this feed, with an `http`, `https`, `socks5` or `socks5h` scheme
 - `fetch_via_proxy`: use the proxy configured with `HTTP_CLIENT_PROXY`
@@ -695,7 +697,7 @@ Errors:
 - `400` `Invalid feed URL.`
 - `400` `This feed already exists.`
 - `400` `This category does not exist or does not belong to this user.`, also when `category_id` is left out and the user has no category
-- `400` when a rule or `proxy_url` is invalid
+- `400` when a rule, `proxy_url`, or `accept_language` is invalid
 - `500` when the feed cannot be fetched or parsed, with the fetcher or parser message
 
 #### `PUT /v1/feeds/{feedID}`
@@ -716,6 +718,7 @@ Rules:
 
 - `feed_url`, `site_url` and `title` cannot be set to an empty string. URLs must be absolute.
 - an empty `description` is ignored and keeps the current value
+- set `accept_language` to an empty string to stop sending the header; omit the field to retain the current setting
 - `category_id` must be one of the user's categories
 - a successful update resets `parsing_error_count` and `parsing_error_message`
 
@@ -815,7 +818,7 @@ Request body:
 }
 ```
 
-Optional fields, applied when fetching the URL: `user_agent`, `cookie`, `username`, `password`, `proxy_url`, `fetch_via_proxy`, `allow_self_signed_certificates`, `disable_http2`.
+Optional fields, applied when fetching the URL: `user_agent`, `accept_language`, `cookie`, `username`, `password`, `proxy_url`, `fetch_via_proxy`, `allow_self_signed_certificates`, `disable_http2`.
 
 Response:
 
@@ -835,7 +838,7 @@ Notes:
 - when `url` is itself a feed, the result has one item whose title is the URL
 - when the user has enabled the RSS-Bridge integration, RSS-Bridge is also queried
 - returns `404` when no feed is found
-- returns `400` `Invalid site URL.` when `url` is not an absolute `http` or `https` URL
+- returns `400` when `url` is not an absolute `http` or `https` URL or when `accept_language` contains characters outside printable ASCII
 - fetch errors return `500`
 
 ### Entries
@@ -948,7 +951,7 @@ Returns `400` `no third-party integration enabled` when no such service is enabl
 
 #### `GET /v1/entries/{entryID}/fetch-content`
 
-Downloads the original web page of the entry and extracts its content, using the feed's scraper rules, user agent and cookie.
+Downloads the original web page of the entry and extracts its content, using the feed's scraper rules, user agent, `Accept-Language` setting and cookie. The configured `Accept-Language` is omitted for destinations outside the sites of the feed URL and `site_url`.
 
 Optional query parameters:
 
