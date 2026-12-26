@@ -27,6 +27,17 @@ var validDates = []struct {
 	{"Wed Feb 10 22:46:00 +0100 2021", "2021-02-10T22:46:00+01:00"},
 	{"Wed Feb 10 22:46:00 2021", "2021-02-10T22:46:00Z"},
 
+	// RFC 822 comments, such as the time zone name after the offset.
+	{"Mon, 02 Jan 2006 15:04:05 -0700 (MST)", "2006-01-02T15:04:05-07:00"},
+	{"Mon, 02 Jan 2006 15:04:05 +0200 (CEST)", "2006-01-02T15:04:05+02:00"},
+	{"Mon, 02 Jan 2006 15:04:05 GMT (GMT)", "2006-01-02T15:04:05Z"},
+	{"02 Jan 2006 15:04:05 +0200 (CEST)", "2006-01-02T15:04:05+02:00"},
+	{"Mon, 02 Jan 2006 15:04:05 -0700 (Pacific Standard Time)", "2006-01-02T15:04:05-07:00"},
+	{"Mon, 02 Jan 2006 15:04:05 (PST)", "2006-01-02T23:04:05Z"},
+	{"Mon, 02 Jan 2006 15:04:05 (EST)", "2006-01-02T20:04:05Z"},
+	{"Jan 2, 2006 3:04:05 PM (PST)", "2006-01-02T23:04:05Z"},
+	{"Mon, 02 Jan 2006 15:04:05 CEST (+0200)", "2006-01-02T13:04:05Z"},
+
 	// RFC 3339 section 5.6 allows "T" and "Z" to be lower case.
 	{"2003-12-13t18:30:02z", "2003-12-13T18:30:02Z"},
 	{"2003-12-13T18:30:02z", "2003-12-13T18:30:02Z"},
@@ -49,6 +60,13 @@ var validDates = []struct {
 	{"Tue, 26 Jun 2018 10:00:54 PDT", "2018-06-26T10:00:54-07:00"},
 	{"Wed, 10 Feb 2021 22:46:00 EST", "2021-02-10T22:46:00-05:00"},
 	{"Thu, 10 Jun 2021 22:46:00 EDT", "2021-06-10T22:46:00-04:00"},
+	{"Mon, 15 Jan 2024 12:00:00 CST", "2024-01-15T12:00:00-06:00"},
+	{"Mon, 01 Jul 2024 12:00:00 CDT", "2024-07-01T12:00:00-05:00"},
+	{"Mon, 15 Jan 2024 12:00:00 MST", "2024-01-15T12:00:00-07:00"},
+	{"Mon, 01 Jul 2024 12:00:00 MDT", "2024-07-01T12:00:00-06:00"},
+	// The abbreviation decides the offset, even when it is wrong for the season.
+	{"Mon, 01 Jul 2024 12:00:00 CST", "2024-07-01T12:00:00-06:00"},
+	{"Mon, 01 Jul 2024 12:00:00 MST", "2024-07-01T12:00:00-07:00"},
 	{"Fri, 31 Mar 2023 20:19:00 America/Los_Angeles", "2023-03-31T20:19:00-07:00"},
 	{"Tue, 31 Jan 2023 20:19:00 America/Los_Angeles", "2023-01-31T20:19:00-08:00"},
 	{"Thu, 25 Feb 2016 00:00:00 Europe/Brussels", "2016-02-25T00:00:00+01:00"},
@@ -214,6 +232,10 @@ func TestParseInvalidDates(t *testing.T) {
 		"Tue, 16 Feb 23:16:00 GMT",
 		// One-digit year.
 		"6/1/2 15:04",
+		// The comment names a zone that cannot be resolved, and the date
+		// carries no offset of its own.
+		"Mon, 02 Jan 2006 15:04:05 (CEST)",
+		"Mon, 02 Jan 2006 15:04:05 (Pacific Standard Time)",
 	}
 
 	for _, input := range inputs {
