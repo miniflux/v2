@@ -21,6 +21,8 @@ const (
 // time zone database is not available.
 var (
 	losAngelesLocation, _ = time.LoadLocation("America/Los_Angeles")
+	denverLocation, _     = time.LoadLocation("America/Denver")
+	chicagoLocation, _    = time.LoadLocation("America/Chicago")
 	newYorkLocation, _    = time.LoadLocation("America/New_York")
 	brusselsLocation, _   = time.LoadLocation("Europe/Brussels")
 )
@@ -36,6 +38,10 @@ type namedLocation struct {
 var timezoneAbbreviations = [...]namedLocation{
 	{"PST", losAngelesLocation},
 	{"PDT", losAngelesLocation},
+	{"MST", denverLocation},
+	{"MDT", denverLocation},
+	{"CST", chicagoLocation},
+	{"CDT", chicagoLocation},
 	{"EST", newYorkLocation},
 	{"EDT", newYorkLocation},
 }
