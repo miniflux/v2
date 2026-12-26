@@ -20,7 +20,7 @@ func Parse(rawInput string) (time.Time, error) {
 	}
 
 	if timestamp, err := strconv.ParseInt(input, 10, 64); err == nil {
-		return time.Unix(timestamp, 0), nil
+		return parseUnixTimestamp(timestamp), nil
 	}
 
 	value, wallClockLocation := replaceIANATimezone(input)
@@ -36,6 +36,21 @@ func Parse(rawInput string) (time.Time, error) {
 	}
 
 	return checkTimezoneRange(parsed), nil
+}
+
+// maxUnixSeconds is 9999-12-31T23:59:59Z, the last instant a date can hold.
+// A numeric timestamp beyond it cannot be a count of seconds, so it is read as
+// milliseconds, which is how some feeds publish their dates.
+const maxUnixSeconds = 253402300799
+
+// parseUnixTimestamp reads a numeric timestamp as seconds, or as milliseconds
+// when the value is too large to be a count of seconds.
+func parseUnixTimestamp(value int64) time.Time {
+	if value > maxUnixSeconds {
+		return time.UnixMilli(value)
+	}
+
+	return time.Unix(value, 0)
 }
 
 // parseLayouts parses the value with the first layout that matches it.

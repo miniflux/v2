@@ -40,6 +40,9 @@ var validDates = []struct {
 	{"1520932969", "2018-03-13T09:22:49Z"},
 	{"0", "1970-01-01T00:00:00Z"},
 	{"-1", "1969-12-31T23:59:59Z"},
+	// A timestamp too large to be a count of seconds is read as milliseconds.
+	{"1520932969000", "2018-03-13T09:22:49Z"},
+	{"253402300799", "9999-12-31T23:59:59Z"},
 
 	// Time zone abbreviations and names.
 	{"Wed, 26 Dec 2018 10:00:54 PST", "2018-12-26T10:00:54-08:00"},
