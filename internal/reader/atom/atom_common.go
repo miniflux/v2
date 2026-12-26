@@ -51,9 +51,22 @@ type AtomLink struct {
 type atomLinks []*AtomLink
 
 func (a atomLinks) originalLink() string {
+	// An alternate link of another type points to a different representation of
+	// the same resource (RFC 4287, section 4.1.2), such as the JSON version of
+	// an article. Keep the first one as a fallback and prefer the HTML page.
+	var nonHTMLLink string
+
 	for _, link := range a {
 		if strings.EqualFold(link.Rel, "alternate") {
-			return strings.TrimSpace(link.Href)
+			if link.Type == "" || link.Type == "text/html" {
+				return strings.TrimSpace(link.Href)
+			}
+
+			if nonHTMLLink == "" {
+				nonHTMLLink = strings.TrimSpace(link.Href)
+			}
+
+			continue
 		}
 
 		if link.Rel == "" && (link.Type == "" || link.Type == "text/html") {
@@ -61,7 +74,7 @@ func (a atomLinks) originalLink() string {
 		}
 	}
 
-	return ""
+	return nonHTMLLink
 }
 
 func (a atomLinks) firstLinkWithRelation(relation string) string {
