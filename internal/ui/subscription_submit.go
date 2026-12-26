@@ -91,6 +91,7 @@ func (h *handler) submitSubscription(w http.ResponseWriter, r *http.Request) {
 	case n == 1 && subscriptionFinder.IsFeedAlreadyDownloaded():
 		feed, localizedError := feedHandler.CreateFeedFromSubscriptionDiscovery(h.store, user.ID, &model.FeedCreationRequestFromSubscriptionDiscovery{
 			Content:                     subscriptionFinder.FeedResponseInfo().Content,
+			EffectiveURL:                subscriptionFinder.FeedResponseInfo().EffectiveURL,
 			ETag:                        subscriptionFinder.FeedResponseInfo().ETag,
 			LastModified:                subscriptionFinder.FeedResponseInfo().LastModified,
 			CategoryID:                  subscriptionForm.CategoryID,

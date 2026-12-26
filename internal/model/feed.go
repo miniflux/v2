@@ -180,6 +180,7 @@ type FeedCreationRequest struct {
 
 type FeedCreationRequestFromSubscriptionDiscovery struct {
 	Content      io.ReadSeeker
+	EffectiveURL string // URL that served Content, after redirects.
 	ETag         string
 	LastModified string
 

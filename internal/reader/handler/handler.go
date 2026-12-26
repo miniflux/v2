@@ -53,11 +53,11 @@ func CreateFeedFromSubscriptionDiscovery(store *storage.Storage, userID int64, f
 		return nil, locale.NewLocalizedErrorWrapper(ErrCategoryNotFound, "error.category_not_found")
 	}
 
-	if store.FeedURLExists(userID, feedCreationRequest.FeedURL) {
+	if store.FeedURLExists(userID, feedCreationRequest.FeedURL) || store.FeedURLExists(userID, feedCreationRequest.EffectiveURL) {
 		return nil, locale.NewLocalizedErrorWrapper(ErrDuplicatedFeed, "error.duplicated_feed")
 	}
 
-	subscription, parseErr := parser.ParseFeed(feedCreationRequest.FeedURL, feedCreationRequest.Content)
+	subscription, parseErr := parser.ParseFeed(feedCreationRequest.EffectiveURL, feedCreationRequest.Content)
 	if parseErr != nil {
 		return nil, locale.NewLocalizedErrorWrapper(parseErr, "error.unable_to_parse_feed", parseErr)
 	}
