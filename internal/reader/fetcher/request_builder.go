@@ -50,6 +50,8 @@ type RequestBuilder struct {
 	headers            http.Header
 	cookie             string
 	cookieSiteHost     string
+	basicAuth          string
+	basicAuthSiteHost  string
 	clientProxyURL     *url.URL
 	clientTimeout      time.Duration
 	useClientProxy     bool
@@ -119,9 +121,15 @@ func (r *RequestBuilder) WithCookie(cookie, siteURL string) *RequestBuilder {
 	return r
 }
 
-func (r *RequestBuilder) WithUsernameAndPassword(username, password string) *RequestBuilder {
+// WithUsernameAndPassword sets the Basic authentication header for requests to
+// the website of siteURL, with the same rule as WithCookie.
+func (r *RequestBuilder) WithUsernameAndPassword(username, password, siteURL string) *RequestBuilder {
 	if username != "" && password != "" {
-		r.headers.Set("Authorization", "Basic "+base64.StdEncoding.EncodeToString([]byte(username+":"+password)))
+		r.basicAuth = "Basic " + base64.StdEncoding.EncodeToString([]byte(username+":"+password))
+		r.basicAuthSiteHost = ""
+		if parsedSiteURL, err := url.Parse(siteURL); err == nil {
+			r.basicAuthSiteHost = parsedSiteURL.Hostname()
+		}
 	}
 	return r
 }
@@ -309,6 +317,9 @@ func (r *RequestBuilder) ExecuteRequest(requestURL string) (*http.Response, erro
 	req.Header = r.headers.Clone()
 	if r.cookie != "" && isSameSite(req.URL.Hostname(), r.cookieSiteHost) {
 		req.Header.Set("Cookie", r.cookie)
+	}
+	if r.basicAuth != "" && isSameSite(req.URL.Hostname(), r.basicAuthSiteHost) {
+		req.Header.Set("Authorization", r.basicAuth)
 	}
 
 	if r.disableCompression {
