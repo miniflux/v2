@@ -123,6 +123,7 @@ func (h *handler) submitSubscription(w http.ResponseWriter, r *http.Request) {
 
 		response.HTMLRedirect(w, r, h.routePath("/feed/%d/entries", feed.ID))
 	case n == 1 && !subscriptionFinder.IsFeedAlreadyDownloaded():
+		cookie, username, password := subscriptionForm.CredentialsFor(subscriptions[0].URL)
 		feed, localizedError := feedHandler.CreateFeed(h.store, user.ID, &model.FeedCreationRequest{
 			CategoryID:                  subscriptionForm.CategoryID,
 			FeedURL:                     subscriptions[0].URL,
@@ -130,9 +131,9 @@ func (h *handler) submitSubscription(w http.ResponseWriter, r *http.Request) {
 			IgnoreEntryUpdates:          subscriptionForm.IgnoreEntryUpdates,
 			AllowSelfSignedCertificates: subscriptionForm.AllowSelfSignedCertificates,
 			UserAgent:                   subscriptionForm.UserAgent,
-			Cookie:                      subscriptionForm.Cookie,
-			Username:                    subscriptionForm.Username,
-			Password:                    subscriptionForm.Password,
+			Cookie:                      cookie,
+			Username:                    username,
+			Password:                    password,
 			ScraperRules:                subscriptionForm.ScraperRules,
 			RewriteRules:                subscriptionForm.RewriteRules,
 			UrlRewriteRules:             subscriptionForm.UrlRewriteRules,

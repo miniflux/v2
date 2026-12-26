@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"miniflux.app/v2/internal/locale"
+	"miniflux.app/v2/internal/reader/fetcher"
 	"miniflux.app/v2/internal/urllib"
 	"miniflux.app/v2/internal/validator"
 )
@@ -16,6 +17,7 @@ import (
 type SubscriptionForm struct {
 	CategoryID                  int64
 	URL                         string
+	WebsiteURL                  string // URL submitted before choosing a feed.
 	UserAgent                   string
 	Cookie                      string
 	Username                    string
@@ -84,6 +86,20 @@ func (s *SubscriptionForm) Validate() *locale.LocalizedError {
 	return nil
 }
 
+// CredentialsFor returns the credentials to use for a feed found from the
+// submitted URL. They are empty when the feed is on another website.
+func (s *SubscriptionForm) CredentialsFor(feedURL string) (cookie, username, password string) {
+	websiteURL := s.WebsiteURL
+	if websiteURL == "" {
+		websiteURL = s.URL
+	}
+
+	if !fetcher.IsSameSiteURL(feedURL, websiteURL) {
+		return "", "", ""
+	}
+	return s.Cookie, s.Username, s.Password
+}
+
 // NewSubscriptionForm returns a new SubscriptionForm.
 func NewSubscriptionForm(r *http.Request) *SubscriptionForm {
 	categoryID, err := strconv.Atoi(r.FormValue("category_id"))
@@ -93,6 +109,7 @@ func NewSubscriptionForm(r *http.Request) *SubscriptionForm {
 
 	return &SubscriptionForm{
 		URL:                         r.FormValue("url"),
+		WebsiteURL:                  r.FormValue("website_url"),
 		CategoryID:                  int64(categoryID),
 		Crawler:                     r.FormValue("crawler") == "1",
 		IgnoreEntryUpdates:          r.FormValue("ignore_entry_updates") == "1",

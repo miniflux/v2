@@ -46,6 +46,9 @@ func (h *handler) showChooseSubscriptionPage(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	// Update the form as well: it is displayed again with the chosen URL on error.
+	subscriptionForm.Cookie, subscriptionForm.Username, subscriptionForm.Password = subscriptionForm.CredentialsFor(subscriptionForm.URL)
+
 	feed, localizedError := feedHandler.CreateFeed(h.store, user.ID, &model.FeedCreationRequest{
 		CategoryID:                  subscriptionForm.CategoryID,
 		FeedURL:                     subscriptionForm.URL,

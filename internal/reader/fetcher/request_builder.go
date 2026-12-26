@@ -367,14 +367,14 @@ func redactedHeaders(headers http.Header) http.Header {
 // of the stored URL, so they must not follow a redirect to another website.
 func (r *RequestBuilder) FeedURLAfterRedirect(requestedURL, effectiveURL string) string {
 	hasCredentials := r.cookie != "" || r.basicAuth != ""
-	if hasCredentials && !isSameSiteURL(effectiveURL, requestedURL) {
+	if hasCredentials && !IsSameSiteURL(effectiveURL, requestedURL) {
 		return requestedURL
 	}
 	return effectiveURL
 }
 
-// isSameSiteURL reports whether the hosts of both URLs are on the same website.
-func isSameSiteURL(rawURL, siteURL string) bool {
+// IsSameSiteURL reports whether the hosts of both URLs are on the same website.
+func IsSameSiteURL(rawURL, siteURL string) bool {
 	parsedURL, err := url.Parse(rawURL)
 	if err != nil {
 		return false
