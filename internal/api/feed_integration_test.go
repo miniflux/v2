@@ -218,7 +218,7 @@ func TestUpdateFeedEndpoint(t *testing.T) {
 	feedID := fixture.Subscribe(t, regularUserClient)
 
 	feedUpdateRequest := &miniflux.FeedModificationRequest{
-		FeedURL: new("https://example.org/feed.xml"),
+		FeedURL: new(fixture.WebsiteURL + "feed-redirect.xml"),
 	}
 
 	updatedFeed, err := regularUserClient.UpdateFeed(feedID, feedUpdateRequest)
@@ -226,8 +226,28 @@ func TestUpdateFeedEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if updatedFeed.FeedURL != "https://example.org/feed.xml" {
-		t.Errorf(`Unexpected feed URL: got %q, want %q`, updatedFeed.FeedURL, "https://example.org/feed.xml")
+	if updatedFeed.FeedURL != fixture.FeedURL {
+		t.Errorf(`Unexpected feed URL: got %q, want %q`, updatedFeed.FeedURL, fixture.FeedURL)
+	}
+}
+
+func TestCannotHaveDuplicateFeedAfterRedirectWhenUpdatingFeed(t *testing.T) {
+	t.Parallel()
+
+	fixture := servertest.NewFeedFixture(t)
+	otherFixture := servertest.NewFeedFixture(t)
+
+	regularUserClient, _ := newRegularUser(t)
+
+	fixture.Subscribe(t, regularUserClient)
+	feedID := otherFixture.Subscribe(t, regularUserClient)
+
+	feedUpdateRequest := &miniflux.FeedModificationRequest{
+		FeedURL: new(fixture.WebsiteURL + "feed-redirect.xml"),
+	}
+
+	if _, err := regularUserClient.UpdateFeed(feedID, feedUpdateRequest); !errors.Is(err, miniflux.ErrBadRequest) {
+		t.Errorf(`Updating a feed to a redirected duplicate URL: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
