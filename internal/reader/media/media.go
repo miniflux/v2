@@ -4,7 +4,6 @@
 package media // import "miniflux.app/v2/internal/reader/media"
 
 import (
-	"html"
 	"iter"
 	"regexp"
 	"strconv"
@@ -12,6 +11,9 @@ import (
 )
 
 var textLinkRegex = regexp.MustCompile(`(?i)\bhttps?://[^\s<>"().,;:!?'][^\s<>"]*`)
+
+// Quotes are left as is: filter and rewrite rules run on the content before the sanitizer.
+var textEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
 
 // Specs: https://www.rssboard.org/media-rss
 type MediaItemElement struct {
@@ -161,13 +163,13 @@ func (d *Description) HTML() string {
 	end := 0
 	for _, match := range textLinkRegex.FindAllStringIndex(d.Description, -1) {
 		link := trimLinkPunctuation(d.Description[match[0]:match[1]])
-		content.WriteString(html.EscapeString(d.Description[end:match[0]]))
+		content.WriteString(textEscaper.Replace(d.Description[end:match[0]]))
 		end = match[0] + len(link)
 
-		link = html.EscapeString(link)
+		link = textEscaper.Replace(link)
 		content.WriteString(`<a href="` + link + `">` + link + `</a>`)
 	}
-	content.WriteString(html.EscapeString(d.Description[end:]))
+	content.WriteString(textEscaper.Replace(d.Description[end:]))
 	return strings.ReplaceAll(content.String(), "\n", "<br>")
 }
 
