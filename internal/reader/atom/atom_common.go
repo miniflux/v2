@@ -5,6 +5,7 @@ package atom // import "miniflux.app/v2/internal/reader/atom"
 
 import (
 	"cmp"
+	"mime"
 	"slices"
 	"strings"
 )
@@ -57,24 +58,45 @@ func (a atomLinks) originalLink() string {
 	var nonHTMLLink string
 
 	for _, link := range a {
+		href := strings.TrimSpace(link.Href)
+		if href == "" {
+			continue
+		}
+
 		if strings.EqualFold(link.Rel, "alternate") {
-			if link.Type == "" || link.Type == "text/html" {
-				return strings.TrimSpace(link.Href)
+			if isHTMLMediaType(link.Type) {
+				return href
 			}
 
 			if nonHTMLLink == "" {
-				nonHTMLLink = strings.TrimSpace(link.Href)
+				nonHTMLLink = href
 			}
 
 			continue
 		}
 
-		if link.Rel == "" && (link.Type == "" || link.Type == "text/html") {
-			return strings.TrimSpace(link.Href)
+		if link.Rel == "" && isHTMLMediaType(link.Type) {
+			return href
 		}
 	}
 
 	return nonHTMLLink
+}
+
+// isHTMLMediaType reports whether a link type is the HTML page. The type is a
+// media type, so it may carry parameters and is case-insensitive, and an empty
+// type means the feed did not say, which Atom readers take as HTML.
+func isHTMLMediaType(mediaType string) bool {
+	if mediaType == "" {
+		return true
+	}
+
+	parsedMediaType, _, err := mime.ParseMediaType(mediaType)
+	if err != nil {
+		return false
+	}
+
+	return parsedMediaType == "text/html"
 }
 
 func (a atomLinks) firstLinkWithRelation(relation string) string {
