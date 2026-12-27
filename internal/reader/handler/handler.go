@@ -202,6 +202,30 @@ func CreateFeed(store *storage.Storage, userID int64, feedCreationRequest *model
 	return subscription, nil
 }
 
+// ResolveFeedURL returns the effective URL after redirects, or the submitted URL on fetch failure.
+func ResolveFeedURL(feed *model.Feed) string {
+	requestBuilder := fetcher.NewRequestBuilder().
+		WithUsernameAndPassword(feed.Username, feed.Password, feed.FeedURL).
+		WithUserAgent(feed.UserAgent, config.Opts.HTTPClientUserAgent()).
+		WithCookie(feed.Cookie, feed.FeedURL).
+		WithTimeout(config.Opts.HTTPClientTimeout()).
+		WithProxyRotator(proxyrotator.ProxyRotatorInstance).
+		WithCustomFeedProxyURL(feed.ProxyURL).
+		WithCustomApplicationProxyURL(config.Opts.HTTPClientProxyURL()).
+		UseCustomApplicationProxyURL(feed.FetchViaProxy).
+		IgnoreTLSErrors(feed.AllowSelfSignedCertificates).
+		DisableHTTP2(feed.DisableHTTP2)
+
+	responseHandler := fetcher.NewResponseHandler(requestBuilder.ExecuteRequest(feed.FeedURL))
+	defer responseHandler.Close()
+
+	if responseHandler.LocalizedError() != nil {
+		return feed.FeedURL
+	}
+
+	return responseHandler.EffectiveURL()
+}
+
 // RefreshFeed refreshes a feed.
 func RefreshFeed(store *storage.Storage, userID, feedID int64, forceRefresh bool) *locale.LocalizedErrorWrapper {
 	slog.Debug("Begin feed refresh process",

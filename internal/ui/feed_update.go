@@ -9,7 +9,9 @@ import (
 	"miniflux.app/v2/internal/config"
 	"miniflux.app/v2/internal/http/request"
 	"miniflux.app/v2/internal/http/response"
+	"miniflux.app/v2/internal/locale"
 	"miniflux.app/v2/internal/model"
+	feedHandler "miniflux.app/v2/internal/reader/handler"
 	"miniflux.app/v2/internal/ui/form"
 	"miniflux.app/v2/internal/ui/view"
 	"miniflux.app/v2/internal/validator"
@@ -73,6 +75,33 @@ func (h *handler) updateFeed(w http.ResponseWriter, r *http.Request) {
 		view.Set("errorMessage", validationErr.Translate(loggedUser.Language))
 		view.HTML(w, r, "edit_feed")
 		return
+	}
+
+	if feedForm.FeedURL != feed.FeedURL {
+		candidateFeed := *feed
+		category := *feed.Category
+		candidateFeed.Category = &category
+		feedForm.Merge(&candidateFeed)
+
+		effectiveURL := feedHandler.ResolveFeedURL(&candidateFeed)
+		if h.store.AnotherFeedURLExists(loggedUser.ID, feedID, candidateFeed.FeedURL) ||
+			(effectiveURL != candidateFeed.FeedURL && h.store.AnotherFeedURLExists(loggedUser.ID, feedID, effectiveURL)) {
+			validationErr := locale.NewLocalizedError("error.feed_already_exists")
+			view.Set("errorMessage", validationErr.Translate(loggedUser.Language))
+			view.HTML(w, r, "edit_feed")
+			return
+		}
+
+		// Reload after the network request to preserve changes made in the meantime.
+		feed, err = h.store.FeedByID(loggedUser.ID, feedID)
+		if err != nil {
+			response.HTMLServerError(w, r, err)
+			return
+		}
+		if feed == nil {
+			response.HTMLNotFound(w, r)
+			return
+		}
 	}
 
 	err = h.store.UpdateFeed(feedForm.Merge(feed))
