@@ -599,6 +599,48 @@ func TestParseItemWithMultipleDuplicateAuthors(t *testing.T) {
 	}
 }
 
+func TestParseItemAuthorWithFeedAuthor(t *testing.T) {
+	scenarios := map[string]struct {
+		feedAuthor string
+		itemAuthor string
+		expected   string
+	}{
+		"authors of the item":              {`"authors": [{"name": "Feed Author"}]`, `"authors": [{"name": "Item Author"}]`, "Item Author"},
+		"deprecated author of the item":    {`"author": {"name": "Feed Author"}`, `"author": {"name": "Item Author"}`, "Item Author"},
+		"different fields":                 {`"authors": [{"name": "Feed Author"}]`, `"author": {"name": "Item Author"}`, "Item Author"},
+		"item without author":              {`"authors": [{"name": "Feed Author"}]`, `"title": "Title"`, "Feed Author"},
+		"item without author, deprecated":  {`"author": {"name": "Feed Author"}`, `"title": "Title"`, "Feed Author"},
+		"item with an empty author name":   {`"authors": [{"name": "Feed Author"}]`, `"authors": [{"name": " "}]`, "Feed Author"},
+		"item author without feed authors": {`"title": "Feed"`, `"authors": [{"name": "Item Author"}]`, "Item Author"},
+	}
+
+	for name, scenario := range scenarios {
+		t.Run(name, func(t *testing.T) {
+			data := `{
+				"version": "https://jsonfeed.org/version/1.1",
+				"home_page_url": "https://example.org/",
+				` + scenario.feedAuthor + `,
+				"items": [
+					{
+						"id": "1",
+						"url": "https://example.org/item",
+						` + scenario.itemAuthor + `
+					}
+				]
+			}`
+
+			feed, err := Parse("https://example.org/feed.json", bytes.NewBufferString(data))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if feed.Entries[0].Author != scenario.expected {
+				t.Errorf("Incorrect entry author, got: %q instead of %q", feed.Entries[0].Author, scenario.expected)
+			}
+		})
+	}
+}
+
 func TestParseItemWithAuthorsObject(t *testing.T) {
 	data := `{
 		"version": "https://jsonfeed.org/version/1.1",
