@@ -4,7 +4,12 @@
 package subscription
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
+
+	"miniflux.app/v2/internal/config"
+	"miniflux.app/v2/internal/reader/fetcher"
 )
 
 func TestFindYoutubeFeed(t *testing.T) {
@@ -298,6 +303,41 @@ func TestParseWebPageWithRelativeFeedURL(t *testing.T) {
 
 	if subscriptions[0].Type != "json" {
 		t.Errorf(`Incorrect subscription type: %q`, subscriptions[0].Type)
+	}
+}
+
+func TestFindSubscriptionsWithRelativeFeedURLAfterRedirect(t *testing.T) {
+	t.Setenv("FETCHER_ALLOW_PRIVATE_NETWORKS", "1")
+
+	previousOptions := config.Opts
+	t.Cleanup(func() { config.Opts = previousOptions })
+
+	var err error
+	config.Opts, err = config.NewConfigParser().ParseEnvironmentVariables()
+	if err != nil {
+		t.Fatalf(`Unable to parse the configuration: %v`, err)
+	}
+
+	mux := http.NewServeMux()
+	mux.Handle("/blog", http.RedirectHandler("/blog/", http.StatusMovedPermanently))
+	mux.HandleFunc("/blog/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		w.Write([]byte(`<html><head><link href="feed.xml" rel="alternate" type="application/rss+xml"></head></html>`))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	subscriptions, localizedError := NewSubscriptionFinder(fetcher.NewRequestBuilder()).FindSubscriptions(server.URL+"/blog", "", "")
+	if localizedError != nil {
+		t.Fatalf(`Unexpected error: %v`, localizedError.Error())
+	}
+
+	if len(subscriptions) != 1 {
+		t.Fatalf(`Incorrect number of subscriptions returned: %d`, len(subscriptions))
+	}
+
+	if expected := server.URL + "/blog/feed.xml"; subscriptions[0].URL != expected {
+		t.Errorf(`Incorrect subscription URL, got %q, expected %q`, subscriptions[0].URL, expected)
 	}
 }
 
