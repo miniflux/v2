@@ -5,6 +5,7 @@ package storage
 
 import (
 	"testing"
+	"time"
 
 	"miniflux.app/v2/internal/model"
 )
@@ -84,5 +85,47 @@ func newRefreshTestEntry(content string) *model.Entry {
 		URL:     "https://example.org/entry",
 		Content: content,
 		Tags:    []string{"tag"},
+	}
+}
+
+func TestMarkEntriesAsReadBefore(t *testing.T) {
+	before := time.Date(2025, 1, 3, 0, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name   string
+		mark   func(*Storage) error
+		unread string
+	}{
+		{"visible", func(s *Storage) error { return s.MarkGloballyVisibleFeedsAsRead(1, &before) }, "1,4,5,6,7"},
+		{"all visible", func(s *Storage) error { return s.MarkGloballyVisibleFeedsAsRead(1, nil) }, "4,5,6,7"},
+		{"feed", func(s *Storage) error { return s.MarkFeedAsRead(1, 11, before) }, "1,4,5,6,7"},
+		{"category", func(s *Storage) error { return s.MarkCategoryAsRead(1, 10, before) }, "1,5,6,7"},
+		{"other user's feed", func(s *Storage) error { return s.MarkFeedAsRead(1, 16, before) }, "1,3,4,5,6,7"},
+		{"other user's category", func(s *Storage) error { return s.MarkCategoryAsRead(1, 40, before) }, "1,3,4,5,6,7"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := newEntryQueryTestStorage(t)
+			if _, err := store.db.Exec(`UPDATE entries SET status='unread' WHERE id=5`); err != nil {
+				t.Fatal(err)
+			}
+			if err := tc.mark(store); err != nil {
+				t.Fatal(err)
+			}
+			var unchanged bool
+			if err := store.db.QueryRow(`SELECT
+				(SELECT status='read' AND changed_at='2025-01-02' FROM entries WHERE id=2)
+				AND (SELECT array_agg(id ORDER BY id) FROM entries WHERE starred) = ARRAY[2,4,7]::bigint[]`).Scan(&unchanged); err != nil {
+				t.Fatal(err)
+			}
+			if !unchanged {
+				t.Error("Expected already read entry and starred flags to remain unchanged")
+			}
+			var unread string
+			if err := store.db.QueryRow(`SELECT string_agg(id::text, ',' ORDER BY id) FROM entries WHERE status='unread'`).Scan(&unread); err != nil {
+				t.Fatal(err)
+			}
+			if unread != tc.unread {
+				t.Errorf("Unread entries = %s, want %s", unread, tc.unread)
+			}
+		})
 	}
 }
