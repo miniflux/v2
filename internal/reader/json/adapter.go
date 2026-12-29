@@ -148,12 +148,15 @@ func (j *JSONAdapter) BuildFeed(baseURL string) *model.Feed {
 			entry.Date = time.Now()
 		}
 
-		// Populate the entry author.
-		authorNames := make([]string, 0, len(j.jsonFeed.Authors)+len(item.Authors)+1+1)
-
-		authorNames = appendSorted(authorNames, JSONAuthor.name, j.jsonFeed.Authors...)
+		// Populate the entry author. Per the JSON Feed spec, the authors of
+		// the feed apply only to the items that don't have their own.
+		authorNames := make([]string, 0, len(item.Authors)+1)
 		authorNames = appendSorted(authorNames, JSONAuthor.name, item.Authors...)
-		authorNames = appendSorted(authorNames, JSONAuthor.name, item.Author, j.jsonFeed.Author)
+		authorNames = appendSorted(authorNames, JSONAuthor.name, item.Author)
+		if len(authorNames) == 0 {
+			authorNames = appendSorted(authorNames, JSONAuthor.name, j.jsonFeed.Authors...)
+			authorNames = appendSorted(authorNames, JSONAuthor.name, j.jsonFeed.Author)
+		}
 
 		entry.Author = strings.Join(authorNames, ", ")
 
