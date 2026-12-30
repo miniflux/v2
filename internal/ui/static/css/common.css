@@ -1348,6 +1348,10 @@ details.entry-enclosures {
     color: #ed2d04;
 }
 
+.confirm select {
+    margin-bottom: 0;
+}
+
 .confirm button {
     color: #ed2d04;
     border: none;

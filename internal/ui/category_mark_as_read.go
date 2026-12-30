@@ -12,6 +12,12 @@ import (
 )
 
 func (h *handler) markCategoryAsRead(w http.ResponseWriter, r *http.Request) {
+	before, err := markReadCutoff(r, time.Now())
+	if err != nil {
+		response.HTMLBadRequest(w, r, err)
+		return
+	}
+
 	userID := request.UserID(r)
 	categoryID := request.RouteInt64Param(r, "categoryID")
 
@@ -26,7 +32,11 @@ func (h *handler) markCategoryAsRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = h.store.MarkCategoryAsRead(userID, categoryID, time.Now()); err != nil {
+	if before == nil {
+		now := time.Now()
+		before = &now
+	}
+	if err = h.store.MarkCategoryAsRead(userID, categoryID, *before); err != nil {
 		response.HTMLServerError(w, r, err)
 		return
 	}

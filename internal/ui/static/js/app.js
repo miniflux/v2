@@ -963,6 +963,13 @@ function handleConfirmationMessage(linkElement, callback) {
         containerElement.appendChild(loadingElement);
     }
 
+    const options = containerElement.querySelector("template.mark-read-options");
+    const age = options?.content.querySelector("select").cloneNode(true);
+    if (age) {
+        questionElement.appendChild(age);
+        questionElement.appendChild(document.createTextNode(" "));
+    }
+
     const yesElement = document.createElement("button");
     yesElement.appendChild(document.createTextNode(linkElement.dataset.labelYes));
     yesElement.onclick = (event) => {
@@ -970,7 +977,8 @@ function handleConfirmationMessage(linkElement, callback) {
 
         createLoadingElement();
 
-        callback(linkElement.dataset.url, linkElement.dataset.redirectUrl);
+        const url = age?.value ? `${linkElement.dataset.url}?older_than=${age.value}` : linkElement.dataset.url;
+        callback(url, linkElement.dataset.redirectUrl);
     };
 
     const noElement = document.createElement("button");
@@ -986,6 +994,9 @@ function handleConfirmationMessage(linkElement, callback) {
         } else {
             linkElement.style.display = "inline";
             questionElement.remove();
+            if (age) {
+                linkElement.focus();
+            }
         }
     };
 
@@ -996,6 +1007,15 @@ function handleConfirmationMessage(linkElement, callback) {
     questionElement.appendChild(noElement);
 
     containerElement.appendChild(questionElement);
+    if (age) {
+        questionElement.onkeydown = (event) => {
+            event.stopPropagation();
+            if (event.key === "Escape") {
+                noElement.click();
+            }
+        };
+        age.focus();
+    }
 }
 
 /**

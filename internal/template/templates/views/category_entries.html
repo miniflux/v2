@@ -35,6 +35,7 @@
                     data-label-no="{{ t "confirm.no" }}"
                     data-label-loading="{{ t "confirm.loading" }}"
                     data-url="{{ routePath "/category/%d/mark-all-as-read" .category.ID }}">{{ icon "mark-all-as-read" }}{{ t "menu.mark_all_as_read" }}</button>
+                {{ template "mark_read_options" }}
             </li>
             {{ end }}
             {{ if .showOnlyUnreadEntries }}

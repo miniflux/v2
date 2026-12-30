@@ -557,8 +557,8 @@ func (s *Storage) MarkAllAsReadBeforeDate(userID int64, before time.Time) error 
 
 // MarkGloballyVisibleFeedsAsRead marks as read the unread entries that are
 // visible in the global unread view, i.e. those belonging to a feed and a
-// category that are both not hidden globally.
-func (s *Storage) MarkGloballyVisibleFeedsAsRead(userID int64) error {
+// category that are both not hidden globally. A nil cutoff includes all dates.
+func (s *Storage) MarkGloballyVisibleFeedsAsRead(userID int64, before *time.Time) error {
 	query := `
 		UPDATE
 			entries
@@ -574,8 +574,9 @@ func (s *Storage) MarkGloballyVisibleFeedsAsRead(userID int64) error {
 			AND entries.status=$3
 			AND feeds.hide_globally IS FALSE
 			AND categories.hide_globally IS FALSE
+			AND ($4::timestamptz IS NULL OR entries.published_at < $4)
 	`
-	result, err := s.db.Exec(query, model.EntryStatusRead, userID, model.EntryStatusUnread)
+	result, err := s.db.Exec(query, model.EntryStatusRead, userID, model.EntryStatusUnread, before)
 	if err != nil {
 		return fmt.Errorf(`store: unable to mark globally visible feeds as read: %v`, err)
 	}

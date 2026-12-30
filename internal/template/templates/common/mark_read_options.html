@@ -1,0 +1,10 @@
+{{ define "mark_read_options" }}
+<template class="mark-read-options">
+    <select aria-label="{{ t "menu.mark_all_as_read" }}">
+        <option value="">{{ t "menu.mark_all_as_read" }}</option>
+        <option value="24h">{{ t "menu.mark_older_than_24_hours" }}</option>
+        <option value="7d">{{ t "menu.mark_older_than_7_days" }}</option>
+        <option value="30d">{{ t "menu.mark_older_than_30_days" }}</option>
+    </select>
+</template>
+{{ end }}

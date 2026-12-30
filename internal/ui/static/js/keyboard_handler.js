@@ -47,6 +47,7 @@ class KeyboardHandler {
     isEventIgnored(event, key) {
         return event.target.tagName === "INPUT" ||
             event.target.tagName === "TEXTAREA" ||
+            (key === "Enter" && event.target.tagName === "BUTTON") ||
             (this.queue.length < 1 && !this.triggers.has(key));
     }
 
