@@ -242,6 +242,48 @@ func TestNestedSpanInCodeBlock(t *testing.T) {
 	}
 }
 
+func TestExtractContentWithTable(t *testing.T) {
+	testCases := []struct {
+		name string
+		html string
+		want string
+	}{
+		{
+			name: "comment rows in a layout table",
+			html: `<html><body><article><p>This is the article, and it is short.</p></article><table><tr class="comment"><td>First comment, with enough words, commas, and text to get a high score.</td></tr><tr class="comment"><td>Second comment, with enough words, commas, and text to get a high score.</td></tr></table></body></html>`,
+			want: `<div><div><p>This is the article, and it is short.</p></div></div>`,
+		},
+		{
+			name: "page header row in a layout table",
+			html: `<html><body><table><tr class="page-header"><td>Home, News, Sports, Weather, Contact, About</td></tr><tr><td><p>This is the article, and it is short.</p></td></tr></table></body></html>`,
+			want: `<div><div><p>This is the article, and it is short.</p></div></div>`,
+		},
+		{
+			name: "sidebar and ad cells in a layout table",
+			html: `<html><body><table><tr><td class="sidebar">Home, News, Sports, Weather, Contact, About</td><td><p>This is the article, and it is short.</p></td><td class="right-ad">Buy one, get one free, today only, while stocks last.</td></tr></table></body></html>`,
+			want: `<div><div><p>This is the article, and it is short.</p></div></div>`,
+		},
+		{
+			name: "header row in a data table",
+			html: `<html><body><article><p>This is the article, and it is short.</p><table><thead><tr class="header"><th>Name</th><th>Value</th></tr></thead><tbody><tr class="odd"><td>foo</td><td>bar</td></tr></tbody></table></article></body></html>`,
+			want: `<div><div><p>This is the article, and it is short.</p><table><thead><tr class="header"><th>Name</th><th>Value</th></tr></thead><tbody><tr class="odd"><td>foo</td><td>bar</td></tr></tbody></table></div></div>`,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, result, err := ExtractContent(strings.NewReader(tc.html))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if result != tc.want {
+				t.Errorf(`Invalid content, got %s instead of %s`, result, tc.want)
+			}
+		})
+	}
+}
+
 func TestGetClassWeight(t *testing.T) {
 	testCases := []struct {
 		name     string
@@ -440,6 +482,26 @@ func TestRemoveUnlikelyCandidates(t *testing.T) {
 			name:     "preserves good candidates that contain unlikely words",
 			html:     `<html><body><div class="banner article">should be preserved</div><div class="comment main">should be preserved</div><div class="sidebar body">should be preserved</div><div class="footer column">should be preserved</div><div class="header and">should be preserved</div><div class="menu shadow">should be preserved</div><div class="pure-banner">should be removed</div></body></html>`,
 			expected: `<html><head></head><body><div class="banner article">should be preserved</div><div class="comment main">should be preserved</div><div class="sidebar body">should be preserved</div><div class="footer column">should be preserved</div><div class="header and">should be preserved</div><div class="menu shadow">should be preserved</div></body></html>`,
+		},
+		{
+			name:     "preserves table elements of data tables",
+			html:     `<html><body><table><caption class="header">Caption</caption><thead class="table-header"><tr class="header"><th class="comment">Notes</th></tr></thead><tbody class="related"><tr><td class="comment">bar</td></tr></tbody><tfoot class="footer"><tr><td>total</td></tr></tfoot></table><div class="banner">banner</div></body></html>`,
+			expected: `<html><head></head><body><table><caption class="header">Caption</caption><thead class="table-header"><tr class="header"><th class="comment">Notes</th></tr></thead><tbody class="related"><tr><td class="comment">bar</td></tr></tbody><tfoot class="footer"><tr><td>total</td></tr></tfoot></table></body></html>`,
+		},
+		{
+			name:     "removes elements directly inside a layout table cell",
+			html:     `<html><body><table><tr><td><div class="header">header</div><p>text</p><div class="footer">footer</div></td></tr></table></body></html>`,
+			expected: `<html><head></head><body><table><tbody><tr><td><p>text</p></td></tr></tbody></table></body></html>`,
+		},
+		{
+			name:     "removes strong candidates from data tables",
+			html:     `<html><body><table><tr><th class="comment">Notes</th><th class="right-ad">Ad</th></tr><tr><td class="comment">foo</td><td class="right-ad">ad</td></tr></table></body></html>`,
+			expected: `<html><head></head><body><table><tbody><tr><th class="comment">Notes</th></tr><tr><td class="comment">foo</td></tr></tbody></table></body></html>`,
+		},
+		{
+			name:     "removes table elements of a layout table around a data table",
+			html:     `<html><body><table><tr><td class="sidebar">sidebar</td><td><table><tr class="header"><th>Name</th></tr></table></td></tr></table></body></html>`,
+			expected: `<html><head></head><body><table><tbody><tr><td><table><tbody><tr class="header"><th>Name</th></tr></tbody></table></td></tr></tbody></table></body></html>`,
 		},
 	}
 
