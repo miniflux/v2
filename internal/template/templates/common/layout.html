@@ -18,6 +18,9 @@
     <link rel="icon" href="{{ iconPath "icon.svg" }}">
 
     <link rel="stylesheet" nonce="{{ .cspNonce }}" type="text/css" href="{{ routePath "/stylesheets/%s/%s.css" .theme_checksum .theme }}">
+    {{ if .customCSS -}}
+    <style nonce="{{ .cspNonce }}">{{ .customCSS | safeCSS }}</style>
+    {{ end -}}
     <script nonce="{{ .cspNonce }}" src="{{ routePath "/js/%s/%s.js" .app_js_checksum "app" }}" type="module"></script>
     {{ if .user -}}
         {{ if .user.Stylesheet -}}
