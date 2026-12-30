@@ -1,6 +1,8 @@
 class TouchHandler {
     constructor() {
         this.reset();
+        this.pull = null;
+        this.pullIndicator = null;
     }
 
     reset() {
@@ -151,8 +153,76 @@ class TouchHandler {
         }
     }
 
+    showPullProgress(progress) {
+        this.pullIndicator.style.transform = `scaleX(${progress})`;
+        this.pullIndicator.classList.toggle("pull-indicator-ready", progress === 1);
+    }
+
+    cancelPull() {
+        this.pull = null;
+        this.showPullProgress(0);
+    }
+
+    onPullStart(event) {
+        this.cancelPull();
+
+        // Reloading a page with a form would discard what the user typed.
+        const hasFormFields = document.querySelector("main :is(input:not([type=hidden]), select, textarea)") !== null;
+        if (event.touches.length !== 1 || window.scrollY > 0 || hasFormFields) {
+            return;
+        }
+
+        this.pull = { x: event.touches[0].clientX, y: event.touches[0].clientY, progress: 0 };
+    }
+
+    onPullMove(event) {
+        if (this.pull === null) {
+            return;
+        }
+
+        const horizontalDistance = Math.abs(event.touches[0].clientX - this.pull.x);
+        const distance = event.touches[0].clientY - this.pull.y;
+        const isSideways = horizontalDistance > 10 && horizontalDistance > distance;
+        const isSelectingText = !window.getSelection().isCollapsed;
+
+        if (event.touches.length !== 1 || distance < -5 || isSideways || isSelectingText || this.touch.moved) {
+            this.cancelPull();
+            return;
+        }
+
+        // Ignore the first 20px, the page reloads when released after 90px.
+        this.pull.progress = Math.min(Math.max(distance - 20, 0) / 70, 1);
+        this.showPullProgress(this.pull.progress);
+    }
+
+    onPullEnd() {
+        if (this.pull?.progress === 1) {
+            // Keep the indicator visible until the new page is displayed.
+            this.pull = null;
+            window.location.reload();
+        } else {
+            this.cancelPull();
+        }
+    }
+
+    listenToPull(eventListenerOptions) {
+        this.pullIndicator = document.createElement("div");
+        this.pullIndicator.className = "pull-indicator";
+        document.body.appendChild(this.pullIndicator);
+
+        document.addEventListener("touchstart", (e) => this.onPullStart(e), eventListenerOptions);
+        document.addEventListener("touchmove", (e) => this.onPullMove(e), eventListenerOptions);
+        document.addEventListener("touchend", () => this.onPullEnd(), eventListenerOptions);
+        document.addEventListener("touchcancel", () => this.cancelPull(), eventListenerOptions);
+    }
+
     listen() {
         const eventListenerOptions = { passive: true };
+
+        // iOS has no native pull to refresh for web apps added to the home screen.
+        if (window.navigator.standalone) {
+            this.listenToPull(eventListenerOptions);
+        }
 
         document.querySelectorAll(".entry-swipe").forEach((element) => {
             element.addEventListener("touchstart", (e) => this.onItemTouchStart(e), eventListenerOptions);
