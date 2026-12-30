@@ -125,6 +125,15 @@
                         data-label-loading="{{ t "entry.state.loading" }}"
                         >{{ icon "scraper" }}<span class="icon-label">{{ t "entry.scraper.label" }}</span></button>
                 </li>
+                {{ if .entry.ContentURL }}
+                <li>
+                    <a href="{{ .entry.ContentURL | untrustedURL }}"
+                        class="page-link"
+                        title="{{ t "entry.external_link.label" }}"
+                        {{ if $.user.OpenExternalLinksInNewTab }}target="_blank"{{ else }}rel="noopener"{{ end }}
+                        >{{ icon "external-link" }}<span class="icon-label">{{ t "entry.external_link.label" }}</span></a>
+                </li>
+                {{ end }}
                 {{ if .entry.CommentsURL }}
                 <li>
                     <a href="{{ .entry.CommentsURL }}"

@@ -21,6 +21,7 @@ import (
 // https://validator.w3.org/feed/docs/atom.html
 type atom10Feed struct {
 	XMLName xml.Name `xml:"http://www.w3.org/2005/Atom feed"`
+	Base    string   `xml:"http://www.w3.org/XML/1998/namespace base,attr"`
 
 	// Language is the natural language of the feed, declared by an
 	// xml:lang attribute on the atom:feed element. The tag is
@@ -91,6 +92,8 @@ type atom10Feed struct {
 }
 
 type atom10Entry struct {
+	Base string `xml:"http://www.w3.org/XML/1998/namespace base,attr"`
+
 	// The "atom:id" element conveys a permanent, universally unique
 	// identifier for an entry or feed.
 	//
@@ -147,7 +150,7 @@ type atom10Entry struct {
 
 	// atom:entry elements MUST NOT contain more than one atom:content
 	// element.
-	Content atom10Text `xml:"http://www.w3.org/2005/Atom content"`
+	Content atom10Content `xml:"http://www.w3.org/2005/Atom content"`
 
 	// The "atom:author" element is a Person construct that indicates the
 	// author of the entry or feed.
@@ -164,6 +167,22 @@ type atom10Entry struct {
 	Categories atomCategories `xml:"http://www.w3.org/2005/Atom category"`
 
 	media.MediaItemElement
+}
+
+type atom10Content struct {
+	atom10Text
+	Base string `xml:"http://www.w3.org/XML/1998/namespace base,attr"`
+	// encoding/xml matches src by local name, including attributes from extensions.
+	SrcAttrs []xml.Attr `xml:"src,attr"`
+}
+
+func (c *atom10Content) source() string {
+	for _, attr := range c.SrcAttrs {
+		if attr.Name.Space == "" {
+			return strings.TrimSpace(attr.Value)
+		}
+	}
+	return ""
 }
 
 // A Text construct contains human-readable text, usually in small

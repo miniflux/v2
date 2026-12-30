@@ -98,6 +98,12 @@ func IsAbsoluteURL(inputURL string) bool {
 	return parsedURL.IsAbs()
 }
 
+// IsValidContentURL accepts HTTP(S) content links without embedded credentials.
+func IsValidContentURL(rawURL string) bool {
+	u, err := url.Parse(rawURL)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
+}
+
 // IsValidProxyURL reports whether the url is absolute, has a host and starts with an HTTP, HTTPS, SOCKS5 or SOCKS5H scheme.
 func IsValidProxyURL(inputURL string) bool {
 	if !hasHTTPPrefix(inputURL) && !hasSOCKSPrefix(inputURL) {

@@ -102,7 +102,8 @@ func (s *Storage) createEntry(tx *sql.Tx, entry *model.Entry) error {
 				changed_at,
 				document_vectors,
 				tags,
-				language
+				language,
+				content_url
 			)
 		SELECT
 			$1,
@@ -118,7 +119,8 @@ func (s *Storage) createEntry(tx *sql.Tx, entry *model.Entry) error {
 			now(),
 			setweight(to_tsvector($11), 'A') || setweight(to_tsvector($12), 'B'),
 			$13,
-			$14
+			$14,
+			$15
 		WHERE NOT EXISTS (
 			SELECT 1 FROM entry_tombstones WHERE feed_id=$9 AND hash=$2
 		)
@@ -141,6 +143,7 @@ func (s *Storage) createEntry(tx *sql.Tx, entry *model.Entry) error {
 		truncatedContent,
 		pq.Array(entry.Tags),
 		entry.Language,
+		entry.ContentURL,
 	).Scan(
 		&entry.ID,
 		&entry.Status,
@@ -183,7 +186,8 @@ func (s *Storage) updateEntry(tx *sql.Tx, entry *model.Entry) error {
 			reading_time=$6,
 			document_vectors = setweight(to_tsvector($7), 'A') || setweight(to_tsvector($8), 'B'),
 			tags=$12,
-			language=$13
+			language=$13,
+			content_url=$14
 		WHERE
 			user_id=$9 AND feed_id=$10 AND hash=$11 AND
 			(
@@ -194,7 +198,8 @@ func (s *Storage) updateEntry(tx *sql.Tx, entry *model.Entry) error {
 				author IS DISTINCT FROM $5 OR
 				reading_time IS DISTINCT FROM $6 OR
 				tags IS DISTINCT FROM $12 OR
-				language IS DISTINCT FROM $13
+				language IS DISTINCT FROM $13 OR
+				content_url IS DISTINCT FROM $14
 			)
 	`
 	_, err := tx.Exec(
@@ -212,6 +217,7 @@ func (s *Storage) updateEntry(tx *sql.Tx, entry *model.Entry) error {
 		entry.Hash,
 		pq.Array(entry.Tags),
 		entry.Language,
+		entry.ContentURL,
 	)
 	if err != nil {
 		return fmt.Errorf(`store: unable to update entry %q: %v`, entry.URL, err)

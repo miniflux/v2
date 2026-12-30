@@ -950,6 +950,8 @@ Returns `400` `no third-party integration enabled` when no such service is enabl
 
 Downloads the original web page of the entry and extracts its content, using the feed's scraper rules, user agent and cookie.
 
+For Atom 1.0 entries with an external `content src` and no inline content, this endpoint fetches the linked document. The entry URL stays the same. If the document cannot be fetched or yields no usable HTML content, the request fails without replacing the saved content.
+
 Optional query parameters:
 
 - `update_content=true`: also saves the new content in the entry

@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -869,5 +871,66 @@ func TestImportFeedEntryEndpoint(t *testing.T) {
 	}
 	if imported.Tags == nil {
 		t.Errorf(`Expected imported entry tags to be an empty array, got null`)
+	}
+}
+
+func TestFetchAtomContentSrc(t *testing.T) {
+	t.Parallel()
+	client, user := newRegularUser(t)
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/feed":
+			w.Header().Set("Content-Type", "application/atom+xml")
+			fmt.Fprint(w, `<feed xmlns="http://www.w3.org/2005/Atom"><title>Example</title>
+				<entry><id>urn:example:1</id><title>Story</title><link href="/story"/>
+				<summary>Preview</summary><content src="/full"/></entry></feed>`)
+		case "/full":
+			w.Header().Set("Content-Type", "text/html")
+			if requests.Add(1) < 3 {
+				fmt.Fprint(w, "<article>Full text</article>")
+			} else {
+				fmt.Fprint(w, "<p>No matching article</p>")
+			}
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	feedID, err := client.CreateFeed(&miniflux.FeedCreationRequest{FeedURL: server.URL + "/feed", ScraperRules: "article"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries, err := client.FeedEntries(feedID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries.Entries) != 1 || requests.Load() != 0 {
+		t.Fatal("Expected one entry and no automatic content requests")
+	}
+	entryID := entries.Entries[0].ID
+	content, err := client.FetchEntryOriginalContent(entryID)
+	if err != nil || !strings.Contains(content, "Full text") {
+		t.Fatalf("Expected external content, got %q, error %v", content, err)
+	}
+	checkSaved := func(want string) {
+		t.Helper()
+		entry, err := client.Entry(entryID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if entry.URL != server.URL+"/story" || !strings.Contains(entry.Content, want) {
+			t.Fatalf("Expected original link and %q, got %q and %q", want, entry.URL, entry.Content)
+		}
+	}
+	checkSaved("Preview")
+
+	path := fmt.Sprintf("/v1/entries/%d/fetch-content?update_content=true", entryID)
+	for _, want := range []int{http.StatusOK, http.StatusInternalServerError} {
+		if status := requestStatus(t, user, http.MethodGet, path); status != want {
+			t.Fatalf("Unexpected fetch status: got %d, want %d", status, want)
+		}
+		checkSaved("Full text")
 	}
 }

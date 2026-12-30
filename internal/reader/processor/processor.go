@@ -4,9 +4,11 @@
 package processor // import "miniflux.app/v2/internal/reader/processor"
 
 import (
+	"errors"
 	"log/slog"
 	"net/url"
 	"slices"
+	"strings"
 	"time"
 
 	"miniflux.app/v2/internal/config"
@@ -179,8 +181,26 @@ func ProcessFeedEntries(store *storage.Storage, feed *model.Feed, userID int64, 
 
 // ProcessEntryWebPage downloads the entry web page and apply rewrite rules.
 func ProcessEntryWebPage(feed *model.Feed, entry *model.Entry, user *model.User) error {
+	if entry.ContentURL == "" {
+		return processEntryWebPage(feed, entry, user)
+	}
+
+	// Apply URL and content rules to the external document without changing the entry link.
+	document := *entry
+	document.URL = entry.ContentURL
+	if err := processEntryWebPage(feed, &document, user); err != nil {
+		return err
+	}
+	entry.Title, entry.Content, entry.ReadingTime = document.Title, document.Content, document.ReadingTime
+	return nil
+}
+
+func processEntryWebPage(feed *model.Feed, entry *model.Entry, user *model.User) error {
 	startTime := time.Now()
 	entry.URL = rewrite.RewriteEntryURL(feed, entry)
+	if entry.ContentURL != "" && !urllib.IsValidContentURL(entry.URL) {
+		return errors.New("invalid external content URL")
+	}
 
 	requestBuilder := fetcher.NewRequestBuilder().
 		WithUserAgent(feed.UserAgent, config.Opts.HTTPClientUserAgent()).
@@ -198,6 +218,10 @@ func ProcessEntryWebPage(feed *model.Feed, entry *model.Entry, user *model.User)
 		entry.URL,
 		feed.ScraperRules,
 	)
+
+	if entry.ContentURL != "" && scraperErr == nil && strings.TrimSpace(extractedContent) == "" {
+		scraperErr = errors.New("no content extracted from external document")
+	}
 
 	if config.Opts.HasMetricsCollector() {
 		status := metric.StatusSuccess
@@ -220,6 +244,9 @@ func ProcessEntryWebPage(feed *model.Feed, entry *model.Entry, user *model.User)
 
 	rewrite.ApplyContentRewriteRules(entry, entry.Feed.RewriteRules)
 	entry.Content = sanitizer.SanitizeHTML(webpageBaseURL, entry.Content, &sanitizer.SanitizerOptions{OpenLinksInNewTab: user.OpenExternalLinksInNewTab})
+	if entry.ContentURL != "" && strings.TrimSpace(entry.Content) == "" {
+		return errors.New("empty external content after processing")
+	}
 
 	return nil
 }

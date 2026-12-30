@@ -86,3 +86,35 @@ func newRefreshTestEntry(content string) *model.Entry {
 		Tags:    []string{"tag"},
 	}
 }
+
+func TestRefreshFeedEntriesContentURL(t *testing.T) {
+	db := openTestDatabase(t)
+	store := NewStorage(db)
+	userID, feedID := createTestFeed(t, db)
+
+	const first = "https://example.org/first"
+	const second = "https://example.org/second"
+	for _, tc := range []struct {
+		src    string
+		update bool
+		want   string
+	}{
+		{first, true, first},
+		{second, false, first},
+		{second, true, second},
+		{"", true, ""},
+	} {
+		entry := newRefreshTestEntry("Summary")
+		entry.ContentURL = tc.src
+		if _, err := store.RefreshFeedEntries(userID, feedID, model.Entries{entry}, tc.update); err != nil {
+			t.Fatal(err)
+		}
+		got, err := store.NewEntryQueryBuilder(userID).WithFeedID(feedID).GetEntry()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got == nil || got.ContentURL != tc.want || got.URL != entry.URL || got.Content != entry.Content {
+			t.Fatalf("After refresh with src=%q and update=%t, expected content URL %q and unchanged URL and summary, got %+v", tc.src, tc.update, tc.want, got)
+		}
+	}
+}
