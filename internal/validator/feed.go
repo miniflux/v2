@@ -138,6 +138,10 @@ func ValidateFeedModification(store *storage.Storage, userID, feedID int64, requ
 		}
 	}
 
+	if request.MaxEntries != nil && *request.MaxEntries < 0 {
+		return locale.NewLocalizedError("error.feed_max_entries_invalid")
+	}
+
 	if request.BlocklistRules != nil {
 		if !IsValidRegex(*request.BlocklistRules) {
 			return locale.NewLocalizedError("error.feed_invalid_blocklist_rule")

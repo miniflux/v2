@@ -275,6 +275,36 @@ func TestUpdateFeedWithInvalidCategory(t *testing.T) {
 	}
 }
 
+func TestUpdateFeedMaxEntries(t *testing.T) {
+	t.Parallel()
+
+	fixture := servertest.NewFeedFixture(t)
+
+	regularUserClient, _ := newRegularUser(t)
+
+	feedID := fixture.Subscribe(t, regularUserClient)
+
+	updatedFeed, err := regularUserClient.UpdateFeed(feedID, &miniflux.FeedModificationRequest{MaxEntries: new(50)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updatedFeed.MaxEntries != 50 {
+		t.Errorf(`Unexpected max entries: got %d, want %d`, updatedFeed.MaxEntries, 50)
+	}
+
+	feed, err := regularUserClient.Feed(feedID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if feed.MaxEntries != 50 {
+		t.Errorf(`Unexpected stored max entries: got %d, want %d`, feed.MaxEntries, 50)
+	}
+
+	if _, err := regularUserClient.UpdateFeed(feedID, &miniflux.FeedModificationRequest{MaxEntries: new(-1)}); !errors.Is(err, miniflux.ErrBadRequest) {
+		t.Errorf(`Updating a feed with negative max entries: got error %v, want %v`, err, miniflux.ErrBadRequest)
+	}
+}
+
 func TestFeedRuleValidation(t *testing.T) {
 	t.Parallel()
 

@@ -48,6 +48,14 @@ func runCleanupTasks(store *storage.Storage) {
 		}
 	}
 
+	if rowsAffected, err := store.ArchiveEntriesAboveFeedLimit(config.Opts.CleanupArchiveBatchSize()); err != nil {
+		slog.Error("Unable to archive entries above the feed limit", slog.Any("error", err))
+	} else {
+		slog.Info("Archiving entries above the feed limit completed",
+			slog.Int64("feed_limit_entries_archived", rowsAffected),
+		)
+	}
+
 	if nbIcons, err := store.CleanupOrphanIcons(); err != nil {
 		slog.Error("Unable to clean orphan icons", slog.Any("error", err))
 	} else {

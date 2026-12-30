@@ -187,7 +187,8 @@ func (f *feedQueryBuilder) GetFeeds() (model.Feeds, error) {
 			f.proxy_url,
 			f.ignore_entry_updates,
 			f.gotify_enabled,
-			f.gotify_token
+			f.gotify_token,
+			f.max_entries
 		FROM
 			feeds f
 		LEFT JOIN
@@ -273,6 +274,7 @@ func (f *feedQueryBuilder) GetFeeds() (model.Feeds, error) {
 			&feed.IgnoreEntryUpdates,
 			&feed.GotifyEnabled,
 			&feed.GotifyToken,
+			&feed.MaxEntries,
 		)
 		if err != nil {
 			return nil, fmt.Errorf(`store: unable to fetch feeds row: %w`, err)
