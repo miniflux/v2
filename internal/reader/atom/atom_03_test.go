@@ -338,3 +338,20 @@ func TestParseAtom03WithLanguage(t *testing.T) {
 		t.Errorf("Expected entry to inherit feed language, got: %q", feed.Entries[1].Language)
 	}
 }
+
+func TestAtom03IgnoresContentSrc(t *testing.T) {
+	const input = `<feed version="0.3" xmlns="http://purl.org/atom/ns#">
+		<entry><summary>Preview</summary><content src="https://example.org/full"/></entry>
+		<entry><content src="https://example.org/full" mode="base64">Qm9keQ==</content></entry>
+	</feed>`
+	feed, err := Parse("https://example.org/feed", bytes.NewReader([]byte(input)), "0.3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []string{"Preview", "Body"} {
+		entry := feed.Entries[i]
+		if entry.Content != want || entry.ContentURL != "" {
+			t.Errorf("Expected %q without a content link, got %q and %q", want, entry.Content, entry.ContentURL)
+		}
+	}
+}

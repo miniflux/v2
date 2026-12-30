@@ -32,6 +32,7 @@ type Entry struct {
 	Hash        string        `json:"hash"`
 	Title       string        `json:"title"`
 	URL         string        `json:"url"`
+	ContentURL  string        `json:"-"`
 	CommentsURL string        `json:"comments_url"`
 	Language    string        `json:"language"`
 	Date        time.Time     `json:"published_at"`

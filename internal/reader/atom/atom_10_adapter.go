@@ -5,6 +5,7 @@ package atom // import "miniflux.app/v2/internal/reader/atom"
 
 import (
 	"log/slog"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -66,11 +67,11 @@ func (a *atom10Adapter) buildFeed(baseURL string) *model.Feed {
 		}
 	}
 
-	feed.Entries = a.populateEntries(feed.SiteURL)
+	feed.Entries = a.populateEntries(feed.SiteURL, baseURL)
 	return feed
 }
 
-func (a *atom10Adapter) populateEntries(siteURL string) model.Entries {
+func (a *atom10Adapter) populateEntries(siteURL, documentURL string) model.Entries {
 	entries := make(model.Entries, 0, len(a.atomFeed.Entries))
 
 	for _, atomEntry := range a.atomFeed.Entries {
@@ -97,6 +98,7 @@ func (a *atom10Adapter) populateEntries(siteURL string) model.Entries {
 		// Populate the entry content.
 		entry.Content = atomEntry.Content.body()
 		if entry.Content == "" {
+			entry.ContentURL = atomEntry.contentURL(documentURL, a.atomFeed.Base)
 			entry.Content = atomEntry.Summary.body()
 			if entry.Content == "" {
 				entry.Content = atomEntry.FirstMediaDescription()
@@ -294,4 +296,30 @@ func (a *atom10Adapter) populateEntries(siteURL string) model.Entries {
 	}
 
 	return entries
+}
+
+func (e *atom10Entry) contentURL(documentURL, feedBase string) string {
+	src := e.Content.source()
+	if src == "" {
+		return ""
+	}
+
+	// Resolve xml:base from the feed document down to the content element.
+	base := &url.URL{}
+	for _, ref := range []string{documentURL, feedBase, e.Base, e.Content.Base, src} {
+		if ref = strings.TrimSpace(ref); ref == "" {
+			continue
+		}
+		resolved, err := base.Parse(ref)
+		if err != nil {
+			return ""
+		}
+		base = resolved
+	}
+
+	contentURL := base.String()
+	if !urllib.IsValidContentURL(contentURL) {
+		return ""
+	}
+	return contentURL
 }

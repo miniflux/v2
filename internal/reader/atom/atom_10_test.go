@@ -5,8 +5,11 @@ package atom // import "miniflux.app/v2/internal/reader/atom"
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 	"time"
+
+	"miniflux.app/v2/internal/model"
 )
 
 func TestParseAtomSample(t *testing.T) {
@@ -2040,5 +2043,86 @@ func TestParseFeedWithUnqualifiedLangAttribute(t *testing.T) {
 
 	if feed.Language != "" {
 		t.Errorf("Expected empty language for unqualified lang attribute, got: %q", feed.Language)
+	}
+}
+
+func TestAtom10ContentSrc(t *testing.T) {
+	const input = `<feed xmlns="http://www.w3.org/2005/Atom"><entry>
+		<id>urn:example:42</id>
+		<title>Story</title>
+		<updated>2025-01-02T03:04:05Z</updated>
+		<link rel="alternate" href="https://example.org/story"/>
+		<summary>Preview</summary>
+		<content src="SOURCE"/>
+	</entry></feed>`
+	parse := func(src string) *model.Entry {
+		t.Helper()
+		feed, err := Parse("https://example.org/feed", strings.NewReader(strings.Replace(input, "SOURCE", src, 1)), "1.0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(feed.Entries) != 1 {
+			t.Fatalf("Expected one entry, got %d", len(feed.Entries))
+		}
+		entry := feed.Entries[0]
+		if entry.ContentURL != src || entry.Content != "Preview" || entry.URL != "https://example.org/story" || entry.Title != "Story" {
+			t.Fatalf("Expected content URL %q alongside the summary, alternate link and title, got %+v", src, entry)
+		}
+		return entry
+	}
+	first := parse("https://example.org/first")
+	second := parse("https://example.org/second")
+	if first.Hash == "" || first.Hash != second.Hash {
+		t.Fatal("Changing the external content URL changed the entry identity")
+	}
+}
+
+func TestAtom10ContentSrcResolution(t *testing.T) {
+	for _, tc := range []struct {
+		name, content, wantURL, wantBody string
+	}{
+		{"source only", `<content src="  https://cdn.example.org/full  "/>`, "https://cdn.example.org/full", ""},
+		{"document URL", `<content src="article?a=1&amp;b=2"/>`, "https://example.org/feeds/article?a=1&b=2", ""},
+		{"media fallback", `<content src="/full"/><media:description>Preview</media:description>`, "https://example.org/full", "Preview"},
+		{"inline HTML", `<content type="html" src="/full">&lt;p&gt;Body&lt;/p&gt;</content>`, "", "<p>Body</p>"},
+		{"inline XHTML", `<content type="xhtml" src="/full"><div xmlns="http://www.w3.org/1999/xhtml"><p>Body</p></div></content>`, "", "<p>Body</p>"},
+		{"unrelated attributes", `<title src="/title">Title</title><summary src="/summary">Preview</summary>`, "", "Preview"},
+		{"foreign attribute", `<content xmlns:ext="urn:ext" ext:src="/other"/>`, "", ""},
+		{"foreign attribute after src", `<content xmlns:ext="urn:ext" src="/full" ext:src="/other"/>`, "https://example.org/full", ""},
+		{"blank", `<content src=" "/>`, "", ""},
+		{"no host", `<content src="https:///article"/>`, "", ""},
+		{"malformed", `<content src="https://%zz"/>`, "", ""},
+		{"credentials", `<content src="https://user:pass@example.org/full"/>`, "", ""},
+		{"unsafe scheme", `<content src="javascript:alert(1)"/><summary>Preview</summary>`, "", "Preview"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+				<link href="https://site.example.org/"/><link rel="self" href="https://other.example.org/"/>
+				<entry>` + tc.content + `</entry></feed>`
+			feed, err := Parse("https://example.org/feeds/feed.xml", strings.NewReader(input), "1.0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			entry := feed.Entries[0]
+			if entry.ContentURL != tc.wantURL || entry.Content != tc.wantBody {
+				t.Errorf("Got URL %q and body %q, want %q and %q", entry.ContentURL, entry.Content, tc.wantURL, tc.wantBody)
+			}
+		})
+	}
+}
+
+func TestAtom10ContentSrcXMLBase(t *testing.T) {
+	const input = `<feed xmlns="http://www.w3.org/2005/Atom" xml:base="../articles/">
+		<entry xml:base="2025/"><content xml:base="en/" src="story"/></entry>
+		<entry><content src="other"/></entry>
+	</feed>`
+	feed, err := Parse("https://example.org/feeds/feed.xml", strings.NewReader(input), "1.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []string{"https://example.org/articles/2025/en/story", "https://example.org/articles/other"} {
+		if got := feed.Entries[i].ContentURL; got != want {
+			t.Errorf("Entry %d: got %q, want %q", i, got, want)
+		}
 	}
 }
