@@ -39,24 +39,50 @@ func BenchmarkSanitize(b *testing.B) {
 	}
 }
 
+// countElementNodes returns the number of element nodes in the parsed document.
+func countElementNodes(n *html.Node) int {
+	count := 0
+	if n.Type == html.ElementNode {
+		count++
+	}
+	for child := n.FirstChild; child != nil; child = child.NextSibling {
+		count += countElementNodes(child)
+	}
+	return count
+}
+
+// countStartTags returns the number of start tags in s.
+func countStartTags(s string) int {
+	tok := html.NewTokenizer(strings.NewReader(s))
+	count := 0
+	for {
+		switch tok.Next() {
+		case html.ErrorToken:
+			return count
+		case html.StartTagToken, html.SelfClosingTagToken:
+			count++
+		}
+	}
+}
+
 func FuzzSanitizer(f *testing.F) {
 	f.Fuzz(func(t *testing.T, orig string) {
-		tok := html.NewTokenizer(strings.NewReader(orig))
-		i := 0
-		for tok.Next() != html.ErrorToken {
-			i++
+		// The sanitizer closes unclosed elements, so it emits more tags than the
+		// raw input has when the input is not well-formed ("<b>" becomes
+		// "<b></b>"). Counting tags therefore flags correct output. What must
+		// hold is that the sanitizer never introduces an element that the parsed
+		// input does not contain: it may drop elements, never add one.
+		doc, err := html.Parse(strings.NewReader(orig))
+		if err != nil {
+			t.Fatalf("Unable to parse the input: %v", err)
 		}
 
+		i := countElementNodes(doc)
 		out := sanitizeHTMLWithDefaultOptions("", orig)
-
-		tok = html.NewTokenizer(strings.NewReader(out))
-		j := 0
-		for tok.Next() != html.ErrorToken {
-			j++
-		}
+		j := countStartTags(out)
 
 		if j > i {
-			t.Errorf("Got more html tokens in the sanitized html.")
+			t.Errorf("Got more html elements in the sanitized html: %d > %d (input %q, output %q)", j, i, orig, out)
 		}
 	})
 }
