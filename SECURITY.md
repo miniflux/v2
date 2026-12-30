@@ -37,6 +37,12 @@ Proxies set with `HTTP_CLIENT_PROXY`, `HTTP_CLIENT_PROXIES`, `HTTP_PROXY`, or `H
 
 This does not apply to the proxy URLs that users set on their feeds.
 
+### NAT64 with a Network-Specific Prefix
+
+A NAT64 prefix chosen by the network operator looks like any other public IPv6 address, so Miniflux cannot check the IPv4 address embedded in it. The gateway decides which destinations are allowed, so reaching a private network through it is out of scope. Block private IPv4 addresses on the gateway.
+
+This does not apply to the reserved prefixes `64:ff9b::/96` and `64:ff9b:1::/48`, which Miniflux checks.
+
 ## Reporting a Vulnerability
 
 Use **[GitHub Security Advisories](https://github.com/miniflux/v2/security/advisories/new)** to report vulnerabilities privately.
