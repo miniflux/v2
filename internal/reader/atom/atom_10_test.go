@@ -2123,6 +2123,21 @@ func TestParseAtom10EntryLinkHTMLAlternateMediaTypes(t *testing.T) {
 			links: `<link rel="alternate" type="text/html" href=""/><link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/>`,
 			want:  "https://example.org/posts/1.json",
 		},
+		{
+			name:  "XHTML alternate after a JSON one",
+			links: `<link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/><link rel="alternate" type="application/xhtml+xml" href="https://example.org/posts/1.xhtml"/>`,
+			want:  "https://example.org/posts/1.xhtml",
+		},
+		{
+			name:  "XHTML alternate before an untyped one",
+			links: `<link rel="alternate" type="application/xhtml+xml" href="https://example.org/posts/1.xhtml"/><link rel="alternate" href="https://example.org/posts/1.other"/>`,
+			want:  "https://example.org/posts/1.xhtml",
+		},
+		{
+			name:  "XHTML alternate with a charset parameter",
+			links: `<link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/><link rel="alternate" type="application/xhtml+xml; charset=utf-8" href="https://example.org/posts/1.xhtml"/>`,
+			want:  "https://example.org/posts/1.xhtml",
+		},
 	}
 
 	for _, scenario := range scenarios {

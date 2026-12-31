@@ -85,7 +85,8 @@ func (a atomLinks) originalLink() string {
 
 // isHTMLMediaType reports whether a link type is the HTML page. The type is a
 // media type, so it may carry parameters and is case-insensitive, and an empty
-// type means the feed did not say, which Atom readers take as HTML.
+// type means the feed did not say, which Atom readers take as HTML. An XHTML
+// document is an HTML page too, the same types the comments URL accepts.
 func isHTMLMediaType(mediaType string) bool {
 	if mediaType == "" {
 		return true
@@ -96,7 +97,7 @@ func isHTMLMediaType(mediaType string) bool {
 		return false
 	}
 
-	return parsedMediaType == "text/html"
+	return parsedMediaType == "text/html" || parsedMediaType == "application/xhtml+xml"
 }
 
 func (a atomLinks) firstLinkWithRelation(relation string) string {
