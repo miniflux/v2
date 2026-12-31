@@ -305,6 +305,23 @@ a:hover {
     100% {visibility: hidden; opacity: 0; z-index: 0}
 }
 
+/* Pull to refresh */
+.pull-indicator {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--link-color);
+    opacity: 0.4;
+    transform: scaleX(0);
+    pointer-events: none;
+}
+
+.pull-indicator-ready {
+    opacity: 1;
+}
+
 /* Hide the logo when there is not enough space to display menus when using languages more verbose than English */
 @media (min-width: 620px) and (max-width: 850px) {
     .logo {
