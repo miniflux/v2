@@ -581,7 +581,7 @@
     "page.settings.unlink_oidc_account": "%s 계정과 연동 해제",
     "page.settings.webauthn.actions": "작업",
     "page.settings.webauthn.added_on": "추가일",
-    "page.settings.webauthn.clone_warning": "This passkey's signature counter did not increase on a login, which can mean it was copied. To be safe, remove it and register it again.",
+    "page.settings.webauthn.clone_warning": "이 패스키의 서명 카운터가 로그인 시 증가하지 않았습니다. 복사되었을 수 있으니, 안전을 위해 삭제하고 다시 등록하세요.",
     "page.settings.webauthn.delete": [
         "패스키 %d개 삭제"
     ],
