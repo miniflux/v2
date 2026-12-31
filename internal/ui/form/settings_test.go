@@ -4,7 +4,12 @@
 package form // import "miniflux.app/v2/internal/ui/form"
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"miniflux.app/v2/internal/model"
 )
 
 func TestValid(t *testing.T) {
@@ -26,5 +31,21 @@ func TestValid(t *testing.T) {
 	err := settings.Validate()
 	if err != nil {
 		t.Error(err)
+	}
+}
+
+func TestSettingsFormFeedsSortingOrder(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/settings", strings.NewReader("feeds_sorting_order=alphabetical"))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	settings := NewSettingsForm(request)
+	if settings.FeedsSortingOrder != "alphabetical" {
+		t.Errorf("unexpected feeds sorting order: got %q, want %q", settings.FeedsSortingOrder, "alphabetical")
+	}
+
+	user := &model.User{}
+	settings.Merge(user)
+	if user.FeedsSortingOrder != "alphabetical" {
+		t.Errorf("unexpected user feeds sorting order: got %q, want %q", user.FeedsSortingOrder, "alphabetical")
 	}
 }

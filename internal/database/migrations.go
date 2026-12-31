@@ -1629,4 +1629,10 @@ var migrations = [...]func(tx *sql.Tx) error{
 		`)
 		return err
 	},
+	func(tx *sql.Tx) (err error) {
+		_, err = tx.Exec(`
+			ALTER TABLE users ADD COLUMN feeds_sorting_order text not null default 'unread_count';
+		`)
+		return err
+	},
 }

@@ -207,7 +207,18 @@ func (h *handler) getCategoryFeedsHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	feeds, err := h.store.FeedsByCategoryWithCounters(userID, categoryID)
+	user, err := h.store.UserByID(userID)
+	if err != nil {
+		response.JSONServerError(w, r, err)
+		return
+	}
+
+	if user == nil {
+		response.JSONNotFound(w, r)
+		return
+	}
+
+	feeds, err := h.store.FeedsByCategoryWithCounters(user.ID, categoryID, user.FeedsSortingOrder)
 	if err != nil {
 		response.JSONServerError(w, r, err)
 		return

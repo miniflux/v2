@@ -131,6 +131,7 @@ Two errors come from the Go router instead and are plain text:
   "entry_sorting_order": "published_at",
   "entries_per_page": 100,
   "categories_sorting_order": "unread_count",
+  "feeds_sorting_order": "unread_count",
   "default_home_page": "unread",
   "display_mode": "standalone",
   "gesture_nav": "tap",
@@ -489,6 +490,7 @@ Fields and accepted values:
 - `entry_sorting_order`: `published_at` or `created_at`
 - `entries_per_page`: from `1` to `1000`
 - `categories_sorting_order`: `alphabetical` or `unread_count`
+- `feeds_sorting_order`: `alphabetical` or `unread_count`
 - `default_home_page`: `unread`, `starred`, `history`, `feeds`, `categories`
 - `display_mode`: `fullscreen`, `standalone`, `minimal-ui`, `browser`
 - `gesture_nav`: `none`, `tap`, `swipe`
@@ -617,7 +619,7 @@ Only feeds that are due for a check are refreshed. Disabled feeds, and feeds tha
 
 #### `GET /v1/categories/{categoryID}/feeds`
 
-Returns the feeds of a category as an array of feed objects. Returns `404` when the category does not exist.
+Returns the feeds of a category as an array of feed objects, sorted according to the user's `feeds_sorting_order` setting. Returns `404` when the category does not exist.
 
 #### `GET /v1/categories/{categoryID}/entries`
 
