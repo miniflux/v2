@@ -6,6 +6,8 @@ package api_test
 import (
 	"errors"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -228,6 +230,86 @@ func TestUpdateFeedEndpoint(t *testing.T) {
 
 	if updatedFeed.FeedURL != "https://example.org/feed.xml" {
 		t.Errorf(`Unexpected feed URL: got %q, want %q`, updatedFeed.FeedURL, "https://example.org/feed.xml")
+	}
+}
+
+func TestUpdateFeedEndpointIgnoresFetchErrors(t *testing.T) {
+	t.Parallel()
+
+	regularUserClient, _ := newRegularUser(t)
+	feedID := servertest.NewFeedFixture(t).Subscribe(t, regularUserClient)
+
+	for _, status := range []int{http.StatusTooManyRequests, http.StatusServiceUnavailable} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				http.Error(w, http.StatusText(status), status)
+			}))
+			defer server.Close()
+
+			updatedFeed, err := regularUserClient.UpdateFeed(feedID, &miniflux.FeedModificationRequest{
+				FeedURL: new(server.URL),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if updatedFeed.FeedURL != server.URL {
+				t.Errorf(`Unexpected feed URL: got %q, want %q`, updatedFeed.FeedURL, server.URL)
+			}
+		})
+	}
+}
+
+func TestUpdateFeedEndpointPreservesConcurrentChanges(t *testing.T) {
+	t.Parallel()
+
+	fixture := servertest.NewFeedFixture(t)
+	regularUserClient, _ := newRegularUser(t)
+	feedID := fixture.Subscribe(t, regularUserClient)
+
+	const title = "Updated while resolving URL"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, err := regularUserClient.UpdateFeed(feedID, &miniflux.FeedModificationRequest{
+			Title: new(title),
+		}); err != nil {
+			t.Errorf("Concurrent feed update: %v", err)
+			http.Error(w, "Concurrent update failed", http.StatusInternalServerError)
+			return
+		}
+		http.Redirect(w, r, fixture.FeedURL, http.StatusFound)
+	}))
+	defer server.Close()
+
+	updatedFeed, err := regularUserClient.UpdateFeed(feedID, &miniflux.FeedModificationRequest{
+		FeedURL: new(server.URL),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updatedFeed.FeedURL != server.URL || updatedFeed.Title != title {
+		t.Errorf(`Unexpected feed URL or title: got (%q, %q), want (%q, %q)`, updatedFeed.FeedURL, updatedFeed.Title, server.URL, title)
+	}
+}
+
+func TestCannotHaveDuplicateFeedAfterRedirectWhenUpdatingFeed(t *testing.T) {
+	t.Parallel()
+
+	fixture := servertest.NewFeedFixture(t)
+	otherFixture := servertest.NewFeedFixture(t)
+
+	regularUserClient, _ := newRegularUser(t)
+
+	fixture.Subscribe(t, regularUserClient)
+	feedID := otherFixture.Subscribe(t, regularUserClient)
+
+	server := httptest.NewServer(http.RedirectHandler(fixture.FeedURL, http.StatusFound))
+	defer server.Close()
+
+	feedUpdateRequest := &miniflux.FeedModificationRequest{
+		FeedURL: new(server.URL),
+	}
+
+	if _, err := regularUserClient.UpdateFeed(feedID, feedUpdateRequest); !errors.Is(err, miniflux.ErrBadRequest) {
+		t.Errorf(`Updating a feed to a redirected duplicate URL: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 
