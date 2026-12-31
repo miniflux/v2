@@ -98,8 +98,17 @@ func hasTimezone(value string) bool {
 	}
 
 	switch field {
-	case "GMT", "UTC", "UT", "Z", "PST", "PDT", "EST", "EDT":
+	case "GMT", "UTC", "UT", "Z":
 		return true
+	}
+
+	// The abbreviations resolved to a location are the ones timezoneLocation
+	// knows, so a name it can place is a time zone here too. Keeping one list
+	// stops the two from drifting apart.
+	for _, timezone := range timezoneAbbreviations {
+		if field == timezone.name {
+			return true
+		}
 	}
 
 	return false
