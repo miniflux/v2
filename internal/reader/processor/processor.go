@@ -62,6 +62,8 @@ func ProcessFeedEntries(store *storage.Storage, feed *model.Feed, userID int64, 
 		IgnoreTLSErrors(feed.AllowSelfSignedCertificates).
 		DisableHTTP2(feed.DisableHTTP2)
 
+	tweets := tweetExpander{apiURL: tweetAPIURL}
+
 	// Processing older entries first ensures that their creation timestamp is lower than newer entries.
 	for _, entry := range slices.Backward(feed.Entries) {
 		slog.Debug("Processing entry",
@@ -158,6 +160,22 @@ func ProcessFeedEntries(store *storage.Storage, feed *model.Feed, userID int64, 
 			continue
 		}
 
+		if config.Opts.FetchTweetEmbeds() {
+			if entryIsNew || forceRefresh {
+				entry.Content = tweets.expand(entry.Content)
+			} else if hasTweetEmbed(entry.Content) {
+				// Keep the stored entry: the feed's copy doesn't have the tweet media.
+				slog.Debug("Skipping update of entry with embedded tweets",
+					slog.Int64("user_id", user.ID),
+					slog.String("entry_url", entry.URL),
+					slog.String("entry_hash", entry.Hash),
+					slog.Int64("feed_id", feed.ID),
+					slog.String("feed_url", urllib.RedactedURL(feed.FeedURL)),
+				)
+				continue
+			}
+		}
+
 		if webpageBaseURL == "" {
 			webpageBaseURL = entry.URL
 		}
@@ -219,6 +237,10 @@ func ProcessEntryWebPage(feed *model.Feed, entry *model.Entry, user *model.User)
 	}
 
 	rewrite.ApplyContentRewriteRules(entry, entry.Feed.RewriteRules)
+	if config.Opts.FetchTweetEmbeds() {
+		tweets := tweetExpander{apiURL: tweetAPIURL}
+		entry.Content = tweets.expand(entry.Content)
+	}
 	entry.Content = sanitizer.SanitizeHTML(webpageBaseURL, entry.Content, &sanitizer.SanitizerOptions{OpenLinksInNewTab: user.OpenExternalLinksInNewTab})
 
 	return nil
