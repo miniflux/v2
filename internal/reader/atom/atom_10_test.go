@@ -5,6 +5,7 @@ package atom // import "miniflux.app/v2/internal/reader/atom"
 
 import (
 	"bytes"
+	"fmt"
 	"testing"
 	"time"
 )
@@ -2040,5 +2041,132 @@ func TestParseFeedWithUnqualifiedLangAttribute(t *testing.T) {
 
 	if feed.Language != "" {
 		t.Errorf("Expected empty language for unqualified lang attribute, got: %q", feed.Language)
+	}
+}
+
+func TestParseAtom10EntryLinkPrefersHTMLAlternate(t *testing.T) {
+	data := `<?xml version="1.0" encoding="utf-8"?>
+	<feed xmlns="http://www.w3.org/2005/Atom">
+	  <title>Example Feed</title>
+	  <link rel="alternate" type="text/html" href="https://example.org/"/>
+	  <updated>2026-12-22T10:00:00Z</updated>
+	  <entry>
+		<title>Post</title>
+		<id>https://example.org/posts/1</id>
+		<link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/>
+		<link rel="alternate" type="text/html" href="https://example.org/posts/1.html"/>
+		<updated>2026-12-22T10:00:00Z</updated>
+	  </entry>
+	</feed>`
+
+	feed, err := Parse("https://example.org/feed.atom", bytes.NewReader([]byte(data)), "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(feed.Entries) != 1 {
+		t.Fatalf("Expected 1 entry, got %d", len(feed.Entries))
+	}
+
+	if feed.Entries[0].URL != "https://example.org/posts/1.html" {
+		t.Errorf(`Unexpected entry URL, got %q instead of %q`, feed.Entries[0].URL, "https://example.org/posts/1.html")
+	}
+}
+
+func TestParseAtom10EntryLinkFallsBackToNonHTMLAlternate(t *testing.T) {
+	data := `<?xml version="1.0" encoding="utf-8"?>
+	<feed xmlns="http://www.w3.org/2005/Atom">
+	  <title>Example Feed</title>
+	  <link rel="alternate" type="text/html" href="https://example.org/"/>
+	  <updated>2026-12-22T10:00:00Z</updated>
+	  <entry>
+		<title>Post</title>
+		<id>https://example.org/posts/1</id>
+		<link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/>
+		<updated>2026-12-22T10:00:00Z</updated>
+	  </entry>
+	</feed>`
+
+	feed, err := Parse("https://example.org/feed.atom", bytes.NewReader([]byte(data)), "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(feed.Entries) != 1 {
+		t.Fatalf("Expected 1 entry, got %d", len(feed.Entries))
+	}
+
+	// A feed without an HTML alternate keeps the link it has today.
+	if feed.Entries[0].URL != "https://example.org/posts/1.json" {
+		t.Errorf(`Unexpected entry URL, got %q instead of %q`, feed.Entries[0].URL, "https://example.org/posts/1.json")
+	}
+}
+
+func TestParseAtom10EntryLinkHTMLAlternateMediaTypes(t *testing.T) {
+	scenarios := []struct {
+		name  string
+		links string
+		want  string
+	}{
+		{
+			name:  "media type with a charset parameter",
+			links: `<link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/><link rel="alternate" type="text/html; charset=utf-8" href="https://example.org/posts/1.html"/>`,
+			want:  "https://example.org/posts/1.html",
+		},
+		{
+			name:  "media type in another letter case",
+			links: `<link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/><link rel="alternate" type="Text/HTML" href="https://example.org/posts/1.html"/>`,
+			want:  "https://example.org/posts/1.html",
+		},
+		{
+			name:  "empty href on the HTML alternate",
+			links: `<link rel="alternate" type="text/html" href=""/><link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/>`,
+			want:  "https://example.org/posts/1.json",
+		},
+		{
+			name:  "XHTML alternate after a JSON one",
+			links: `<link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/><link rel="alternate" type="application/xhtml+xml" href="https://example.org/posts/1.xhtml"/>`,
+			want:  "https://example.org/posts/1.xhtml",
+		},
+		{
+			name:  "XHTML alternate before an untyped one",
+			links: `<link rel="alternate" type="application/xhtml+xml" href="https://example.org/posts/1.xhtml"/><link rel="alternate" href="https://example.org/posts/1.other"/>`,
+			want:  "https://example.org/posts/1.xhtml",
+		},
+		{
+			name:  "XHTML alternate with a charset parameter",
+			links: `<link rel="alternate" type="application/json" href="https://example.org/posts/1.json"/><link rel="alternate" type="application/xhtml+xml; charset=utf-8" href="https://example.org/posts/1.xhtml"/>`,
+			want:  "https://example.org/posts/1.xhtml",
+		},
+	}
+
+	for _, scenario := range scenarios {
+		t.Run(scenario.name, func(t *testing.T) {
+			data := fmt.Sprintf(`<?xml version="1.0" encoding="utf-8"?>
+	<feed xmlns="http://www.w3.org/2005/Atom">
+	  <title>Example Feed</title>
+	  <link rel="alternate" type="text/html" href="https://example.org/"/>
+	  <updated>2026-12-22T10:00:00Z</updated>
+	  <entry>
+		<title>Post</title>
+		<id>https://example.org/posts/1</id>
+		%s
+		<updated>2026-12-22T10:00:00Z</updated>
+	  </entry>
+	</feed>`, scenario.links)
+
+			feed, err := Parse("https://example.org/feed.atom", bytes.NewReader([]byte(data)), "en")
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if len(feed.Entries) != 1 {
+				t.Fatalf("Expected 1 entry, got %d", len(feed.Entries))
+			}
+
+			if feed.Entries[0].URL != scenario.want {
+				t.Errorf(`Unexpected entry URL, got %q instead of %q`, feed.Entries[0].URL, scenario.want)
+			}
+		})
 	}
 }

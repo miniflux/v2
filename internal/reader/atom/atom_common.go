@@ -5,6 +5,7 @@ package atom // import "miniflux.app/v2/internal/reader/atom"
 
 import (
 	"cmp"
+	"mime"
 	"slices"
 	"strings"
 )
@@ -51,17 +52,52 @@ type AtomLink struct {
 type atomLinks []*AtomLink
 
 func (a atomLinks) originalLink() string {
+	// An alternate link of another type points to a different representation of
+	// the same resource (RFC 4287, section 4.1.2), such as the JSON version of
+	// an article. Keep the first one as a fallback and prefer the HTML page.
+	var nonHTMLLink string
+
 	for _, link := range a {
-		if strings.EqualFold(link.Rel, "alternate") {
-			return strings.TrimSpace(link.Href)
+		href := strings.TrimSpace(link.Href)
+		if href == "" {
+			continue
 		}
 
-		if link.Rel == "" && (link.Type == "" || link.Type == "text/html") {
-			return strings.TrimSpace(link.Href)
+		if strings.EqualFold(link.Rel, "alternate") {
+			if isHTMLMediaType(link.Type) {
+				return href
+			}
+
+			if nonHTMLLink == "" {
+				nonHTMLLink = href
+			}
+
+			continue
+		}
+
+		if link.Rel == "" && isHTMLMediaType(link.Type) {
+			return href
 		}
 	}
 
-	return ""
+	return nonHTMLLink
+}
+
+// isHTMLMediaType reports whether a link type is the HTML page. The type is a
+// media type, so it may carry parameters and is case-insensitive, and an empty
+// type means the feed did not say, which Atom readers take as HTML. An XHTML
+// document is an HTML page too, the same types the comments URL accepts.
+func isHTMLMediaType(mediaType string) bool {
+	if mediaType == "" {
+		return true
+	}
+
+	parsedMediaType, _, err := mime.ParseMediaType(mediaType)
+	if err != nil {
+		return false
+	}
+
+	return parsedMediaType == "text/html" || parsedMediaType == "application/xhtml+xml"
 }
 
 func (a atomLinks) firstLinkWithRelation(relation string) string {
