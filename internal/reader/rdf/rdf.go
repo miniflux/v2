@@ -24,8 +24,11 @@ type rdfChannel struct {
 }
 
 type rdfItem struct {
-	Title       string `xml:"http://purl.org/rss/1.0/ title"`
-	Link        string `xml:"link"`
-	Description string `xml:"description"`
+	Title string `xml:"http://purl.org/rss/1.0/ title"`
+	// Older RDF feeds, such as the one Slashdot publishes, declare the RSS 0.9
+	// namespace instead of the RSS 1.0 one. Their item titles live there.
+	NetscapeTitle string `xml:"http://my.netscape.com/rdf/simple/0.9/ title"`
+	Link          string `xml:"link"`
+	Description   string `xml:"description"`
 	dublincore.DublinCoreItemElement
 }
