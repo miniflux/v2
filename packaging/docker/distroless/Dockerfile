@@ -1,6 +1,7 @@
 FROM docker.io/library/golang:trixie AS build
 ADD . /go/src/app
 WORKDIR /go/src/app
+ARG GOFLAGS=""
 RUN make miniflux
 
 FROM gcr.io/distroless/base-debian13:nonroot
