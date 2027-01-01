@@ -32,6 +32,7 @@ func checkDefaultUserSettings(t *testing.T, user *miniflux.User) {
 		{"gesture navigation", user.GestureNav, "tap"},
 		{"default reading speed", user.DefaultReadingSpeed, 265},
 		{"CJK reading speed", user.CJKReadingSpeed, 500},
+		{"feeds sorting order", user.FeedsSortingOrder, "unread_count"},
 	}
 	for _, setting := range settings {
 		if setting.got != setting.want {
@@ -252,6 +253,49 @@ func TestUpdateUserEndpointByChangingDefaultTheme(t *testing.T) {
 
 	if updatedUser.Theme != "dark_serif" {
 		t.Errorf(`Unexpected theme: got %q, want %q`, updatedUser.Theme, "dark_serif")
+	}
+}
+
+func TestUpdateUserEndpointByChangingFeedsSortingOrder(t *testing.T) {
+	t.Parallel()
+
+	regularUserClient, regularTestUser := newRegularUser(t)
+
+	userUpdateRequest := &miniflux.UserModificationRequest{
+		FeedsSortingOrder: new("alphabetical"),
+	}
+
+	updatedUser, err := regularUserClient.UpdateUser(regularTestUser.ID, userUpdateRequest)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if updatedUser.FeedsSortingOrder != "alphabetical" {
+		t.Errorf(`Unexpected feeds sorting order: got %q, want %q`, updatedUser.FeedsSortingOrder, "alphabetical")
+	}
+
+	user, err := regularUserClient.Me()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if user.FeedsSortingOrder != "alphabetical" {
+		t.Errorf(`Unexpected stored feeds sorting order: got %q, want %q`, user.FeedsSortingOrder, "alphabetical")
+	}
+}
+
+func TestUpdateUserEndpointByChangingFeedsSortingOrderToInvalidValue(t *testing.T) {
+	t.Parallel()
+
+	regularUserClient, regularTestUser := newRegularUser(t)
+
+	userUpdateRequest := &miniflux.UserModificationRequest{
+		FeedsSortingOrder: new("popularity"),
+	}
+
+	_, err := regularUserClient.UpdateUser(regularTestUser.ID, userUpdateRequest)
+	if !errors.Is(err, miniflux.ErrBadRequest) {
+		t.Errorf(`Updating the user with an invalid feeds sorting order: got error %v, want %v`, err, miniflux.ErrBadRequest)
 	}
 }
 

@@ -40,6 +40,7 @@ type User struct {
 	CJKReadingSpeed           int        `json:"cjk_reading_speed"`
 	DefaultHomePage           string     `json:"default_home_page"`
 	CategoriesSortingOrder    string     `json:"categories_sorting_order"`
+	FeedsSortingOrder         string     `json:"feeds_sorting_order"`
 	MarkReadOnView            bool       `json:"mark_read_on_view"`
 	MediaPlaybackRate         float64    `json:"media_playback_rate"`
 	BlockFilterEntryRules     string     `json:"block_filter_entry_rules"`
@@ -84,6 +85,7 @@ type UserModificationRequest struct {
 	CJKReadingSpeed           *int     `json:"cjk_reading_speed"`
 	DefaultHomePage           *string  `json:"default_home_page"`
 	CategoriesSortingOrder    *string  `json:"categories_sorting_order"`
+	FeedsSortingOrder         *string  `json:"feeds_sorting_order"`
 	MarkReadOnView            *bool    `json:"mark_read_on_view"`
 	MediaPlaybackRate         *float64 `json:"media_playback_rate"`
 	BlockFilterEntryRules     *string  `json:"block_filter_entry_rules"`

@@ -174,6 +174,7 @@ func TestMe(t *testing.T) {
 		CJKReadingSpeed:           1,
 		DefaultHomePage:           "home",
 		CategoriesSortingOrder:    "asc",
+		FeedsSortingOrder:         "unread_count",
 		MarkReadOnView:            true,
 		MediaPlaybackRate:         1.0,
 		BlockFilterEntryRules:     "block",

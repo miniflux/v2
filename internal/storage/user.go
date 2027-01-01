@@ -105,6 +105,7 @@ func (s *Storage) CreateUser(userCreationRequest *model.UserCreationRequest) (*m
 			cjk_reading_speed,
 			default_home_page,
 			categories_sorting_order,
+			feeds_sorting_order,
 			mark_read_on_view,
 			media_playback_rate,
 			block_filter_entry_rules,
@@ -150,6 +151,7 @@ func (s *Storage) CreateUser(userCreationRequest *model.UserCreationRequest) (*m
 		&user.CJKReadingSpeed,
 		&user.DefaultHomePage,
 		&user.CategoriesSortingOrder,
+		&user.FeedsSortingOrder,
 		&user.MarkReadOnView,
 		&user.MediaPlaybackRate,
 		&user.BlockFilterEntryRules,
@@ -217,15 +219,16 @@ func (s *Storage) UpdateUser(user *model.User) error {
 				cjk_reading_speed=$20,
 				default_home_page=$21,
 				categories_sorting_order=$22,
-				mark_read_on_view=$23,
-				mark_read_on_media_player_completion=$24,
-				media_playback_rate=$25,
-				block_filter_entry_rules=$26,
-				keep_filter_entry_rules=$27,
-				always_open_external_links=$28,
-				open_external_links_in_new_tab=$29
+				feeds_sorting_order=$23,
+				mark_read_on_view=$24,
+				mark_read_on_media_player_completion=$25,
+				media_playback_rate=$26,
+				block_filter_entry_rules=$27,
+				keep_filter_entry_rules=$28,
+				always_open_external_links=$29,
+				open_external_links_in_new_tab=$30
 			WHERE
-				id=$30
+				id=$31
 		`
 
 		_, err = s.db.Exec(
@@ -252,6 +255,7 @@ func (s *Storage) UpdateUser(user *model.User) error {
 			user.CJKReadingSpeed,
 			user.DefaultHomePage,
 			user.CategoriesSortingOrder,
+			user.FeedsSortingOrder,
 			user.MarkReadOnView,
 			user.MarkReadOnMediaPlayerCompletion,
 			user.MediaPlaybackRate,
@@ -288,15 +292,16 @@ func (s *Storage) UpdateUser(user *model.User) error {
 				cjk_reading_speed=$19,
 				default_home_page=$20,
 				categories_sorting_order=$21,
-				mark_read_on_view=$22,
-				mark_read_on_media_player_completion=$23,
-				media_playback_rate=$24,
-				block_filter_entry_rules=$25,
-				keep_filter_entry_rules=$26,
-				always_open_external_links=$27,
-				open_external_links_in_new_tab=$28
+				feeds_sorting_order=$22,
+				mark_read_on_view=$23,
+				mark_read_on_media_player_completion=$24,
+				media_playback_rate=$25,
+				block_filter_entry_rules=$26,
+				keep_filter_entry_rules=$27,
+				always_open_external_links=$28,
+				open_external_links_in_new_tab=$29
 			WHERE
-				id=$29
+				id=$30
 		`
 
 		_, err := s.db.Exec(
@@ -322,6 +327,7 @@ func (s *Storage) UpdateUser(user *model.User) error {
 			user.CJKReadingSpeed,
 			user.DefaultHomePage,
 			user.CategoriesSortingOrder,
+			user.FeedsSortingOrder,
 			user.MarkReadOnView,
 			user.MarkReadOnMediaPlayerCompletion,
 			user.MediaPlaybackRate,
@@ -378,6 +384,7 @@ func (s *Storage) UserByID(userID int64) (*model.User, error) {
 			cjk_reading_speed,
 			default_home_page,
 			categories_sorting_order,
+			feeds_sorting_order,
 			mark_read_on_view,
 			mark_read_on_media_player_completion,
 			media_playback_rate,
@@ -421,6 +428,7 @@ func (s *Storage) UserByUsername(username string) (*model.User, error) {
 			cjk_reading_speed,
 			default_home_page,
 			categories_sorting_order,
+			feeds_sorting_order,
 			mark_read_on_view,
 			mark_read_on_media_player_completion,
 			media_playback_rate,
@@ -464,6 +472,7 @@ func (s *Storage) UserByField(field, value string) (*model.User, error) {
 			cjk_reading_speed,
 			default_home_page,
 			categories_sorting_order,
+			feeds_sorting_order,
 			mark_read_on_view,
 			mark_read_on_media_player_completion,
 			media_playback_rate,
@@ -515,6 +524,7 @@ func (s *Storage) UserByAPIKey(token string) (*model.User, error) {
 			u.cjk_reading_speed,
 			u.default_home_page,
 			u.categories_sorting_order,
+			u.feeds_sorting_order,
 			u.mark_read_on_view,
 			u.mark_read_on_media_player_completion,
 			media_playback_rate,
@@ -559,6 +569,7 @@ func (s *Storage) fetchUser(query string, args ...any) (*model.User, error) {
 		&user.CJKReadingSpeed,
 		&user.DefaultHomePage,
 		&user.CategoriesSortingOrder,
+		&user.FeedsSortingOrder,
 		&user.MarkReadOnView,
 		&user.MarkReadOnMediaPlayerCompletion,
 		&user.MediaPlaybackRate,
@@ -613,6 +624,7 @@ func (s *Storage) Users() (model.Users, error) {
 			cjk_reading_speed,
 			default_home_page,
 			categories_sorting_order,
+			feeds_sorting_order,
 			mark_read_on_view,
 			mark_read_on_media_player_completion,
 			media_playback_rate,
@@ -658,6 +670,7 @@ func (s *Storage) Users() (model.Users, error) {
 			&user.CJKReadingSpeed,
 			&user.DefaultHomePage,
 			&user.CategoriesSortingOrder,
+			&user.FeedsSortingOrder,
 			&user.MarkReadOnView,
 			&user.MarkReadOnMediaPlayerCompletion,
 			&user.MediaPlaybackRate,
