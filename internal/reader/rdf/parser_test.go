@@ -944,3 +944,39 @@ func TestParseFeedWithoutLanguage(t *testing.T) {
 		t.Errorf(`Expected empty entry language, got: %q`, feed.Entries[0].Language)
 	}
 }
+
+func TestParseRDFWithNetscapeNamespace(t *testing.T) {
+	// Slashdot publishes RSS 0.9 with the Netscape namespace instead of the RSS 1.0 one.
+	data := `<?xml version="1.0" encoding="ISO-8859-1"?>
+	<rdf:RDF
+	  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+	  xmlns="http://my.netscape.com/rdf/simple/0.9/">
+	  <channel>
+	    <title>Slashdot</title>
+	    <link>https://slashdot.org/</link>
+	    <description>News for nerds, stuff that matters</description>
+	  </channel>
+	  <item>
+	    <title>You'll Need To Update Your Phone More Often Now</title>
+	    <link>https://tech.slashdot.org/story/26/12/31/027220/youll-need-to-update-your-phone-more-often-now</link>
+	  </item>
+	</rdf:RDF>`
+
+	feed, err := Parse("https://slashdot.org/slashdot.rdf", strings.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if feed.Title != "Slashdot" {
+		t.Errorf("Incorrect feed title, got: %q", feed.Title)
+	}
+
+	if len(feed.Entries) != 1 {
+		t.Fatalf("Incorrect number of entries, got: %d", len(feed.Entries))
+	}
+
+	expected := "You'll Need To Update Your Phone More Often Now"
+	if feed.Entries[0].Title != expected {
+		t.Errorf("Incorrect entry title, got: %q instead of %q", feed.Entries[0].Title, expected)
+	}
+}
