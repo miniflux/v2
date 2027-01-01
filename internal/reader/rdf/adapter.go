@@ -52,7 +52,7 @@ func (r *rdfAdapter) buildFeed(baseURL string) *model.Feed {
 		}
 
 		// Populate the entry title.
-		for _, title := range []string{item.Title, item.DublinCoreTitle} {
+		for _, title := range []string{item.Title, item.NetscapeTitle, item.DublinCoreTitle} {
 			title = strings.TrimSpace(title)
 			if title != "" {
 				entry.Title = html.UnescapeString(title)
