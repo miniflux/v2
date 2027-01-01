@@ -192,7 +192,7 @@ rewrite("(.*?\.html)"|"$1?seite=all")
 
 When a feed contains only a summary, Miniflux can fetch the original web page and extract the content. This happens for new entries when "Fetch original content" is enabled on the feed, or when you click "Download" on an entry.
 
-An Atom 1.0 entry can link to a separate document with `<content src="…"/>`. When there is no inline content, the entry page shows an "External link" to that document. "Download" uses this address with the feed's URL rewrite and scraper rules. The title and automatic fetching still use the regular entry URL. If the document is unavailable, is not HTML or XHTML, or yields no content, the saved text stays intact.
+An Atom 1.0 entry can link to a separate document with `<content src="…"/>`. Miniflux keeps this link when there is no inline content and the content type is omitted, `text/html` or `application/xhtml+xml`. The entry page shows it as an "External link". "Download" tries this link first, then the regular entry URL if the document is unavailable or yields no usable content. Both attempts use the feed's URL rewrite and scraper rules. If both fail, the saved text stays intact. The title and automatic fetching still use the regular entry URL.
 
 Without a scraper rule, Miniflux uses its readability algorithm to find the content. With a rule, it keeps the elements that match the CSS selectors, in the order of the page.
 

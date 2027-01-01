@@ -2082,6 +2082,14 @@ func TestAtom10ContentSrcResolution(t *testing.T) {
 		name, content, wantURL, wantBody string
 	}{
 		{"source only", `<content src="  https://cdn.example.org/full  "/>`, "https://cdn.example.org/full", ""},
+		{"HTML source", `<content type="text/html" src="/full"/>`, "https://example.org/full", ""},
+		{"XHTML source", `<content type="application/xhtml+xml" src="/full"/>`, "https://example.org/full", ""},
+		{"archive", `<summary>Preview</summary><content type="application/zip" src="/full"/>`, "", "Preview"},
+		{"image", `<content type="image/png" src="/full"/>`, "", ""},
+		{"PDF", `<content type="application/pdf" src="/full"/>`, "", ""},
+		{"plain text", `<content type="text/plain" src="/full"/>`, "", ""},
+		{"HTML shorthand", `<content type="html" src="/full"/>`, "", ""},
+		{"XHTML shorthand", `<content type="xhtml" src="/full"/>`, "", ""},
 		{"document URL", `<content src="article?a=1&amp;b=2"/>`, "https://example.org/feeds/article?a=1&b=2", ""},
 		{"media fallback", `<content src="/full"/><media:description>Preview</media:description>`, "https://example.org/full", "Preview"},
 		{"inline HTML", `<content type="html" src="/full">&lt;p&gt;Body&lt;/p&gt;</content>`, "", "<p>Body</p>"},

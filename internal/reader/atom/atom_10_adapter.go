@@ -299,6 +299,12 @@ func (a *atom10Adapter) populateEntries(siteURL, documentURL string) model.Entri
 }
 
 func (e *atom10Entry) contentURL(documentURL, feedBase string) string {
+	switch e.Content.Type {
+	case "", "text/html", "application/xhtml+xml":
+	default:
+		return ""
+	}
+
 	src := e.Content.source()
 	if src == "" {
 		return ""

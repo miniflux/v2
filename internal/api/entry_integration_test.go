@@ -877,7 +877,7 @@ func TestImportFeedEntryEndpoint(t *testing.T) {
 func TestFetchAtomContentSrc(t *testing.T) {
 	t.Parallel()
 	client, user := newRegularUser(t)
-	var requests atomic.Int32
+	var sourceRequests, storyRequests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/feed":
@@ -887,10 +887,17 @@ func TestFetchAtomContentSrc(t *testing.T) {
 				<summary>Preview</summary><content src="/full"/></entry></feed>`)
 		case "/full":
 			w.Header().Set("Content-Type", "text/html")
-			if requests.Add(1) < 3 {
+			if sourceRequests.Add(1) < 3 {
 				fmt.Fprint(w, "<article>Full text</article>")
 			} else {
 				fmt.Fprint(w, "<p>No matching article</p>")
+			}
+		case "/story":
+			if storyRequests.Add(1) == 1 {
+				w.Header().Set("Content-Type", "text/html")
+				fmt.Fprint(w, "<article>Fallback text</article>")
+			} else {
+				http.NotFound(w, r)
 			}
 		default:
 			http.NotFound(w, r)
@@ -906,7 +913,7 @@ func TestFetchAtomContentSrc(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries.Entries) != 1 || requests.Load() != 0 {
+	if len(entries.Entries) != 1 || sourceRequests.Load() != 0 || storyRequests.Load() != 0 {
 		t.Fatal("Expected one entry and no automatic content requests")
 	}
 	entryID := entries.Entries[0].ID
@@ -927,10 +934,17 @@ func TestFetchAtomContentSrc(t *testing.T) {
 	checkSaved("Preview")
 
 	path := fmt.Sprintf("/v1/entries/%d/fetch-content?update_content=true", entryID)
-	for _, want := range []int{http.StatusOK, http.StatusInternalServerError} {
-		if status := requestStatus(t, user, http.MethodGet, path); status != want {
-			t.Fatalf("Unexpected fetch status: got %d, want %d", status, want)
+	for _, want := range []struct {
+		status  int
+		content string
+	}{
+		{http.StatusOK, "Full text"},
+		{http.StatusOK, "Fallback text"},
+		{http.StatusInternalServerError, "Fallback text"},
+	} {
+		if status := requestStatus(t, user, http.MethodGet, path); status != want.status {
+			t.Fatalf("Unexpected fetch status: got %d, want %d", status, want.status)
 		}
-		checkSaved("Full text")
+		checkSaved(want.content)
 	}
 }

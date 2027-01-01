@@ -7,8 +7,8 @@ import (
 	"errors"
 	"log/slog"
 	"net/url"
+	"regexp"
 	"slices"
-	"strings"
 	"time"
 
 	"miniflux.app/v2/internal/config"
@@ -137,7 +137,7 @@ func ProcessFeedEntries(store *storage.Storage, feed *model.Feed, userID int64, 
 					slog.String("feed_url", urllib.RedactedURL(feed.FeedURL)),
 					slog.Any("error", scraperErr),
 				)
-			} else if extractedContent != "" {
+			} else if !isEmptyContent(extractedContent) {
 				// We replace the entry content only if the scraper doesn't return any error.
 				entry.Content = minifyContent(extractedContent)
 				contentExtractedSuccessfully = true
@@ -179,16 +179,27 @@ func ProcessFeedEntries(store *storage.Storage, feed *model.Feed, userID int64, 
 	feed.Entries = filteredEntries
 }
 
-// ProcessEntryWebPage downloads the entry web page and apply rewrite rules.
-func ProcessEntryWebPage(feed *model.Feed, entry *model.Entry, user *model.User) error {
-	if entry.ContentURL == "" {
-		return processEntryWebPage(feed, entry, user)
-	}
+// Readability can wrap empty paragraphs in nested divs. Keep other markup, including images.
+var emptyContentPattern = regexp.MustCompile(`^([\s\p{Z}]|</?(p|div)>)*$`)
 
-	// Apply URL and content rules to the external document without changing the entry link.
+func isEmptyContent(content string) bool {
+	return emptyContentPattern.MatchString(content)
+}
+
+// ProcessEntryWebPage downloads the entry web page and applies rewrite rules.
+func ProcessEntryWebPage(feed *model.Feed, entry *model.Entry, user *model.User) error {
+	// Apply rules to a copy so a failed attempt cannot change the saved entry.
 	document := *entry
-	document.URL = entry.ContentURL
-	if err := processEntryWebPage(feed, &document, user); err != nil {
+	if entry.ContentURL != "" {
+		document.URL = entry.ContentURL
+	}
+	err := processEntryWebPage(feed, &document, user)
+	if err != nil && entry.ContentURL != "" {
+		document = *entry
+		document.ContentURL = ""
+		err = processEntryWebPage(feed, &document, user)
+	}
+	if err != nil {
 		return err
 	}
 	entry.Title, entry.Content, entry.ReadingTime = document.Title, document.Content, document.ReadingTime
@@ -219,8 +230,8 @@ func processEntryWebPage(feed *model.Feed, entry *model.Entry, user *model.User)
 		feed.ScraperRules,
 	)
 
-	if entry.ContentURL != "" && scraperErr == nil && strings.TrimSpace(extractedContent) == "" {
-		scraperErr = errors.New("no content extracted from external document")
+	if scraperErr == nil && isEmptyContent(extractedContent) {
+		scraperErr = errors.New("no content extracted from web page")
 	}
 
 	if config.Opts.HasMetricsCollector() {
@@ -235,17 +246,15 @@ func processEntryWebPage(feed *model.Feed, entry *model.Entry, user *model.User)
 		return scraperErr
 	}
 
-	if extractedContent != "" {
-		entry.Content = minifyContent(extractedContent)
-		if user.ShowReadingTime {
-			entry.ReadingTime = readingtime.EstimateReadingTime(entry.Content, user.DefaultReadingSpeed, user.CJKReadingSpeed)
-		}
+	entry.Content = minifyContent(extractedContent)
+	if user.ShowReadingTime {
+		entry.ReadingTime = readingtime.EstimateReadingTime(entry.Content, user.DefaultReadingSpeed, user.CJKReadingSpeed)
 	}
 
 	rewrite.ApplyContentRewriteRules(entry, entry.Feed.RewriteRules)
 	entry.Content = sanitizer.SanitizeHTML(webpageBaseURL, entry.Content, &sanitizer.SanitizerOptions{OpenLinksInNewTab: user.OpenExternalLinksInNewTab})
-	if entry.ContentURL != "" && strings.TrimSpace(entry.Content) == "" {
-		return errors.New("empty external content after processing")
+	if isEmptyContent(entry.Content) {
+		return errors.New("empty content after processing")
 	}
 
 	return nil
