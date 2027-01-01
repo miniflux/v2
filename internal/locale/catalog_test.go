@@ -130,6 +130,7 @@ func TestMissingTranslations(t *testing.T) {
 func TestTranslationFilePluralForms(t *testing.T) {
 	var numberOfPluralFormsPerLanguage = map[string]int{
 		"ar_SA":            6,
+		"bn_BD":            2,
 		"de_DE":            2,
 		"el_EL":            2,
 		"en_US":            2,
